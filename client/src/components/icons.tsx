@@ -1,0 +1,111 @@
+import type { ReactNode, SVGProps } from "react";
+
+type IconProps = Omit<SVGProps<SVGSVGElement>, "children"> & {
+  size?: number;
+  strokeWidth?: number;
+};
+
+function makeIcon(paths: ReactNode, defaults: { strokeWidth?: number; filled?: boolean } = {}) {
+  function Icon({ size = 20, strokeWidth = defaults.strokeWidth ?? 1.5, className = "", ...rest }: IconProps) {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill={defaults.filled ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className={`flex-none ${className}`}
+        {...rest}
+      >
+        {paths}
+      </svg>
+    );
+  }
+  return Icon;
+}
+
+export const BrainIcon = makeIcon(
+  <>
+    <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
+    <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
+    <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" />
+    <path d="M17.599 6.5a3 3 0 0 0 .399-1.375" />
+    <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" />
+  </>,
+  { strokeWidth: 1.4 },
+);
+
+export const HomeIcon = makeIcon(<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />);
+
+export const SunIcon = makeIcon(
+  <>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+  </>,
+);
+
+export const ListIcon = makeIcon(<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />);
+
+export const UsersIcon = makeIcon(
+  <>
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+  </>,
+);
+
+export const ChatIcon = makeIcon(<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />);
+
+export const FileIcon = makeIcon(
+  <>
+    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5Z" />
+    <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+  </>,
+);
+
+export const SearchIcon = makeIcon(
+  <>
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.3-4.3" />
+  </>,
+);
+
+export const SlidersIcon = makeIcon(
+  <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />,
+);
+
+export const ChevronDownIcon = makeIcon(<path d="m6 9 6 6 6-6" />, { strokeWidth: 1.7 });
+export const ChevronRightIcon = makeIcon(<path d="m9 6 6 6-6 6" />, { strokeWidth: 1.7 });
+export const MenuIcon = makeIcon(<path d="M4 6h16M4 12h16M4 18h16" />, { strokeWidth: 1.7 });
+export const XIcon = makeIcon(<path d="M18 6 6 18M6 6l12 12" />, { strokeWidth: 1.7 });
+export const PlusIcon =makeIcon(<path d="M12 5v14M5 12h14" />, { strokeWidth: 2 });
+export const ArrowUpIcon = makeIcon(<path d="M12 19V5M5 12l7-7 7 7" />, { strokeWidth: 2.2 });
+
+export const StarIcon = makeIcon(
+  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z" />,
+  { filled: true },
+);
+
+export const CalendarIcon = makeIcon(
+  <>
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18" />
+  </>,
+);
+
+export const SparkleIcon = makeIcon(
+  <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" />,
+  { strokeWidth: 1.6 },
+);
+
+export const LockIcon = makeIcon(
+  <>
+    <rect x="4" y="11" width="16" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+  </>,
+  { strokeWidth: 1.7 },
+);
