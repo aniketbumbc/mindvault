@@ -80,7 +80,35 @@ export const SlidersIcon = makeIcon(
 
 export const ChevronDownIcon = makeIcon(<path d="m6 9 6 6 6-6" />, { strokeWidth: 1.7 });
 export const ChevronRightIcon = makeIcon(<path d="m9 6 6 6-6 6" />, { strokeWidth: 1.7 });
-export const MenuIcon = makeIcon(<path d="M4 6h16M4 12h16M4 18h16" />, { strokeWidth: 1.7 });
+export const MoonIcon = makeIcon(<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />);
+
+export const TargetIcon = makeIcon(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="5" />
+    <circle cx="12" cy="12" r="1" />
+  </>,
+);
+
+export const BookIcon = makeIcon(
+  <>
+    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+  </>,
+);
+
+export const LightbulbIcon = makeIcon(
+  <>
+    <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+    <path d="M9 18h6M10 22h4" />
+  </>,
+);
+
+export const PencilIcon = makeIcon(
+  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />,
+  { strokeWidth: 1.8 },
+);
+
+export const MenuIcon =makeIcon(<path d="M4 6h16M4 12h16M4 18h16" />, { strokeWidth: 1.7 });
 export const XIcon = makeIcon(<path d="M18 6 6 18M6 6l12 12" />, { strokeWidth: 1.7 });
 export const PlusIcon =makeIcon(<path d="M12 5v14M5 12h14" />, { strokeWidth: 2 });
 export const ArrowUpIcon = makeIcon(<path d="M12 19V5M5 12l7-7 7 7" />, { strokeWidth: 2.2 });

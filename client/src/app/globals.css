@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/*
+ * Accent colours follow the active workspace. They are CSS variables so a
+ * `data-workspace` attribute can swap them; everything else is fixed.
+ */
+:root {
+  --accent: #13767c;
+  --accent-strong: #0e4f55;
+}
+
+[data-workspace="personal"] {
+  --accent: #c2412b;
+  --accent-strong: #b0302a;
+}
+
 /* Design tokens: "Home palette: Turquoise and coral" */
 @theme inline {
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -15,10 +29,14 @@
   --color-line-2: #dacaba;
   --color-star: #e4573d;
   --color-timeline: #f4c3b8;
+  --color-track: #ebe0d6;
 
-  /* Work workspace accent (teal) and Personal accent (coral) */
-  --color-accent: #13767c;
-  --color-accent-strong: #0e4f55;
+  /* Active workspace accent */
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+
+  /* Fixed workspace colours (switcher dots/labels) */
+  --color-work: #13767c;
   --color-personal: #c2412b;
 
   /* Activity heatmap levels, 0 = nothing logged */

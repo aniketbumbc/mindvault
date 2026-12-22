@@ -13,6 +13,44 @@ export interface YearStats {
   daysLogged: number;
 }
 
+/* ---------- Personal workspace ---------- */
+
+export interface JournalSummary {
+  prompt: string;
+  lastEntry: string; // e.g. "yesterday"
+}
+
+export interface Goal {
+  id: string;
+  title: string;
+  progressLabel: string; // e.g. "21 of 24", "In progress"
+  progress: number; // 0..1
+}
+
+export interface GoalsSummary {
+  checkInLabel: string;
+  dueLabel: string;
+  goals: Goal[];
+}
+
+export interface LearningSummary {
+  reading: { title: string; page: number; totalPages: number } | null;
+  learning: string | null;
+}
+
+export interface IdeasSummary {
+  total: number;
+  newest: { id: string; text: string }[];
+}
+
+export interface PersonalHomeData {
+  dateLabel: string;
+  journal: JournalSummary;
+  goals: GoalsSummary;
+  learning: LearningSummary;
+  ideas: IdeasSummary;
+}
+
 export interface ActivityEntry {
   id: string;
   date: string; // display label, e.g. "Tue, Dec 15"

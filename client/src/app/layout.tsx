@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { WorkspaceShell } from "@/lib/workspace-context";
 import "./globals.css";
 
 const inter = Inter({
@@ -26,11 +27,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${newsreader.variable} antialiased`}>
       <body className="font-sans">
-        <div className="flex min-h-screen flex-col lg:flex-row">
+        <WorkspaceShell>
           <MobileNav />
           <Sidebar />
           <main className="min-w-0 flex-1">{children}</main>
-        </div>
+        </WorkspaceShell>
       </body>
     </html>
   );
