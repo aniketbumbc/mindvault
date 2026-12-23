@@ -17,7 +17,7 @@ export function PersonalHome({ data }: { data: PersonalHomeData }) {
           <JournalCard journal={data.journal} />
           <GoalsCard checkIn={data.goals} />
           <ListsCard lists={data.lists} />
-          <IdeasCard ideas={data.ideas} />
+          <IdeasCard />
         </div>
       </div>
     </div>

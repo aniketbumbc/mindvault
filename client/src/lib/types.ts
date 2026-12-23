@@ -45,9 +45,16 @@ export interface PersonalList {
   items: ListItem[];
 }
 
-export interface IdeasSummary {
-  total: number;
-  newest: { id: string; text: string }[];
+export type IdeaStatus = "new" | "exploring" | "parked";
+
+export interface Idea {
+  id: string;
+  text: string;
+  tags: string[];
+  status: IdeaStatus;
+  pinned?: boolean;
+  createdAt: string; // ISO
+  updatedAt: string; // ISO
 }
 
 export interface PersonalHomeData {
@@ -55,7 +62,6 @@ export interface PersonalHomeData {
   journal: JournalSummary;
   goals: GoalsCheckIn;
   lists: PersonalList[];
-  ideas: IdeasSummary;
 }
 
 /* ---------- Notes ---------- */

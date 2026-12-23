@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { ShapesIcon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { saveNote } from "@/lib/notes-store";
+import { tagsFrom } from "@/lib/tags";
 import type { Note } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
 
@@ -17,11 +18,6 @@ const TITLE_LENGTH = 60;
 function titleFrom(text: string): string {
   const line = text.split("\n").find((l) => l.trim())?.trim() ?? "Untitled";
   return line.length > TITLE_LENGTH ? `${line.slice(0, TITLE_LENGTH)}…` : line;
-}
-
-/** "#pricing-v2" in the text becomes the tag "pricing-v2". */
-function tagsFrom(text: string): string[] {
-  return [...new Set([...text.matchAll(/(?:^|\s)#([a-z0-9][\w-]*)/gi)].map((m) => m[1].toLowerCase()))];
 }
 
 /**

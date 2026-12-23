@@ -2,7 +2,7 @@
  * Static data for the UI-only phase. Each export maps to a future API call
  * to the FastAPI server, so swapping these out should not touch components.
  */
-import type { Goal, PersonalHomeData, User } from "./types";
+import type { Goal, Idea, PersonalHomeData, User } from "./types";
 
 export const currentUser: User = { name: "Aniket", initial: "A" };
 
@@ -53,14 +53,6 @@ export const personalHome: PersonalHomeData = {
       ],
     },
   ],
-  ideas: {
-    total: 14,
-    newest: [
-      { id: "i1", text: "A Friday update built from a week of notes" },
-      { id: "i2", text: "A printed year-in-review, one page per quarter" },
-      { id: "i3", text: "Reading list sorted by how much I underlined" },
-    ],
-  },
 };
 
 export const personalAskSuggestions = [
@@ -76,4 +68,12 @@ export const starterGoals: Goal[] = [
   { id: "g2", title: "Finish the Spanish course", current: 9, target: 13, unit: "units", createdAt: STARTER_DATE, updatedAt: STARTER_DATE },
   { id: "g3", title: "Ship a side project", current: 40, target: 100, unit: "%", dueDate: "2027-03-31", createdAt: STARTER_DATE, updatedAt: STARTER_DATE },
   { id: "g4", title: "Run 500 km", current: 380, target: 500, unit: "km", dueDate: "2026-12-31", createdAt: STARTER_DATE, updatedAt: STARTER_DATE },
+];
+
+/** Starter ideas, shown until the user saves their own. */
+export const starterIdeas: Idea[] = [
+  { id: "i1", text: "A Friday update built from a week of notes", tags: ["writing"], status: "exploring", pinned: true, createdAt: "2026-12-14T18:20:00.000Z", updatedAt: "2026-12-14T18:20:00.000Z" },
+  { id: "i2", text: "A printed year-in-review, one page per quarter", tags: ["print"], status: "new", createdAt: "2026-12-12T09:05:00.000Z", updatedAt: "2026-12-12T09:05:00.000Z" },
+  { id: "i3", text: "Reading list sorted by how much I underlined", tags: ["reading"], status: "new", createdAt: "2026-12-09T21:40:00.000Z", updatedAt: "2026-12-09T21:40:00.000Z" },
+  { id: "i4", text: "Weekend cooking club with friends, one cuisine a month", tags: [], status: "parked", createdAt: "2026-11-28T12:00:00.000Z", updatedAt: "2026-11-28T12:00:00.000Z" },
 ];
