@@ -48,7 +48,7 @@ export function TextNoteEditor() {
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col lg:min-h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <NoteEditorHeader
         title={title}
         onTitleChange={edit(setTitle)}

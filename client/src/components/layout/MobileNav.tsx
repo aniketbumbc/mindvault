@@ -1,12 +1,17 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BrainIcon, MenuIcon, XIcon } from "@/components/icons";
 import { currentUser } from "@/lib/mock-data";
 import { SidebarContent } from "./SidebarContent";
 
-/** Top bar + slide-in drawer, shown below lg. */
+/**
+ * Top bar + slide-in drawer, shown below lg.
+ * Hidden on note editor pages: they are full-screen with their own back button.
+ */
 export function MobileNav() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -21,9 +26,12 @@ export function MobileNav() {
     };
   }, [open]);
 
+  if (pathname.startsWith("/notes/")) return null;
+
   return (
-    <div className="lg:hidden">
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur">
+    // The wrapper is what sticks: a sticky child can't stick inside a parent its own height.
+    <div className="sticky top-0 z-30 lg:hidden">
+      <header className="flex h-14 items-center gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur">
         <button
           type="button"
           aria-label="Open menu"

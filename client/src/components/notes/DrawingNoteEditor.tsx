@@ -51,8 +51,8 @@ export function DrawingNoteEditor() {
   }
 
   return (
-    // Fill the viewport under the mobile top bar (3.5rem); full height on desktop.
-    <div className="flex h-[calc(100dvh-3.5rem)] flex-col lg:h-dvh">
+    // Full screen height (the app's mobile top bar is hidden on note pages).
+    <div className="flex h-dvh flex-col">
       <NoteEditorHeader
         title={title}
         onTitleChange={(t) => {

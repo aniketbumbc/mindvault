@@ -61,70 +61,77 @@ export function EditorToolbar({ editor }: { editor: Editor | null }) {
   }
 
   return (
-    <div
-      role="toolbar"
-      aria-label="Formatting"
-      className="sticky top-14 z-10 flex h-12 flex-none items-center gap-0.5 overflow-x-auto border-b border-line bg-bg px-3 [scrollbar-width:none] md:px-6 lg:top-0"
-    >
-      <Tool label="Undo" disabled={!state.canUndo} onClick={() => run().undo().run()}>
-        <UndoIcon size={18} />
-      </Tool>
-      <Tool label="Redo" disabled={!state.canRedo} onClick={() => run().redo().run()}>
-        <RedoIcon size={18} />
-      </Tool>
+    <div className="sticky top-14 z-10 flex-none border-b border-line bg-bg">
+      <div
+        role="toolbar"
+        aria-label="Formatting"
+        className="flex h-12 items-center gap-0.5 overflow-x-auto pr-10 pl-3 [scrollbar-width:none] md:px-6"
+      >
+        <Tool label="Undo" disabled={!state.canUndo} onClick={() => run().undo().run()}>
+          <UndoIcon size={18} />
+        </Tool>
+        <Tool label="Redo" disabled={!state.canRedo} onClick={() => run().redo().run()}>
+          <RedoIcon size={18} />
+        </Tool>
 
-      <Divider />
-      <Tool label="Heading 1" active={state.h1} onClick={() => run().toggleHeading({ level: 1 }).run()}>
-        <TextGlyph>H1</TextGlyph>
-      </Tool>
-      <Tool label="Heading 2" active={state.h2} onClick={() => run().toggleHeading({ level: 2 }).run()}>
-        <TextGlyph>H2</TextGlyph>
-      </Tool>
-      <Tool label="Heading 3" active={state.h3} onClick={() => run().toggleHeading({ level: 3 }).run()}>
-        <TextGlyph>H3</TextGlyph>
-      </Tool>
+        <Divider />
+        <Tool label="Heading 1" active={state.h1} onClick={() => run().toggleHeading({ level: 1 }).run()}>
+          <TextGlyph>H1</TextGlyph>
+        </Tool>
+        <Tool label="Heading 2" active={state.h2} onClick={() => run().toggleHeading({ level: 2 }).run()}>
+          <TextGlyph>H2</TextGlyph>
+        </Tool>
+        <Tool label="Heading 3" active={state.h3} onClick={() => run().toggleHeading({ level: 3 }).run()}>
+          <TextGlyph>H3</TextGlyph>
+        </Tool>
 
-      <Divider />
-      <Tool label="Bold" active={state.bold} onClick={() => run().toggleBold().run()}>
-        <TextGlyph className="font-bold">B</TextGlyph>
-      </Tool>
-      <Tool label="Italic" active={state.italic} onClick={() => run().toggleItalic().run()}>
-        <TextGlyph className="font-serif text-base italic">I</TextGlyph>
-      </Tool>
-      <Tool label="Underline" active={state.underline} onClick={() => run().toggleUnderline().run()}>
-        <TextGlyph className="underline underline-offset-2">U</TextGlyph>
-      </Tool>
-      <Tool label="Strikethrough" active={state.strike} onClick={() => run().toggleStrike().run()}>
-        <TextGlyph className="line-through">S</TextGlyph>
-      </Tool>
-      <Tool label="Inline code" active={state.code} onClick={() => run().toggleCode().run()}>
-        <CodeIcon size={18} />
-      </Tool>
-      <Tool label="Link" active={state.link} onClick={toggleLink}>
-        <LinkIcon size={18} />
-      </Tool>
+        <Divider />
+        <Tool label="Bold" active={state.bold} onClick={() => run().toggleBold().run()}>
+          <TextGlyph className="font-bold">B</TextGlyph>
+        </Tool>
+        <Tool label="Italic" active={state.italic} onClick={() => run().toggleItalic().run()}>
+          <TextGlyph className="font-serif text-base italic">I</TextGlyph>
+        </Tool>
+        <Tool label="Underline" active={state.underline} onClick={() => run().toggleUnderline().run()}>
+          <TextGlyph className="underline underline-offset-2">U</TextGlyph>
+        </Tool>
+        <Tool label="Strikethrough" active={state.strike} onClick={() => run().toggleStrike().run()}>
+          <TextGlyph className="line-through">S</TextGlyph>
+        </Tool>
+        <Tool label="Inline code" active={state.code} onClick={() => run().toggleCode().run()}>
+          <CodeIcon size={18} />
+        </Tool>
+        <Tool label="Link" active={state.link} onClick={toggleLink}>
+          <LinkIcon size={18} />
+        </Tool>
 
-      <Divider />
-      <Tool label="Bullet list" active={state.bulletList} onClick={() => run().toggleBulletList().run()}>
-        <BulletListIcon size={18} />
-      </Tool>
-      <Tool label="Numbered list" active={state.orderedList} onClick={() => run().toggleOrderedList().run()}>
-        <OrderedListIcon size={18} />
-      </Tool>
-      <Tool label="Checklist" active={state.taskList} onClick={() => run().toggleTaskList().run()}>
-        <ChecklistIcon size={18} />
-      </Tool>
+        <Divider />
+        <Tool label="Bullet list" active={state.bulletList} onClick={() => run().toggleBulletList().run()}>
+          <BulletListIcon size={18} />
+        </Tool>
+        <Tool label="Numbered list" active={state.orderedList} onClick={() => run().toggleOrderedList().run()}>
+          <OrderedListIcon size={18} />
+        </Tool>
+        <Tool label="Checklist" active={state.taskList} onClick={() => run().toggleTaskList().run()}>
+          <ChecklistIcon size={18} />
+        </Tool>
 
-      <Divider />
-      <Tool label="Quote" active={state.blockquote} onClick={() => run().toggleBlockquote().run()}>
-        <QuoteIcon size={18} />
-      </Tool>
-      <Tool label="Code block" active={state.codeBlock} onClick={() => run().toggleCodeBlock().run()}>
-        <CodeBlockIcon size={18} />
-      </Tool>
-      <Tool label="Divider" onClick={() => run().setHorizontalRule().run()}>
-        <DividerIcon size={18} />
-      </Tool>
+        <Divider />
+        <Tool label="Quote" active={state.blockquote} onClick={() => run().toggleBlockquote().run()}>
+          <QuoteIcon size={18} />
+        </Tool>
+        <Tool label="Code block" active={state.codeBlock} onClick={() => run().toggleCodeBlock().run()}>
+          <CodeBlockIcon size={18} />
+        </Tool>
+        <Tool label="Divider" onClick={() => run().setHorizontalRule().run()}>
+          <DividerIcon size={18} />
+        </Tool>
+      </div>
+      {/* Phones: fade on the right hints that the toolbar scrolls to more tools. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-bg to-transparent md:hidden"
+      />
     </div>
   );
 }
@@ -150,7 +157,7 @@ function Tool({
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-9 min-w-9 flex-none cursor-pointer items-center justify-center rounded-lg px-2 disabled:cursor-default disabled:opacity-35 ${
+      className={`flex h-10 min-w-10 flex-none cursor-pointer items-center justify-center rounded-lg px-2 disabled:cursor-default md:h-9 md:min-w-9 disabled:opacity-35 ${
         active ? "bg-accent/12 text-accent" : "text-ink-2 hover:bg-ink/5"
       }`}
     >

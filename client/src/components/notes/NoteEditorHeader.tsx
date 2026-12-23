@@ -11,6 +11,13 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
   error: "Couldn't save",
 };
 
+const MOBILE_BUTTON_TEXT: Record<SaveStatus, string> = {
+  idle: "Save",
+  saving: "Saving…",
+  saved: "Saved",
+  error: "Retry",
+};
+
 interface NoteEditorHeaderProps {
   title: string;
   onTitleChange: (title: string) => void;
@@ -22,7 +29,7 @@ interface NoteEditorHeaderProps {
 /** Top bar shared by the text and drawing editors: back, title, status, Save. */
 export function NoteEditorHeader({ title, onTitleChange, status, onSave, canSave = true }: NoteEditorHeaderProps) {
   return (
-    <div className="flex h-14 flex-none items-center gap-2 border-b border-line bg-bg px-3 md:gap-3 md:px-6">
+    <div className="sticky top-0 z-20 flex h-14 flex-none items-center gap-2 border-b border-line bg-bg px-3 md:gap-3 md:px-6">
       <Link
         href="/"
         aria-label="Back to home"
@@ -44,7 +51,9 @@ export function NoteEditorHeader({ title, onTitleChange, status, onSave, canSave
         {STATUS_TEXT[status]}
       </span>
       <Button variant="primary" onClick={onSave} disabled={!canSave || status === "saving"} className="disabled:opacity-50">
-        Save
+        {/* Phones have no room for the status text, so the button carries it. */}
+        <span className="sm:hidden">{MOBILE_BUTTON_TEXT[status]}</span>
+        <span className="hidden sm:inline">Save</span>
       </Button>
     </div>
   );
