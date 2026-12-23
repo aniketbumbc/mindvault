@@ -47,3 +47,14 @@ export async function getNote(id: string): Promise<Note | null> {
 export async function listNotes(workspace: Workspace): Promise<Note[]> {
   return readAll().filter((n) => n.workspace === workspace);
 }
+
+/**
+ * Notes created on the given day (local time), newest first.
+ * Later: GET /notes?workspace=...&date=YYYY-MM-DD
+ */
+export async function listNotesOn(workspace: Workspace, day: Date): Promise<Note[]> {
+  const sameDay = (iso: string) => new Date(iso).toDateString() === day.toDateString();
+  return readAll()
+    .filter((n) => n.workspace === workspace && sameDay(n.createdAt))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
