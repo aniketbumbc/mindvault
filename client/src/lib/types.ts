@@ -1,3 +1,5 @@
+import type { JSONContent } from "@tiptap/react";
+
 export type Workspace = "work" | "personal";
 
 export interface User {
@@ -73,7 +75,10 @@ interface NoteBase {
 
 export interface TextNote extends NoteBase {
   kind: "text";
-  body: string;
+  /** Tiptap document (formatted content): the source of truth. */
+  content: JSONContent;
+  /** Same text without formatting: search, previews, "Ask my notes". */
+  plainText: string;
   tags: string[];
 }
 
@@ -87,5 +92,5 @@ export type Note = TextNote | DrawingNote;
 
 /** What an editor sends to save. `id` present = update an existing note. */
 export type NoteInput =
-  | (Pick<TextNote, "kind" | "workspace" | "title" | "body" | "tags"> & { id?: string })
+  | (Pick<TextNote, "kind" | "workspace" | "title" | "content" | "plainText" | "tags"> & { id?: string })
   | (Pick<DrawingNote, "kind" | "workspace" | "title" | "scene"> & { id?: string });

@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { saveNote } from "@/lib/notes-store";
 import { useWorkspace } from "@/lib/workspace-context";
 import { NoteEditorHeader, type SaveStatus } from "./NoteEditorHeader";
+import { RichTextEditor, type RichTextValue } from "./RichTextEditor";
+
+const EMPTY: RichTextValue = { json: { type: "doc", content: [] }, text: "" };
 
 export function TextNoteEditor() {
   const { workspace } = useWorkspace();
   const [noteId, setNoteId] = useState<string>();
   const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const [content, setContent] = useState<RichTextValue>(EMPTY);
   const [tagsText, setTagsText] = useState("");
   const [status, setStatus] = useState<SaveStatus>("idle");
 
@@ -28,7 +31,15 @@ export function TextNoteEditor() {
         .split(",")
         .map((t) => t.trim().replace(/^#/, ""))
         .filter(Boolean);
-      const note = await saveNote({ id: noteId, kind: "text", workspace, title: title.trim() || "Untitled", body, tags });
+      const note = await saveNote({
+        id: noteId,
+        kind: "text",
+        workspace,
+        title: title.trim() || "Untitled",
+        content: content.json,
+        plainText: content.text,
+        tags,
+      });
       setNoteId(note.id); // later saves update this note instead of creating a new one
       setStatus("saved");
     } catch {
@@ -43,17 +54,12 @@ export function TextNoteEditor() {
         onTitleChange={edit(setTitle)}
         status={status}
         onSave={save}
-        canSave={Boolean(title.trim() || body.trim())}
+        canSave={Boolean(title.trim() || content.text.trim())}
       />
-      <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-10">
-        <textarea
-          value={body}
-          onChange={(e) => edit(setBody)(e.target.value)}
-          placeholder="Start writing…"
-          aria-label="Note body"
-          autoFocus
-          className="min-h-[50vh] flex-1 resize-none bg-transparent font-serif text-[18px] leading-relaxed text-ink outline-none placeholder:text-ink-3 md:text-[19px]"
-        />
+      <RichTextEditorLayout>
+        <RichTextEditor onChange={edit(setContent)} />
+      </RichTextEditorLayout>
+      <div className="mx-auto w-full max-w-[760px] px-4 pb-6 md:px-8">
         <label className="flex items-center gap-3 border-t border-line pt-4 text-sm text-ink-3">
           Tags
           <input
@@ -64,6 +70,15 @@ export function TextNoteEditor() {
           />
         </label>
       </div>
+    </div>
+  );
+}
+
+/** Toolbar spans the full width; the writing area is a centred column. */
+function RichTextEditorLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-1 flex-col [&_.rich-text]:mx-auto [&_.rich-text]:w-full [&_.rich-text]:max-w-[760px] [&_.rich-text]:px-4 [&_.rich-text]:py-6 md:[&_.rich-text]:px-8 md:[&_.rich-text]:py-10">
+      {children}
     </div>
   );
 }

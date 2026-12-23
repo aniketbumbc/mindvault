@@ -111,6 +111,42 @@ export const PencilIcon = makeIcon(
 export const MenuIcon = makeIcon(<path d="M4 6h16M4 12h16M4 18h16" />, { strokeWidth: 1.7 });
 export const ArrowLeftIcon = makeIcon(<path d="M19 12H5M12 19l-7-7 7-7" />, { strokeWidth: 1.8 });
 
+/* ---- Editor toolbar ---- */
+export const UndoIcon = makeIcon(<path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />, { strokeWidth: 1.8 });
+export const RedoIcon = makeIcon(<path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />, { strokeWidth: 1.8 });
+export const BulletListIcon = makeIcon(
+  <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+  { strokeWidth: 2 },
+);
+export const OrderedListIcon = makeIcon(
+  <path d="M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1" />,
+  { strokeWidth: 1.8 },
+);
+export const ChecklistIcon = makeIcon(
+  <>
+    <rect x="3" y="4" width="6" height="6" rx="1" />
+    <path d="m3.5 17 2 2 4-4M13 7h8M13 17h8" />
+  </>,
+  { strokeWidth: 1.8 },
+);
+export const QuoteIcon = makeIcon(
+  <path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6" />,
+  { strokeWidth: 1.8 },
+);
+export const CodeIcon = makeIcon(<path d="m16 18 6-6-6-6M8 6l-6 6 6 6" />, { strokeWidth: 1.8 });
+export const CodeBlockIcon = makeIcon(
+  <>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="m10 9-3 3 3 3M14 9l3 3-3 3" />
+  </>,
+  { strokeWidth: 1.8 },
+);
+export const DividerIcon = makeIcon(<path d="M3 12h18" />, { strokeWidth: 2 });
+export const LinkIcon = makeIcon(
+  <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />,
+  { strokeWidth: 1.8 },
+);
+
 export const ShapesIcon = makeIcon(
   <>
     <path d="M8.3 10a.7.7 0 0 1-.6-1L11.4 3a.7.7 0 0 1 1.2 0L16.3 9a.7.7 0 0 1-.6 1Z" />
