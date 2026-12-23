@@ -1,9 +1,10 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import { browser } from "react-dom";
 import { Breadcrumb } from "@/components/personal/Breadcrumb";
-import { dayKey } from "@/lib/dates";
+import { dayKey, parseDayKey } from "@/lib/dates";
 import { getDayCounts, listTags } from "@/lib/notes-store";
 import type { NoteFilter, TimelineView } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
@@ -15,6 +16,22 @@ import { WeekView } from "./WeekView";
 
 const WORKSPACE_LABEL = { work: "Work", personal: "Personal" } as const;
 
+const VIEWS: TimelineView[] = ["day", "week", "month"];
+
+/**
+ * Starting state from the address, so other pages can link in:
+ * /timeline?view=week · ?date=2026-12-21 · ?wins=1 · ?tag=pricing-v2
+ */
+function readParams(params: URLSearchParams) {
+  const view = params.get("view");
+  const date = params.get("date");
+  return {
+    view: VIEWS.includes(view as TimelineView) ? (view as TimelineView) : "day",
+    jumpDate: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? parseDayKey(date) : null,
+    filters: { ...DEFAULT_FILTERS, winsOnly: params.get("wins") === "1", tag: params.get("tag") ?? "" },
+  };
+}
+
 /** Your whole history of notes: year heatmap, filters, and Day / Week / Month views. */
 export function Timeline() {
   // Browser-only: "today" must be the user's local date, and notes live in localStorage.
@@ -22,9 +39,11 @@ export function Timeline() {
 
   const { workspace } = useWorkspace();
   const [today] = useState(() => new Date());
-  const [view, setView] = useState<TimelineView>("day");
-  const [filters, setFilters] = useState<TimelineFilterState>(DEFAULT_FILTERS);
-  const [jumpDate, setJumpDate] = useState<Date | null>(null);
+  const searchParams = useSearchParams();
+  const [initial] = useState(() => readParams(new URLSearchParams(searchParams.toString())));
+  const [view, setView] = useState<TimelineView>(initial.view);
+  const [filters, setFilters] = useState<TimelineFilterState>(initial.filters);
+  const [jumpDate, setJumpDate] = useState<Date | null>(initial.jumpDate);
   const [year, setYear] = useState(today.getFullYear());
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [tags, setTags] = useState<string[]>([]);

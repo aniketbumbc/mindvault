@@ -1,15 +1,13 @@
-import { currentUser, heatmap, recentActivity, todayIndex, yearStats } from "@/lib/mock-data";
+import { currentUser } from "@/lib/mock-data";
 import { HomeHeader } from "./HomeHeader";
-import { RecentActivity } from "./RecentActivity";
-import { YearOverview } from "./YearOverview";
+import { WorkDashboard } from "./WorkDashboard";
 
-/** Work workspace home. */
+/** Work workspace home: what's going on now. History lives in Timeline. */
 export function WorkHome() {
   return (
     <>
       <HomeHeader userName={currentUser.name} />
-      <YearOverview heatmap={heatmap} todayIndex={todayIndex} stats={yearStats} />
-      <RecentActivity entries={recentActivity} />
+      <WorkDashboard />
     </>
   );
 }

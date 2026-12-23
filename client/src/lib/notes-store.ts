@@ -8,7 +8,8 @@
  *   listNotes -> GET  /notes?workspace=...
  * Function signatures are already async, so editors won't need to change.
  */
-import { dayKey } from "./dates";
+import { addDays, dayKey, startOfWeek } from "./dates";
+import { findChecklistItems, setChecklistItem } from "./note-content";
 import type { Note, NoteFilter, NoteInput, Workspace } from "./types";
 
 const STORAGE_KEY = "mindvault.notes";
@@ -144,4 +145,99 @@ export async function setNoteWin(id: string, win: boolean): Promise<Note | null>
   const updated: Note = { ...note, win, updatedAt: new Date().toISOString() };
   writeAll(notes.map((n) => (n.id === id ? updated : n)));
   return updated;
+}
+
+/* ---------- Work home dashboard ---------- */
+
+const inWorkspaces = (n: Note, workspaces: Workspace[]) => workspaces.includes(n.workspace);
+
+/** Most recently edited notes. Later: GET /notes?workspace=..&sort=updated&limit=.. */
+export async function listRecentlyEdited(workspaces: Workspace[], limit = 3): Promise<Note[]> {
+  return readAll()
+    .filter((n) => inWorkspaces(n, workspaces))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .slice(0, limit);
+}
+
+export interface OpenTodo {
+  noteId: string;
+  noteTitle: string;
+  /** Position of the item in its note (see note-content.ts). */
+  index: number;
+  text: string;
+}
+
+/** Unticked checklist items across notes, most recently edited notes first. Later: GET /todos?workspace=.. */
+export async function listOpenTodos(
+  workspaces: Workspace[],
+  limit = 6,
+): Promise<{ todos: OpenTodo[]; total: number }> {
+  const todos = readAll()
+    .filter((n) => n.kind === "text" && n.content && inWorkspaces(n, workspaces))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .flatMap((n) =>
+      n.kind === "text"
+        ? findChecklistItems(n.content)
+            .filter((item) => !item.checked && item.text)
+            .map((item) => ({ noteId: n.id, noteTitle: n.title, index: item.index, text: item.text }))
+        : [],
+    );
+  return { todos: todos.slice(0, limit), total: todos.length };
+}
+
+/**
+ * Tick/untick a checklist item inside a note. Doesn't change `updatedAt`, so
+ * ticking to-dos from Home doesn't push the note into "Continue".
+ * Later: PATCH /notes/{id}/todos/{index} { checked }
+ */
+export async function setTodoChecked(noteId: string, index: number, checked: boolean): Promise<void> {
+  const notes = readAll();
+  writeAll(
+    notes.map((n) =>
+      n.id === noteId && n.kind === "text" && n.content
+        ? { ...n, content: setChecklistItem(n.content, index, checked) }
+        : n,
+    ),
+  );
+}
+
+export interface WeekSummary {
+  /** Mon–Sun of the current week with note counts. */
+  days: { date: Date; count: number }[];
+  notes: number;
+  wins: number;
+  /** Days in a row with at least one note, up to today (or yesterday if nothing yet today). */
+  streak: number;
+}
+
+/** Later: GET /stats/week?workspace=..&date=.. */
+export async function getWeekSummary(workspaces: Workspace[], today: Date): Promise<WeekSummary> {
+  const notes = readAll().filter((n) => inWorkspaces(n, workspaces));
+  const perDay = new Map<string, number>();
+  for (const n of notes) {
+    const key = dayKey(new Date(n.createdAt));
+    perDay.set(key, (perDay.get(key) ?? 0) + 1);
+  }
+
+  const weekStart = startOfWeek(today);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(weekStart, i);
+    return { date, count: perDay.get(dayKey(date)) ?? 0 };
+  });
+  const weekKeys = new Set(days.map((d) => dayKey(d.date)));
+  const thisWeek = notes.filter((n) => weekKeys.has(dayKey(new Date(n.createdAt))));
+
+  let cursor = perDay.has(dayKey(today)) ? today : addDays(today, -1);
+  let streak = 0;
+  while (perDay.has(dayKey(cursor))) {
+    streak++;
+    cursor = addDays(cursor, -1);
+  }
+
+  return {
+    days,
+    notes: thisWeek.length,
+    wins: thisWeek.filter((n) => n.win).length,
+    streak,
+  };
 }

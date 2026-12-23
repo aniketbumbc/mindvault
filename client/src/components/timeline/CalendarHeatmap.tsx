@@ -2,20 +2,12 @@
 
 import type { ReactNode } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
+import { HEAT_CLASS, heatLevel } from "@/components/ui/heat";
 import { ScrollToEnd } from "@/components/ui/ScrollToEnd";
 import { addDays, dayKey, startOfWeek } from "@/lib/dates";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-// Workspace accent at increasing strength; 0 = no notes.
-const LEVEL_CLASS = ["bg-heat-0", "bg-accent/30", "bg-accent/60", "bg-accent"] as const;
-
-function level(count: number): 0 | 1 | 2 | 3 {
-  if (count <= 0) return 0;
-  if (count === 1) return 1;
-  if (count <= 3) return 2;
-  return 3;
-}
 
 const daysBetween = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 86_400_000);
 
@@ -86,7 +78,7 @@ export function CalendarHeatmap({ year, counts, today, onSelect, onYearChange }:
                   title={label}
                   aria-label={label}
                   className={`cursor-pointer rounded-[2px] hover:ring-1 hover:ring-ink-3 disabled:cursor-default disabled:opacity-40 disabled:hover:ring-0 ${
-                    LEVEL_CLASS[level(count)]
+                    HEAT_CLASS[heatLevel(count)]
                   } ${isToday ? "outline-2 outline-offset-1 outline-ink" : ""}`}
                 />
               );
@@ -97,7 +89,7 @@ export function CalendarHeatmap({ year, counts, today, onSelect, onYearChange }:
 
       <div className="mt-2 hidden items-center justify-end gap-1.5 text-xs text-ink-3 md:flex">
         Less
-        {LEVEL_CLASS.map((c) => (
+        {HEAT_CLASS.map((c) => (
           <span key={c} className={`h-2.5 w-2.5 rounded-[2px] ${c}`} />
         ))}
         More

@@ -185,3 +185,12 @@ body {
 @media (max-width: 767px) {
   .rich-text { font-size: 18px; }
 }
+
+/* Compact variant: the "What's on your mind?" box on Home */
+.rich-text.rich-text-compact {
+  min-height: 4.8em;
+  max-height: 40vh;
+  overflow-y: auto;
+  font-size: 18px;
+  line-height: 1.55;
+}

@@ -66,3 +66,16 @@ export function monthLabel(d: Date): string {
 export function timeLabel(iso: string): string {
   return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
+
+/** "just now", "5 min ago", "3 h ago", "Yesterday", "4 days ago", else "12 Nov". */
+export function relativeTime(iso: string, now: Date): string {
+  const then = new Date(iso);
+  const minutes = Math.floor((now.getTime() - then.getTime()) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  if (isSameDay(then, now)) return `${Math.floor(minutes / 60)} h ago`;
+  if (isSameDay(then, addDays(now, -1))) return "Yesterday";
+  const days = Math.round((startOfDay(now).getTime() - startOfDay(then).getTime()) / 86_400_000);
+  if (days < 7) return `${days} days ago`;
+  return then.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
