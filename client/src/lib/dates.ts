@@ -79,3 +79,17 @@ export function relativeTime(iso: string, now: Date): string {
   if (days < 7) return `${days} days ago`;
   return then.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
+
+/** Due-date wording for a "YYYY-MM-DD" key: "Due 31 Dec · 8 days left", "Due today", "Overdue by 3 days". */
+export function dueLabel(dueKey: string, today: Date): { text: string; tone: "normal" | "soon" | "overdue" } {
+  const due = parseDayKey(dueKey);
+  const days = Math.round((due.getTime() - startOfDay(today).getTime()) / 86_400_000);
+  const date = due.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    ...(due.getFullYear() !== today.getFullYear() && { year: "numeric" }),
+  });
+  if (days < 0) return { text: `Overdue by ${-days} ${days === -1 ? "day" : "days"}`, tone: "overdue" };
+  if (days === 0) return { text: "Due today", tone: "soon" };
+  return { text: `Due ${date} · ${days} ${days === 1 ? "day" : "days"} left`, tone: days <= 7 ? "soon" : "normal" };
+}

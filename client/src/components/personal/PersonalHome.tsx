@@ -3,7 +3,7 @@ import { Breadcrumb } from "./Breadcrumb";
 import { GoalsCard } from "./GoalsCard";
 import { IdeasCard } from "./IdeasCard";
 import { JournalCard } from "./JournalCard";
-import { LearningCard } from "./LearningCard";
+import { ListsCard } from "./ListsCard";
 import { PersonalHeader } from "./PersonalHeader";
 
 /** Personal workspace home: a 2x2 grid of widgets (one column on mobile). */
@@ -15,8 +15,8 @@ export function PersonalHome({ data }: { data: PersonalHomeData }) {
         <PersonalHeader dateLabel={data.dateLabel} />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
           <JournalCard journal={data.journal} />
-          <GoalsCard goals={data.goals} />
-          <LearningCard learning={data.learning} />
+          <GoalsCard checkIn={data.goals} />
+          <ListsCard lists={data.lists} />
           <IdeasCard ideas={data.ideas} />
         </div>
       </div>

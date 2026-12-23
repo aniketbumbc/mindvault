@@ -10,7 +10,6 @@ import {
   LightbulbIcon,
   ListIcon,
   MoonIcon,
-  SearchIcon,
   SunIcon,
   TargetIcon,
 } from "@/components/icons";
@@ -29,7 +28,6 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/today", label: "Today", Icon: SunIcon },
   { href: "/timeline", label: "Timeline", Icon: ListIcon },
   { href: "/ask", label: "Ask", Icon: ChatIcon },
-  { href: "/search", label: "Search", Icon: SearchIcon },
 ];
 
 const PERSONAL_COLLECTIONS: NavItem[] = [

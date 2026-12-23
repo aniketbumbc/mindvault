@@ -14,7 +14,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
       <WorkspaceSwitcher />
       <SidebarNav onNavigate={onNavigate} />
-      <UserMenu user={currentUser} onNavigate={onNavigate} />
+      <UserMenu user={currentUser} />
     </>
   );
 }

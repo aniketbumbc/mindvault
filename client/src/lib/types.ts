@@ -14,22 +14,35 @@ export interface JournalSummary {
   lastEntry: string; // e.g. "yesterday"
 }
 
+/** A measurable goal: `current` of `target` `unit` (e.g. 21 of 24 books). */
 export interface Goal {
   id: string;
   title: string;
-  progressLabel: string; // e.g. "21 of 24", "In progress"
-  progress: number; // 0..1
+  current: number;
+  target: number;
+  unit: string; // "books", "km", "%", …
+  dueDate?: string; // "YYYY-MM-DD"
+  createdAt: string; // ISO
+  updatedAt: string; // ISO
 }
 
-export interface GoalsSummary {
+/** Goals card header on the Personal home. */
+export interface GoalsCheckIn {
   checkInLabel: string;
   dueLabel: string;
-  goals: Goal[];
 }
 
-export interface LearningSummary {
-  reading: { title: string; page: number; totalPages: number } | null;
-  learning: string | null;
+export interface ListItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+/** A small everyday list: to buy, to watch, places to visit… */
+export interface PersonalList {
+  id: string;
+  name: string;
+  items: ListItem[];
 }
 
 export interface IdeasSummary {
@@ -40,8 +53,8 @@ export interface IdeasSummary {
 export interface PersonalHomeData {
   dateLabel: string;
   journal: JournalSummary;
-  goals: GoalsSummary;
-  learning: LearningSummary;
+  goals: GoalsCheckIn;
+  lists: PersonalList[];
   ideas: IdeasSummary;
 }
 
