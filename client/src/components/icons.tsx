@@ -108,9 +108,19 @@ export const PencilIcon = makeIcon(
   { strokeWidth: 1.8 },
 );
 
-export const MenuIcon =makeIcon(<path d="M4 6h16M4 12h16M4 18h16" />, { strokeWidth: 1.7 });
+export const MenuIcon = makeIcon(<path d="M4 6h16M4 12h16M4 18h16" />, { strokeWidth: 1.7 });
+export const ArrowLeftIcon = makeIcon(<path d="M19 12H5M12 19l-7-7 7-7" />, { strokeWidth: 1.8 });
+
+export const ShapesIcon = makeIcon(
+  <>
+    <path d="M8.3 10a.7.7 0 0 1-.6-1L11.4 3a.7.7 0 0 1 1.2 0L16.3 9a.7.7 0 0 1-.6 1Z" />
+    <rect x="3" y="14" width="7" height="7" rx="1" />
+    <circle cx="17.5" cy="17.5" r="3.5" />
+  </>,
+);
+
 export const XIcon = makeIcon(<path d="M18 6 6 18M6 6l12 12" />, { strokeWidth: 1.7 });
-export const PlusIcon =makeIcon(<path d="M12 5v14M5 12h14" />, { strokeWidth: 2 });
+export const PlusIcon = makeIcon(<path d="M12 5v14M5 12h14" />, { strokeWidth: 2 });
 export const ArrowUpIcon = makeIcon(<path d="M12 19V5M5 12l7-7 7 7" />, { strokeWidth: 2.2 });
 
 export const StarIcon = makeIcon(

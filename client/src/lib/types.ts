@@ -58,3 +58,34 @@ export interface ActivityEntry {
   tags: string[];
   wins: number;
 }
+
+/* ---------- Notes ---------- */
+
+export type NoteKind = "text" | "drawing";
+
+interface NoteBase {
+  id: string;
+  workspace: Workspace;
+  title: string;
+  createdAt: string; // ISO
+  updatedAt: string; // ISO
+}
+
+export interface TextNote extends NoteBase {
+  kind: "text";
+  body: string;
+  tags: string[];
+}
+
+export interface DrawingNote extends NoteBase {
+  kind: "drawing";
+  /** Excalidraw scene, serialized with serializeAsJSON(). */
+  scene: string;
+}
+
+export type Note = TextNote | DrawingNote;
+
+/** What an editor sends to save. `id` present = update an existing note. */
+export type NoteInput =
+  | (Pick<TextNote, "kind" | "workspace" | "title" | "body" | "tags"> & { id?: string })
+  | (Pick<DrawingNote, "kind" | "workspace" | "title" | "scene"> & { id?: string });

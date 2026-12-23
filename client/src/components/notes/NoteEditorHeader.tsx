@@ -1,0 +1,51 @@
+import Link from "next/link";
+import { ArrowLeftIcon } from "@/components/icons";
+import { Button } from "@/components/ui/Button";
+
+export type SaveStatus = "idle" | "saving" | "saved" | "error";
+
+const STATUS_TEXT: Record<SaveStatus, string> = {
+  idle: "Not saved",
+  saving: "Saving…",
+  saved: "Saved in this browser",
+  error: "Couldn't save",
+};
+
+interface NoteEditorHeaderProps {
+  title: string;
+  onTitleChange: (title: string) => void;
+  status: SaveStatus;
+  onSave: () => void;
+  canSave?: boolean;
+}
+
+/** Top bar shared by the text and drawing editors: back, title, status, Save. */
+export function NoteEditorHeader({ title, onTitleChange, status, onSave, canSave = true }: NoteEditorHeaderProps) {
+  return (
+    <div className="flex h-14 flex-none items-center gap-2 border-b border-line bg-bg px-3 md:gap-3 md:px-6">
+      <Link
+        href="/"
+        aria-label="Back to home"
+        className="flex h-10 w-10 flex-none items-center justify-center rounded-[10px] text-ink-2 hover:bg-ink/5"
+      >
+        <ArrowLeftIcon size={20} />
+      </Link>
+      <input
+        value={title}
+        onChange={(e) => onTitleChange(e.target.value)}
+        placeholder="Untitled"
+        aria-label="Note title"
+        className="min-w-0 flex-1 bg-transparent font-serif text-xl text-ink outline-none placeholder:text-ink-3 md:text-[22px]"
+      />
+      <span
+        aria-live="polite"
+        className={`hidden text-xs sm:inline ${status === "error" ? "text-personal" : "text-ink-3"}`}
+      >
+        {STATUS_TEXT[status]}
+      </span>
+      <Button variant="primary" onClick={onSave} disabled={!canSave || status === "saving"} className="disabled:opacity-50">
+        Save
+      </Button>
+    </div>
+  );
+}
