@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType } from "react";
 import {
-  BookIcon,
+  // BookIcon, // Reading log (hidden)
   ChatIcon,
   HomeIcon,
   LightbulbIcon,
   ListIcon,
-  MoonIcon,
+  // MoonIcon, // Journal (hidden)
   SunIcon,
   TargetIcon,
 } from "@/components/icons";
@@ -31,9 +31,10 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 const PERSONAL_COLLECTIONS: NavItem[] = [
-  { href: "/journal", label: "Journal", Icon: MoonIcon },
+  // Hidden until their pages exist:
+  // { href: "/journal", label: "Journal", Icon: MoonIcon },
   { href: "/goals", label: "Goals", Icon: TargetIcon },
-  { href: "/reading", label: "Reading log", Icon: BookIcon },
+  // { href: "/reading", label: "Reading log", Icon: BookIcon },
   { href: "/ideas", label: "Ideas inbox", Icon: LightbulbIcon },
 ];
 
