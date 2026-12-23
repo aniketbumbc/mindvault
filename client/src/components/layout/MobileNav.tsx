@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BrainIcon, MenuIcon, XIcon } from "@/components/icons";
+import { MenuIcon, XIcon } from "@/components/icons";
 import { currentUser } from "@/lib/mock-data";
+import { LogoMark } from "./LogoMark";
 import { SidebarContent } from "./SidebarContent";
 
 /**
@@ -47,7 +48,7 @@ export function MobileNav() {
           aria-label="Second Brain: go to Home"
           className="flex items-center gap-2 font-serif text-[19px] text-ink"
         >
-          <BrainIcon size={24} />
+          <LogoMark size="sm" />
           Second Brain
         </Link>
         <span className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent/15 text-sm font-semibold text-accent">

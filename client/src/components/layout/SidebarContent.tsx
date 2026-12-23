@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { BrainIcon } from "@/components/icons";
 import { currentUser } from "@/lib/mock-data";
+import { LogoMark } from "./LogoMark";
 import { SidebarNav } from "./SidebarNav";
 import { UserMenu } from "./UserMenu";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
@@ -15,7 +15,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         aria-label="Second Brain: go to Home"
         className="flex items-center gap-3 self-start rounded-[10px] px-2 font-serif text-[22px] text-ink hover:opacity-80"
       >
-        <BrainIcon size={30} />
+        <LogoMark />
         Second Brain
       </Link>
       <WorkspaceSwitcher />
