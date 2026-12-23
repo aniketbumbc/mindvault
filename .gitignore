@@ -12,6 +12,11 @@ Thumbs.db
 !.vscode/settings.json
 
 # ===========================
+# Claude Code (local instructions)
+# ===========================
+CLAUDE.md
+
+# ===========================
 # Environment / Secrets
 # ===========================
 .env
