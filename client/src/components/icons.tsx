@@ -80,6 +80,7 @@ export const SlidersIcon = makeIcon(
 
 export const ChevronDownIcon = makeIcon(<path d="m6 9 6 6 6-6" />, { strokeWidth: 1.7 });
 export const ChevronRightIcon = makeIcon(<path d="m9 6 6 6-6 6" />, { strokeWidth: 1.7 });
+export const ChevronLeftIcon = makeIcon(<path d="m15 18-6-6 6-6" />, { strokeWidth: 1.7 });
 export const MoonIcon = makeIcon(<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />);
 
 export const TargetIcon = makeIcon(

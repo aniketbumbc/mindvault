@@ -12,7 +12,7 @@ export function RecentActivity({ entries }: { entries: ActivityEntry[] }) {
   const visible = winsOnly ? entries.filter((e) => e.wins > 0) : entries;
 
   return (
-    <Card className="mx-4 mt-4 px-4 pt-5 pb-2.5 md:mx-10 md:mt-[18px] md:px-7 md:pt-[22px]">
+    <Card className="mx-4 mt-4 mb-6 px-4 pt-5 pb-2.5 md:mx-10 md:mt-[18px] md:mb-9 md:px-7 md:pt-[22px]">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3.5">
         <h2 className="flex items-center gap-3 font-serif text-[22px] font-normal text-ink md:gap-3.5 md:text-[28px]">
           <ListIcon size={24} className="md:hidden" />

@@ -1,5 +1,4 @@
-import { askSuggestions, currentUser, heatmap, recentActivity, todayIndex, yearStats } from "@/lib/mock-data";
-import { AskNotes } from "./AskNotes";
+import { currentUser, heatmap, recentActivity, todayIndex, yearStats } from "@/lib/mock-data";
 import { HomeHeader } from "./HomeHeader";
 import { RecentActivity } from "./RecentActivity";
 import { YearOverview } from "./YearOverview";
@@ -11,7 +10,6 @@ export function WorkHome() {
       <HomeHeader userName={currentUser.name} />
       <YearOverview heatmap={heatmap} todayIndex={todayIndex} stats={yearStats} />
       <RecentActivity entries={recentActivity} />
-      <AskNotes suggestions={askSuggestions} />
     </>
   );
 }

@@ -71,6 +71,8 @@ interface NoteBase {
   title: string;
   createdAt: string; // ISO
   updatedAt: string; // ISO
+  /** Marked as a win (star). Missing = false. */
+  win?: boolean;
 }
 
 export interface TextNote extends NoteBase {
@@ -112,3 +114,15 @@ export type AskMessage =
   | { id: string; role: "user"; text: string }
   | { id: string; role: "assistant"; status: "thinking" }
   | { id: string; role: "assistant"; status: "done" | "error"; text: string; sources: AskSource[] };
+
+/* ---------- Timeline ---------- */
+
+export type TimelineView = "day" | "week" | "month";
+
+/** Which notes a list/heatmap shows. */
+export interface NoteFilter {
+  workspaces: Workspace[];
+  kind?: NoteKind; // undefined = all
+  tag?: string;
+  winsOnly?: boolean;
+}
