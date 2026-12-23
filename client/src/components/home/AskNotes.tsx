@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { ArrowUpIcon, LockIcon, SparkleIcon } from "@/components/icons";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -14,12 +15,14 @@ const SCOPES: { value: Scope; label: string }[] = [
 export function AskNotes({ suggestions }: { suggestions: string[] }) {
   const [scope, setScope] = useState<Scope>("workspace");
   const [question, setQuestion] = useState("");
+  const router = useRouter();
 
   function submit(e?: FormEvent) {
     e?.preventDefault();
-    if (!question.trim()) return;
-    // TODO: send to the FastAPI backend once it exists.
-    setQuestion("");
+    const q = question.trim();
+    if (!q) return;
+    // Continue the conversation on the Ask page, which sends ?q straight away.
+    router.push(`/ask?q=${encodeURIComponent(q)}`);
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {

@@ -65,3 +65,9 @@ export const personalHome: PersonalHomeData = {
     ],
   },
 };
+
+export const personalAskSuggestions = [
+  "What gave me energy this month?",
+  "Which books did I finish this year?",
+  "Show my ideas about side projects",
+];

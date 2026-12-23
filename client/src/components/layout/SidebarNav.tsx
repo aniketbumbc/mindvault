@@ -6,7 +6,6 @@ import type { ComponentType } from "react";
 import {
   BookIcon,
   ChatIcon,
-  FileIcon,
   HomeIcon,
   LightbulbIcon,
   ListIcon,
@@ -14,7 +13,6 @@ import {
   SearchIcon,
   SunIcon,
   TargetIcon,
-  UsersIcon,
 } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace-context";
 import type { Workspace } from "@/lib/types";
@@ -30,9 +28,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", Icon: HomeIcon },
   { href: "/today", label: "Today", Icon: SunIcon },
   { href: "/timeline", label: "Timeline", Icon: ListIcon },
-  { href: "/meetings", label: "Meetings", Icon: UsersIcon, only: "work" },
   { href: "/ask", label: "Ask", Icon: ChatIcon },
-  { href: "/reviews", label: "Reviews", Icon: FileIcon },
   { href: "/search", label: "Search", Icon: SearchIcon },
 ];
 

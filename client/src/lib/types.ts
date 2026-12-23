@@ -94,3 +94,21 @@ export type Note = TextNote | DrawingNote;
 export type NoteInput =
   | (Pick<TextNote, "kind" | "workspace" | "title" | "content" | "plainText" | "tags"> & { id?: string })
   | (Pick<DrawingNote, "kind" | "workspace" | "title" | "scene"> & { id?: string });
+
+/* ---------- Ask (chat with your notes) ---------- */
+
+/** "workspace" = only the active workspace, "both" = Work + Personal. */
+export type AskScope = "workspace" | "both";
+
+/** A note an answer was drawn from. */
+export interface AskSource {
+  noteId: string;
+  title: string;
+  kind: NoteKind;
+  createdAt: string; // ISO
+}
+
+export type AskMessage =
+  | { id: string; role: "user"; text: string }
+  | { id: string; role: "assistant"; status: "thinking" }
+  | { id: string; role: "assistant"; status: "done" | "error"; text: string; sources: AskSource[] };
