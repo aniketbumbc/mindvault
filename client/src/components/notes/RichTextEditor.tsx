@@ -4,6 +4,8 @@ import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { Suspense, use } from "react";
+import { browser } from "react-dom";
 import { EditorToolbar } from "./EditorToolbar";
 
 export interface RichTextValue {
@@ -22,8 +24,32 @@ interface RichTextEditorProps {
  * Formatted text editor: toolbar + writing area.
  * Markdown shortcuts work while typing: "- " list, "1. " numbered,
  * "[ ] " checklist, "# " heading, "> " quote, **bold**, *italic*.
+ *
+ * Browser-only: Tiptap's useEditor calls Math.random() on its first render,
+ * which Next.js won't bake into a prerendered page. The placeholder below is
+ * prerendered instead, and the real editor replaces it in the browser.
  */
-export function RichTextEditor({ initialContent, onChange }: RichTextEditorProps) {
+export function RichTextEditor(props: RichTextEditorProps) {
+  return (
+    <Suspense fallback={<EditorPlaceholder />}>
+      <BrowserRichTextEditor {...props} />
+    </Suspense>
+  );
+}
+
+/** Same shape as the editor (toolbar strip + empty writing area) so nothing jumps. */
+function EditorPlaceholder() {
+  return (
+    <div className="flex flex-1 flex-col" aria-hidden="true">
+      <div className="sticky top-14 z-10 h-12 flex-none border-b border-line bg-bg" />
+      <div className="rich-text text-ink-3">Start writing…</div>
+    </div>
+  );
+}
+
+function BrowserRichTextEditor({ initialContent, onChange }: RichTextEditorProps) {
+  use(browser("The editor (Tiptap) creates a random id on its first render."));
+
   const editor = useEditor({
     // Next.js renders on the server first; let the editor mount in the browser.
     immediatelyRender: false,

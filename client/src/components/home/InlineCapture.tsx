@@ -4,7 +4,8 @@ import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, use, useEffect, useRef, useState } from "react";
+import { browser } from "react-dom";
 import { ShapesIcon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { saveNote } from "@/lib/notes-store";
@@ -20,11 +21,38 @@ function titleFrom(text: string): string {
   return line.length > TITLE_LENGTH ? `${line.slice(0, TITLE_LENGTH)}…` : line;
 }
 
+const PLACEHOLDER = "What's on your mind? Type [ ] for a to-do, #tag to tag it.";
+
 /**
  * "What's on your mind?" box on Home. Saves a text note without opening the editor.
  * "[ ] " starts a to-do, "#word" adds a tag, the first line becomes the title.
+ *
+ * Browser-only: Tiptap's useEditor calls Math.random() on its first render, which
+ * Next.js won't bake into a prerendered page. An empty-looking box is prerendered instead.
  */
-export function InlineCapture({ onSaved }: { onSaved: (note: Note) => void }) {
+export function InlineCapture(props: { onSaved: (note: Note) => void }) {
+  return (
+    <Suspense fallback={<CapturePlaceholder />}>
+      <BrowserInlineCapture {...props} />
+    </Suspense>
+  );
+}
+
+/** Same shape as the empty box so nothing jumps when the editor appears. */
+function CapturePlaceholder() {
+  return (
+    <section className="rounded-[18px] border border-line-2 bg-card shadow-raised" aria-hidden="true">
+      <div className="px-4 pt-3.5 md:px-5 md:pt-4">
+        <div className="rich-text rich-text-compact text-ink-3">{PLACEHOLDER}</div>
+      </div>
+      <div className="flex h-[57px] items-center border-t border-line px-4 md:px-5" />
+    </section>
+  );
+}
+
+function BrowserInlineCapture({ onSaved }: { onSaved: (note: Note) => void }) {
+  use(browser("The editor (Tiptap) creates a random id on its first render."));
+
   const { workspace } = useWorkspace();
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   // The keyboard handler is created once with the editor; refs keep it current.
@@ -36,7 +64,7 @@ export function InlineCapture({ onSaved }: { onSaved: (note: Note) => void }) {
       StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, autolink: true } }),
       TaskList,
       TaskItem.configure({ nested: true }),
-      Placeholder.configure({ placeholder: "What's on your mind? Type [ ] for a to-do, #tag to tag it." }),
+      Placeholder.configure({ placeholder: PLACEHOLDER }),
     ],
     editorProps: {
       attributes: { class: "rich-text rich-text-compact", "aria-label": "Quick note" },
