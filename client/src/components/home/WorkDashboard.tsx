@@ -17,6 +17,7 @@ import { ContinueCard } from "./ContinueCard";
 import { InlineCapture } from "./InlineCapture";
 import { TodayFeed } from "./TodayFeed";
 import { TodosCard } from "./TodosCard";
+import { WeekCalendar } from "./WeekCalendar";
 import { WeekStrip } from "./WeekStrip";
 import { WinsCard } from "./WinsCard";
 
@@ -55,7 +56,7 @@ async function loadDashboard(workspace: Workspace, today: Date): Promise<Dashboa
 
 /**
  * Work home ("capture-first").
- * Left: write a note, today's notes, continue. Right: this week, to-dos, wins.
+ * Top: the week calendar. Left: write a note, today's notes, continue. Right: this week, to-dos, wins.
  * One column below xl. Data comes from saved notes, loaded in the browser.
  */
 export function WorkDashboard() {
@@ -74,6 +75,9 @@ export function WorkDashboard() {
 
   return (
     <div className="px-4 pb-10 md:px-10">
+      <div className="mb-5 md:mb-6">
+        {data ? <WeekCalendar week={data.week} today={data.today} /> : <SkeletonBlock className="h-[124px]" />}
+      </div>
       <div className="grid grid-cols-1 gap-4 md:gap-5 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
         <div className="flex min-w-0 flex-col gap-4 md:gap-5">
           {/* Always shown, even while loading, so you can start typing straight away. */}
@@ -91,7 +95,7 @@ export function WorkDashboard() {
         <aside className="flex flex-col gap-4 md:gap-5 xl:sticky xl:top-6">
           {data ? (
             <>
-              <WeekStrip week={data.week} today={data.today} compact />
+              <WeekStrip week={data.week} />
               {/* Remount on reload so ticked items reset to the saved state. */}
               <TodosCard key={version} todos={data.todos.todos} total={data.todos.total} />
               <WinsCard wins={data.wins} />
@@ -109,5 +113,5 @@ export function WorkDashboard() {
 }
 
 function SkeletonBlock({ className }: { className: string }) {
-  return <div className={`animate-pulse rounded-[18px] bg-line/60 ${className}`} aria-hidden="true" />;
+  return <div className={`animate-pulse rounded-[24px] bg-line/60 ${className}`} aria-hidden="true" />;
 }

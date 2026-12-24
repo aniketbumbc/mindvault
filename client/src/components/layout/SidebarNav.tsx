@@ -84,11 +84,11 @@ function NavLink({
       href={href}
       aria-current={active ? "page" : undefined}
       onClick={onNavigate}
-      className={`flex items-center rounded-[10px] px-3.5 font-serif ${
-        small ? "h-9 gap-3 text-[15px]" : "h-[42px] gap-3.5 text-[17px]"
-      } ${active ? "bg-accent/10 text-accent" : "text-ink hover:bg-ink/5"}`}
+      className={`flex items-center rounded-full px-4 transition-colors ${
+        small ? "h-9 gap-3 text-[14px]" : "h-11 gap-3.5 text-[15px]"
+      } ${active ? "bg-accent/10 font-semibold text-accent" : "font-medium text-ink-2 hover:bg-panel hover:text-ink"}`}
     >
-      <Icon size={small ? 17 : 21} className={active ? "text-accent" : "text-ink-2"} />
+      <Icon size={small ? 17 : 20} className={active ? "text-accent" : "text-ink-3"} />
       {label}
     </Link>
   );

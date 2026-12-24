@@ -38,7 +38,7 @@ export function UserMenu() {
   }
 
   return (
-    <div ref={rootRef} className="relative mt-auto border-t border-line pt-3.5">
+    <div ref={rootRef} className="relative mt-auto">
       {open && (
         <div
           id={menuId}
@@ -67,12 +67,15 @@ export function UserMenu() {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-3.5 py-2 text-left hover:bg-ink/5"
+        className="flex w-full cursor-pointer items-center gap-3 rounded-[16px] border border-line bg-panel px-3 py-2.5 text-left hover:bg-line/60"
       >
-        <span className="inline-flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full bg-accent/15 text-base font-semibold text-accent">
+        <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-accent text-base font-semibold text-white">
           {user.initial}
         </span>
-        <span className="min-w-0 truncate font-serif text-[17px] text-ink">{user.name}</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-[15px] font-semibold text-ink">{user.name}</span>
+          <span className="truncate text-[12px] text-ink-3">{user.email}</span>
+        </span>
         <ChevronDownIcon
           size={16}
           className={`ml-auto text-ink-3 transition-transform ${open ? "rotate-180" : ""}`}

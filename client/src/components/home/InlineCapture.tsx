@@ -41,7 +41,7 @@ export function InlineCapture(props: { onSaved: (note: Note) => void }) {
 /** Same shape as the empty box so nothing jumps when the editor appears. */
 function CapturePlaceholder() {
   return (
-    <section className="rounded-[18px] border border-line-2 bg-card shadow-raised" aria-hidden="true">
+    <section className="rounded-[24px] border border-line-2 bg-card shadow-raised" aria-hidden="true">
       <div className="px-4 pt-3.5 md:px-5 md:pt-4">
         <div className="rich-text rich-text-compact text-ink-3">{PLACEHOLDER}</div>
       </div>
@@ -106,7 +106,7 @@ function BrowserInlineCapture({ onSaved }: { onSaved: (note: Note) => void }) {
   });
 
   return (
-    <section className="rounded-[18px] border border-line-2 bg-card shadow-raised focus-within:border-accent/45">
+    <section className="rounded-[24px] border border-line-2 bg-card shadow-raised focus-within:border-accent/45">
       <div className="px-4 pt-3.5 md:px-5 md:pt-4">
         <EditorContent editor={editor} />
       </div>

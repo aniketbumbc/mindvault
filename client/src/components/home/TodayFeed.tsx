@@ -14,24 +14,33 @@ export function TodayFeed({ notes, onChanged }: { notes: Note[]; onChanged: () =
   }
 
   return (
-    <section className="rounded-[18px] border border-line bg-card px-4 pt-4 shadow-card md:px-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2.5 text-lg font-semibold tracking-[-0.01em] text-ink">
-          <SunIcon size={18} className="text-accent" />
+    <section>
+      <div className="mb-3 flex items-center justify-between gap-3 px-1">
+        <h2 className="flex items-center gap-2.5 text-[22px] font-bold tracking-[-0.02em] text-ink">
+          <SunIcon size={20} className="text-accent" />
           Today
-          {notes.length > 0 && <span className="text-sm font-normal text-ink-3">· {notes.length}</span>}
+          {notes.length > 0 && (
+            <span className="rounded-full bg-accent/12 px-2.5 py-0.5 text-[13px] font-semibold text-accent">
+              {notes.length}
+            </span>
+          )}
         </h2>
-        <Link href="/timeline" className="text-sm font-medium text-accent hover:underline">
+        <Link
+          href="/timeline"
+          className="rounded-full border border-line bg-card px-4 py-1.5 text-sm font-semibold text-accent shadow-card hover:bg-panel"
+        >
           Timeline
         </Link>
       </div>
 
       {notes.length === 0 ? (
-        <p className="py-6 text-sm text-ink-3">Nothing yet today. Start typing above.</p>
+        <p className="rounded-[20px] border border-dashed border-line-2 bg-card/60 px-5 py-6 text-sm text-ink-3">
+          Nothing yet today. Start typing above.
+        </p>
       ) : (
-        <div className="mt-1">
+        <div className="flex flex-col gap-2.5">
           {notes.map((note) => (
-            <NoteListItem key={note.id} note={note} onToggleWin={toggleWin} />
+            <NoteListItem key={note.id} note={note} onToggleWin={toggleWin} variant="card" />
           ))}
         </div>
       )}
