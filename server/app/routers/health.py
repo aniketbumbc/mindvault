@@ -18,6 +18,8 @@ async def health(session: SessionDep) -> JSONResponse:
         await session.execute(text("SELECT 1"))
     except Exception:
         logger.exception("Health check: database unreachable")
-        return JSONResponse(status_code=503, content={"status": "error", "database": "unreachable"})
+        return JSONResponse(
+            status_code=503, content={"status": "error", "database": "unreachable"}
+        )
 
     return JSONResponse(content={"status": "ok", "database": "ok"})

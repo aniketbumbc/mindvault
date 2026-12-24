@@ -14,7 +14,9 @@ from app.models import Base
 config = context.config
 
 # Migrations use Neon's direct URL (not the pooler). "%" is escaped for the ini parser.
-config.set_main_option("sqlalchemy.url", settings.database_url_direct.replace("%", "%%"))
+config.set_main_option(
+    "sqlalchemy.url", settings.database_url_direct.replace("%", "%%")
+)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

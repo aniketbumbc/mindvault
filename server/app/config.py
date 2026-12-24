@@ -11,7 +11,11 @@ def to_asyncpg_url(url: str) -> str:
     -> postgresql+asyncpg://...?ssl=require
     """
     parts = urlsplit(url)
-    scheme = "postgresql+asyncpg" if parts.scheme in ("postgres", "postgresql") else parts.scheme
+    scheme = (
+        "postgresql+asyncpg"
+        if parts.scheme in ("postgres", "postgresql")
+        else parts.scheme
+    )
 
     query = []
     for key, value in parse_qsl(parts.query):
@@ -20,11 +24,15 @@ def to_asyncpg_url(url: str) -> str:
         elif key != "channel_binding":  # not supported by asyncpg
             query.append((key, value))
 
-    return urlunsplit((scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+    return urlunsplit(
+        (scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)
+    )
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
 
     app_env: str = "development"
 
@@ -51,7 +59,9 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        return [
+            origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
+        ]
 
 
 settings = Settings()
