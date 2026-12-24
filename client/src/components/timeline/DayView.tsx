@@ -35,8 +35,11 @@ export function DayView({ filter, today, jumpDate, onBackToLatest, onNotesChange
     if (loadingRef.current || cursor === null) return;
     loadingRef.current = true;
     setLoading(true);
-    const before = cursor ?? (jumpDate ? addDays(jumpDate, 1).toISOString() : undefined);
-    const page = await listNotesPage(filter, { before });
+    // First page: start at the jump date (if any). Later pages: continue from the cursor.
+    const page = await listNotesPage(
+      filter,
+      cursor ? { cursor } : { before: jumpDate ? addDays(jumpDate, 1).toISOString() : undefined },
+    );
     setNotes((n) => [...n, ...page.notes]);
     setCursor(page.nextCursor);
     loadingRef.current = false;

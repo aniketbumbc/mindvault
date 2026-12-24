@@ -1,124 +1,195 @@
 /**
  * Notes persistence. The ONLY place the UI talks to for saving/loading notes.
+ * Backed by the FastAPI server (/notes). Function signatures are unchanged from
+ * the localStorage version, so components didn't need to change.
  *
- * Today: browser localStorage (UI-only phase).
- * Later: replace the bodies below with fetch() calls to the FastAPI server,
- *   saveNote  -> POST /notes  (new)  or  PUT /notes/{id}  (update)
- *   getNote   -> GET  /notes/{id}
- *   listNotes -> GET  /notes?workspace=...
- * Function signatures are already async, so editors won't need to change.
+ * Some dashboard/timeline figures (day counts, tags, recently edited, open
+ * to-dos, week summary) have no server endpoint yet: they are computed here
+ * from the user's notes. Step 5 replaces them with server queries.
  */
-import { addDays, dayKey, startOfWeek } from "./dates";
-import { findChecklistItems, setChecklistItem } from "./note-content";
-import type { Note, NoteFilter, NoteInput, Workspace } from "./types";
+import { ApiError, apiFetch } from "./api";
+import { addDays, dayKey, startOfDay, startOfWeek } from "./dates";
+import { findChecklistItems } from "./note-content";
+import type { Note, NoteFilter, NoteInput, TextNote, Workspace } from "./types";
 
-const STORAGE_KEY = "mindvault.notes";
+/* ---------- API shapes (snake_case, as the server sends them) ---------- */
 
-function readAll(): Note[] {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]") as Note[];
-  } catch {
-    return [];
+interface NoteOutBase {
+  id: string;
+  workspace: Workspace;
+  title: string;
+  win: boolean;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+type NoteOut =
+  | (NoteOutBase & { kind: "text"; content: TextNote["content"]; plain_text: string; tags: string[] })
+  | (NoteOutBase & { kind: "drawing"; scene: Record<string, unknown> });
+
+interface NotePage {
+  notes: NoteOut[];
+  next_cursor: string | null;
+}
+
+/** 409 from PUT /notes/{id}: the note was saved somewhere else since it was loaded. */
+export class NoteConflictError extends Error {
+  readonly current: Note;
+
+  constructor(current: Note) {
+    super("This note was changed somewhere else");
+    this.name = "NoteConflictError";
+    this.current = current;
   }
 }
 
-function writeAll(notes: Note[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+/* ---------- Conversion + the updated_at each save must send ---------- */
+
+// Last updated_at seen per note: PUT sends it, and the server refuses (409) if
+// the note changed since (e.g. saved in another tab).
+const lastSeen = new Map<string, string>();
+
+function toNote(n: NoteOut): Note {
+  lastSeen.set(n.id, n.updated_at);
+  const base = {
+    id: n.id,
+    workspace: n.workspace,
+    title: n.title,
+    win: n.win,
+    createdAt: n.created_at,
+    updatedAt: n.updated_at,
+  };
+  return n.kind === "drawing"
+    ? { ...base, kind: "drawing", scene: JSON.stringify(n.scene) } // editors use the scene as a JSON string
+    : { ...base, kind: "text", content: n.content, plainText: n.plain_text, tags: n.tags };
 }
 
+/* ---------- Listing helpers ---------- */
+
+const PAGE_SIZE = 100; // the API maximum
+const MAX_PAGES = 50; // safety cap for "load all" (5,000 notes)
+
+interface ListQuery {
+  workspaces?: Workspace[];
+  kind?: Note["kind"];
+  tag?: string;
+  win?: boolean;
+  from?: Date;
+  to?: Date;
+}
+
+function toQuery(q: ListQuery) {
+  return {
+    workspace: q.workspaces,
+    kind: q.kind,
+    tag: q.tag,
+    win: q.win,
+    from: q.from?.toISOString(),
+    to: q.to?.toISOString(),
+  };
+}
+
+function fromFilter(f: NoteFilter): ListQuery {
+  return { workspaces: f.workspaces, kind: f.kind, tag: f.tag, win: f.winsOnly ? true : undefined };
+}
+
+async function fetchPage(q: ListQuery, cursor?: string, limit = PAGE_SIZE) {
+  const page = await apiFetch<NotePage>("/notes", { query: { ...toQuery(q), cursor, limit } });
+  return { notes: page.notes.map(toNote), nextCursor: page.next_cursor };
+}
+
+/** Every matching note, newest first (loads page after page). */
+async function fetchAll(q: ListQuery): Promise<Note[]> {
+  const all: Note[] = [];
+  let cursor: string | undefined;
+  for (let i = 0; i < MAX_PAGES; i++) {
+    const page = await fetchPage(q, cursor);
+    all.push(...page.notes);
+    if (!page.nextCursor) break;
+    cursor = page.nextCursor;
+  }
+  return all;
+}
+
+/* ---------- Single notes ---------- */
+
 export async function saveNote(input: NoteInput): Promise<Note> {
-  const notes = readAll();
-  const now = new Date().toISOString();
-  const existing = input.id ? notes.find((n) => n.id === input.id) : undefined;
+  // The server ignores plainText (it builds plain_text from content); win has its own endpoint.
+  const { id, ...body } = input;
 
-  const note = {
-    ...existing, // keeps fields the editor doesn't send (e.g. win)
-    ...input,
-    id: existing?.id ?? crypto.randomUUID(),
-    createdAt: existing?.createdAt ?? now,
-    updatedAt: now,
-  } as Note;
+  if (!id) {
+    return toNote(await apiFetch<NoteOut>("/notes", { method: "POST", body }));
+  }
 
-  writeAll(existing ? notes.map((n) => (n.id === note.id ? note : n)) : [note, ...notes]);
-  return note;
+  const updatedAt = lastSeen.get(id) ?? (await getNote(id))?.updatedAt;
+  try {
+    return toNote(
+      await apiFetch<NoteOut>(`/notes/${id}`, { method: "PUT", body: { ...body, updated_at: updatedAt } }),
+    );
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 409) {
+      // toNote() records the newer updated_at, so saving again overwrites it.
+      throw new NoteConflictError(toNote((err.body as { note: NoteOut }).note));
+    }
+    throw err;
+  }
 }
 
 export async function getNote(id: string): Promise<Note | null> {
-  return readAll().find((n) => n.id === id) ?? null;
+  try {
+    return toNote(await apiFetch<NoteOut>(`/notes/${id}`));
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 404 || err.status === 422)) return null;
+    throw err;
+  }
 }
+
+/** Mark or unmark a note as a win (doesn't change updatedAt). */
+export async function setNoteWin(id: string, win: boolean): Promise<Note | null> {
+  try {
+    return toNote(await apiFetch<NoteOut>(`/notes/${id}/win`, { method: "PATCH", body: { win } }));
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
+  }
+}
+
+/**
+ * Tick/untick a checklist item inside a note. Doesn't change `updatedAt`, so
+ * ticking to-dos from Home doesn't push the note into "Continue".
+ */
+export async function setTodoChecked(noteId: string, index: number, checked: boolean): Promise<void> {
+  await apiFetch(`/notes/${noteId}/todos/${index}`, { method: "PATCH", body: { checked } });
+}
+
+/* ---------- Lists ---------- */
 
 export async function listNotes(workspace: Workspace): Promise<Note[]> {
-  return readAll().filter((n) => n.workspace === workspace);
+  return fetchAll({ workspaces: [workspace] });
 }
 
-/**
- * Notes created on the given day (local time), newest first.
- * Later: GET /notes?workspace=...&date=YYYY-MM-DD
- */
+/** Notes created on the given day (local time), newest first. */
 export async function listNotesOn(workspace: Workspace, day: Date): Promise<Note[]> {
-  const sameDay = (iso: string) => new Date(iso).toDateString() === day.toDateString();
-  return readAll()
-    .filter((n) => n.workspace === workspace && sameDay(n.createdAt))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-}
-
-/* ---------- Timeline queries ---------- */
-
-function matches(note: Note, f: NoteFilter): boolean {
-  if (!f.workspaces.includes(note.workspace)) return false;
-  if (f.kind && note.kind !== f.kind) return false;
-  if (f.winsOnly && !note.win) return false;
-  if (f.tag && !(note.kind === "text" && note.tags.includes(f.tag))) return false;
-  return true;
-}
-
-/** Matching notes, newest first. */
-function query(f: NoteFilter): Note[] {
-  return readAll()
-    .filter((n) => matches(n, f))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const from = startOfDay(day);
+  return fetchAll({ workspaces: [workspace], from, to: addDays(from, 1) });
 }
 
 /**
- * One page of notes, newest first, created before `before` (ISO, exclusive).
- * Later: GET /notes?workspace=..&kind=..&tag=..&wins=..&before=..&limit=..
+ * One page of notes, newest first.
+ * `cursor`: the `nextCursor` of the previous page. `before`: start at notes
+ * created before this time (ISO), e.g. when jumping to a date.
  */
 export async function listNotesPage(
   f: NoteFilter,
-  { before, limit = 20 }: { before?: string; limit?: number } = {},
+  { cursor, before, limit = 20 }: { cursor?: string; before?: string; limit?: number } = {},
 ): Promise<{ notes: Note[]; nextCursor: string | null }> {
-  const notes = query(f)
-    .filter((n) => !before || n.createdAt < before)
-    .slice(0, limit);
-  return { notes, nextCursor: notes.length === limit ? notes[notes.length - 1].createdAt : null };
+  const q = { ...fromFilter(f), to: before && !cursor ? new Date(before) : undefined };
+  return fetchPage(q, cursor, limit);
 }
 
-/** Notes created in [from, to), newest first. Later: GET /notes?from=..&to=.. */
+/** Notes created in [from, to), newest first. */
 export async function listNotesBetween(f: NoteFilter, from: Date, to: Date): Promise<Note[]> {
-  const fromIso = from.toISOString();
-  const toIso = to.toISOString();
-  return query(f).filter((n) => n.createdAt >= fromIso && n.createdAt < toIso);
-}
-
-/** Note count per day ("YYYY-MM-DD") for a year. Later: GET /stats/heatmap?year=.. */
-export async function getDayCounts(f: NoteFilter, year: number): Promise<Record<string, number>> {
-  const counts: Record<string, number> = {};
-  for (const n of query(f)) {
-    const d = new Date(n.createdAt);
-    if (d.getFullYear() !== year) continue;
-    const key = dayKey(d);
-    counts[key] = (counts[key] ?? 0) + 1;
-  }
-  return counts;
-}
-
-/** All tags used in these workspaces, A–Z. Later: GET /tags?workspace=.. */
-export async function listTags(workspaces: Workspace[]): Promise<string[]> {
-  const tags = new Set<string>();
-  for (const n of readAll()) {
-    if (n.kind === "text" && workspaces.includes(n.workspace)) n.tags.forEach((t) => tags.add(t));
-  }
-  return [...tags].sort();
+  return fetchAll({ ...fromFilter(f), from, to });
 }
 
 /** Notes from the same day 1 month and 1 year ago (skips days that don't exist, e.g. 31 Feb). */
@@ -131,30 +202,42 @@ export async function notesOnThisDay(
     { label: "1 year ago", date: new Date(today.getFullYear() - 1, today.getMonth(), today.getDate()) },
   ].filter(({ date }) => date.getDate() === today.getDate());
 
-  const all = query(f);
-  return candidates
-    .map(({ label, date }) => ({ label, notes: all.filter((n) => dayKey(new Date(n.createdAt)) === dayKey(date)) }))
-    .filter((group) => group.notes.length > 0);
+  const groups = await Promise.all(
+    candidates.map(async ({ label, date }) => ({
+      label,
+      notes: await listNotesBetween(f, startOfDay(date), addDays(startOfDay(date), 1)),
+    })),
+  );
+  return groups.filter((group) => group.notes.length > 0);
 }
 
-/** Mark or unmark a note as a win. Later: PATCH /notes/{id} { win } */
-export async function setNoteWin(id: string, win: boolean): Promise<Note | null> {
-  const notes = readAll();
-  const note = notes.find((n) => n.id === id);
-  if (!note) return null;
-  const updated: Note = { ...note, win, updatedAt: new Date().toISOString() };
-  writeAll(notes.map((n) => (n.id === id ? updated : n)));
-  return updated;
+/* ---------- Timeline figures (computed here until Step 5) ---------- */
+
+/** Note count per day ("YYYY-MM-DD") for a year. Later: GET /stats/heatmap?year=.. */
+export async function getDayCounts(f: NoteFilter, year: number): Promise<Record<string, number>> {
+  const notes = await fetchAll({ ...fromFilter(f), from: new Date(year, 0, 1), to: new Date(year + 1, 0, 1) });
+  const counts: Record<string, number> = {};
+  for (const n of notes) {
+    const key = dayKey(new Date(n.createdAt));
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+  return counts;
 }
 
-/* ---------- Work home dashboard ---------- */
+/** All tags used in these workspaces, A–Z. Later: GET /tags?workspace=.. */
+export async function listTags(workspaces: Workspace[]): Promise<string[]> {
+  const tags = new Set<string>();
+  for (const n of await fetchAll({ workspaces, kind: "text" })) {
+    if (n.kind === "text") n.tags.forEach((t) => tags.add(t));
+  }
+  return [...tags].sort();
+}
 
-const inWorkspaces = (n: Note, workspaces: Workspace[]) => workspaces.includes(n.workspace);
+/* ---------- Work home dashboard (computed here until Step 5) ---------- */
 
-/** Most recently edited notes. Later: GET /notes?workspace=..&sort=updated&limit=.. */
+/** Most recently edited notes. Later: GET /notes/recent */
 export async function listRecentlyEdited(workspaces: Workspace[], limit = 3): Promise<Note[]> {
-  return readAll()
-    .filter((n) => inWorkspaces(n, workspaces))
+  return (await fetchAll({ workspaces }))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, limit);
 }
@@ -167,38 +250,21 @@ export interface OpenTodo {
   text: string;
 }
 
-/** Unticked checklist items across notes, most recently edited notes first. Later: GET /todos?workspace=.. */
+/** Unticked checklist items across notes, most recently edited notes first. Later: GET /todos/open */
 export async function listOpenTodos(
   workspaces: Workspace[],
   limit = 6,
 ): Promise<{ todos: OpenTodo[]; total: number }> {
-  const todos = readAll()
-    .filter((n) => n.kind === "text" && n.content && inWorkspaces(n, workspaces))
+  const todos = (await fetchAll({ workspaces, kind: "text" }))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .flatMap((n) =>
-      n.kind === "text"
+      n.kind === "text" && n.content
         ? findChecklistItems(n.content)
             .filter((item) => !item.checked && item.text)
             .map((item) => ({ noteId: n.id, noteTitle: n.title, index: item.index, text: item.text }))
         : [],
     );
   return { todos: todos.slice(0, limit), total: todos.length };
-}
-
-/**
- * Tick/untick a checklist item inside a note. Doesn't change `updatedAt`, so
- * ticking to-dos from Home doesn't push the note into "Continue".
- * Later: PATCH /notes/{id}/todos/{index} { checked }
- */
-export async function setTodoChecked(noteId: string, index: number, checked: boolean): Promise<void> {
-  const notes = readAll();
-  writeAll(
-    notes.map((n) =>
-      n.id === noteId && n.kind === "text" && n.content
-        ? { ...n, content: setChecklistItem(n.content, index, checked) }
-        : n,
-    ),
-  );
 }
 
 export interface WeekSummary {
@@ -210,9 +276,9 @@ export interface WeekSummary {
   streak: number;
 }
 
-/** Later: GET /stats/week?workspace=..&date=.. */
+/** Later: GET /stats/week */
 export async function getWeekSummary(workspaces: Workspace[], today: Date): Promise<WeekSummary> {
-  const notes = readAll().filter((n) => inWorkspaces(n, workspaces));
+  const notes = await fetchAll({ workspaces });
   const perDay = new Map<string, number>();
   for (const n of notes) {
     const key = dayKey(new Date(n.createdAt));

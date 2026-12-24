@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useRef, useState } from "react";
-import { saveNote } from "@/lib/notes-store";
+import { NoteConflictError, saveNote } from "@/lib/notes-store";
+import type { DrawingNote } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
 import { NoteEditorHeader, type SaveStatus } from "./NoteEditorHeader";
 
@@ -14,11 +15,14 @@ const ExcalidrawCanvas = dynamic(() => import("./ExcalidrawCanvas"), {
   ),
 });
 
-export function DrawingNoteEditor() {
-  const { workspace } = useWorkspace();
-  const [noteId, setNoteId] = useState<string>();
-  const [title, setTitle] = useState("");
-  const [status, setStatus] = useState<SaveStatus>("idle");
+/** New drawing, or edit `note` (opened from /notes/[id]). */
+export function DrawingNoteEditor({ note }: { note?: DrawingNote }) {
+  const { workspace: activeWorkspace } = useWorkspace();
+  // An existing note stays in its own workspace, whichever one is active.
+  const workspace = note?.workspace ?? activeWorkspace;
+  const [noteId, setNoteId] = useState<string | undefined>(note?.id);
+  const [title, setTitle] = useState(note?.title ?? "");
+  const [status, setStatus] = useState<SaveStatus>(note ? "saved" : "idle");
   const getSceneRef = useRef<(() => string) | null>(null);
 
   const onReady = useCallback((getScene: () => string) => {
@@ -44,9 +48,8 @@ export function DrawingNoteEditor() {
       });
       setNoteId(note.id);
       setStatus("saved");
-    } catch {
-      // e.g. localStorage full (large pasted images)
-      setStatus("error");
+    } catch (err) {
+      setStatus(err instanceof NoteConflictError ? "conflict" : "error");
     }
   }
 
@@ -63,7 +66,7 @@ export function DrawingNoteEditor() {
         onSave={save}
       />
       <div className="relative min-h-0 flex-1">
-        <ExcalidrawCanvas onReady={onReady} onChange={onCanvasChange} />
+        <ExcalidrawCanvas initialScene={note?.scene} onReady={onReady} onChange={onCanvasChange} />
       </div>
     </div>
   );

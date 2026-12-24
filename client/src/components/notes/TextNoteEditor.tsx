@@ -1,20 +1,26 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { saveNote } from "@/lib/notes-store";
+import { NoteConflictError, saveNote } from "@/lib/notes-store";
+import type { TextNote } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
 import { NoteEditorHeader, type SaveStatus } from "./NoteEditorHeader";
 import { RichTextEditor, type RichTextValue } from "./RichTextEditor";
 
 const EMPTY: RichTextValue = { json: { type: "doc", content: [] }, text: "" };
 
-export function TextNoteEditor() {
-  const { workspace } = useWorkspace();
-  const [noteId, setNoteId] = useState<string>();
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState<RichTextValue>(EMPTY);
-  const [tagsText, setTagsText] = useState("");
-  const [status, setStatus] = useState<SaveStatus>("idle");
+/** New text note, or edit `note` (opened from /notes/[id]). */
+export function TextNoteEditor({ note }: { note?: TextNote }) {
+  const { workspace: activeWorkspace } = useWorkspace();
+  // An existing note stays in its own workspace, whichever one is active.
+  const workspace = note?.workspace ?? activeWorkspace;
+  const [noteId, setNoteId] = useState<string | undefined>(note?.id);
+  const [title, setTitle] = useState(note?.title ?? "");
+  const [content, setContent] = useState<RichTextValue>(
+    note ? { json: note.content, text: note.plainText ?? "" } : EMPTY,
+  );
+  const [tagsText, setTagsText] = useState(note?.tags.join(", ") ?? "");
+  const [status, setStatus] = useState<SaveStatus>(note ? "saved" : "idle");
 
   // Any edit after a save marks the note as unsaved again.
   function edit<T>(setter: (v: T) => void) {
@@ -42,8 +48,8 @@ export function TextNoteEditor() {
       });
       setNoteId(note.id); // later saves update this note instead of creating a new one
       setStatus("saved");
-    } catch {
-      setStatus("error");
+    } catch (err) {
+      setStatus(err instanceof NoteConflictError ? "conflict" : "error");
     }
   }
 
@@ -57,7 +63,7 @@ export function TextNoteEditor() {
         canSave={Boolean(title.trim() || content.text.trim())}
       />
       <RichTextEditorLayout>
-        <RichTextEditor onChange={edit(setContent)} />
+        <RichTextEditor initialContent={note?.content} onChange={edit(setContent)} />
       </RichTextEditorLayout>
       <div className="mx-auto w-full max-w-[760px] px-4 pb-6 md:px-8">
         <label className="flex items-center gap-3 border-t border-line pt-4 text-sm text-ink-3">

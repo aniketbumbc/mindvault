@@ -2,13 +2,15 @@ import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 
-export type SaveStatus = "idle" | "saving" | "saved" | "error";
+/** "conflict": the note was saved elsewhere (e.g. another tab); saving again overwrites it. */
+export type SaveStatus = "idle" | "saving" | "saved" | "error" | "conflict";
 
 const STATUS_TEXT: Record<SaveStatus, string> = {
   idle: "Not saved",
   saving: "Saving…",
-  saved: "Saved in this browser",
+  saved: "Saved",
   error: "Couldn't save",
+  conflict: "Changed in another tab. Save again to overwrite.",
 };
 
 const MOBILE_BUTTON_TEXT: Record<SaveStatus, string> = {
@@ -16,6 +18,7 @@ const MOBILE_BUTTON_TEXT: Record<SaveStatus, string> = {
   saving: "Saving…",
   saved: "Saved",
   error: "Retry",
+  conflict: "Overwrite",
 };
 
 interface NoteEditorHeaderProps {
@@ -46,14 +49,14 @@ export function NoteEditorHeader({ title, onTitleChange, status, onSave, canSave
       />
       <span
         aria-live="polite"
-        className={`hidden text-xs sm:inline ${status === "error" ? "text-personal" : "text-ink-3"}`}
+        className={`hidden text-xs sm:inline ${status === "error" || status === "conflict" ? "text-personal" : "text-ink-3"}`}
       >
         {STATUS_TEXT[status]}
       </span>
       <Button variant="primary" onClick={onSave} disabled={!canSave || status === "saving"} className="disabled:opacity-50">
         {/* Phones have no room for the status text, so the button carries it. */}
         <span className="sm:hidden">{MOBILE_BUTTON_TEXT[status]}</span>
-        <span className="hidden sm:inline">Save</span>
+        <span className="hidden sm:inline">{status === "conflict" ? "Overwrite" : "Save"}</span>
       </Button>
     </div>
   );
