@@ -124,6 +124,13 @@ class NotePage(ApiModel):
     next_cursor: str | None  # pass as ?cursor= for the next page; None = last page
 
 
+class NoteConflict(ApiModel):
+    """409 body for PUT /notes/{id}: the save was refused, here is the current note."""
+
+    detail: str
+    note: NoteOut
+
+
 class TrashEmptied(ApiModel):
     deleted: int  # how many notes were permanently deleted
 

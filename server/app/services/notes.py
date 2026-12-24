@@ -38,6 +38,24 @@ class InvalidCursorError(Exception):
     """The ?cursor= value was not produced by this API."""
 
 
+class NoteConflictError(Exception):
+    """The note changed since the client loaded it (e.g. saved in another tab)."""
+
+    def __init__(self, current: Note) -> None:
+        super().__init__("note was changed by another save")
+        self.current = current
+
+
+def _to_ms(value: datetime) -> datetime:
+    return value.replace(microsecond=value.microsecond // 1000 * 1000)
+
+
+def _same_moment(a: datetime, b: datetime) -> bool:
+    # Millisecond precision: JavaScript Date drops microseconds, so a timestamp
+    # that went through `new Date()` on the client must still match.
+    return _to_ms(a) == _to_ms(b)
+
+
 def _now() -> datetime:
     return datetime.now(UTC)
 
@@ -110,7 +128,9 @@ async def update(
     )
     if note.kind != data.kind:
         raise NoteKindChangeError
-    # TODO(4.9): compare data.updated_at with note.updated_at (save conflict).
+    # Save conflict: the client must send the updated_at it last saw.
+    if not _same_moment(data.updated_at, note.updated_at):
+        raise NoteConflictError(note)
 
     _fill_from_input(note, data)
     note.updated_at = _now()

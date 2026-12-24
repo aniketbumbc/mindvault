@@ -1,16 +1,25 @@
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Path, Query, status
+from fastapi.responses import JSONResponse
+from pydantic import AwareDatetime
 
 from app.db import SessionDep
 from app.deps import CurrentUser
 from app.schemas.note import (
     DrawingNoteOut,
+    NoteConflict,
     NoteCreate,
+    NoteKind,
     NoteOut,
+    NotePage,
     NoteUpdate,
     TextNoteOut,
+    TodoUpdate,
     TrashEmptied,
+    WinUpdate,
+    Workspace,
     to_note_out,
 )
 from app.services import notes as notes_service
@@ -32,6 +41,62 @@ async def create_note(
     note = await notes_service.create(session, user.id, data)
     await session.commit()
     return to_note_out(note)
+
+
+@router.get(
+    "",
+    responses={
+        400: {"description": "Invalid cursor"},
+        422: {"description": "Invalid filter (e.g. `from` without a timezone)"},
+    },
+)
+async def list_notes(
+    user: CurrentUser,
+    session: SessionDep,
+    workspace: Annotated[
+        list[Workspace] | None,
+        Query(description="Repeat for both: ?workspace=work&workspace=personal"),
+    ] = None,
+    kind: NoteKind | None = None,
+    tag: str | None = None,
+    win: bool | None = None,
+    created_from: Annotated[
+        AwareDatetime | None,
+        Query(alias="from", description="Created at or after (ISO, with timezone)"),
+    ] = None,
+    created_to: Annotated[
+        AwareDatetime | None,
+        Query(alias="to", description="Created before (ISO, with timezone)"),
+    ] = None,
+    cursor: Annotated[
+        str | None, Query(description="next_cursor from the previous page")
+    ] = None,
+    limit: Annotated[int, Query(ge=1, le=notes_service.MAX_PAGE_SIZE)] = 20,
+) -> NotePage:
+    """Active notes, newest first, one page at a time."""
+    if created_from and created_to and created_from >= created_to:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="`from` must be earlier than `to`",
+        )
+    try:
+        notes, next_cursor = await notes_service.list_page(
+            session,
+            user.id,
+            workspaces=workspace,
+            kind=kind,
+            tag=tag,
+            win=win,
+            created_from=created_from,
+            created_to=created_to,
+            cursor=cursor,
+            limit=limit,
+        )
+    except notes_service.InvalidCursorError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid cursor"
+        ) from exc
+    return NotePage(notes=[to_note_out(n) for n in notes], next_cursor=next_cursor)
 
 
 # --- Trash ---------------------------------------------------------------------
@@ -104,17 +169,32 @@ async def get_note(
     response_model=NoteOut,
     responses={
         **_NOT_FOUND,
+        409: {
+            "model": NoteConflict,
+            "description": "Changed since `updated_at` (e.g. saved in another tab)",
+        },
         422: {"description": "Invalid body, or the note's kind would change"},
     },
 )
 async def update_note(
     note_id: uuid.UUID, data: NoteUpdate, user: CurrentUser, session: SessionDep
-) -> TextNoteOut | DrawingNoteOut:
-    """Save a note. `kind` must stay the same."""
+) -> TextNoteOut | DrawingNoteOut | JSONResponse:
+    """Save a note. Send the `updated_at` you last received; if the note has
+    changed since, nothing is saved and 409 returns the current version.
+    `kind` must stay the same."""
     try:
         note = await notes_service.update(session, user.id, note_id, data)
     except notes_service.NoteNotFoundError as exc:
         raise _not_found() from exc
+    except notes_service.NoteConflictError as exc:
+        conflict = NoteConflict(
+            detail="This note was changed somewhere else",
+            note=to_note_out(exc.current),
+        )
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content=conflict.model_dump(mode="json"),
+        )
     except notes_service.NoteKindChangeError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -136,3 +216,46 @@ async def delete_note(
     except notes_service.NoteNotFoundError as exc:
         raise _not_found() from exc
     await session.commit()
+
+
+# --- Win and to-dos (do not change updated_at) ----------------------------------
+
+
+@router.patch("/{note_id}/win", response_model=NoteOut, responses=_NOT_FOUND)
+async def set_note_win(
+    note_id: uuid.UUID, data: WinUpdate, user: CurrentUser, session: SessionDep
+) -> TextNoteOut | DrawingNoteOut:
+    """Mark or unmark a note as a win."""
+    try:
+        note = await notes_service.set_win(session, user.id, note_id, data.win)
+    except notes_service.NoteNotFoundError as exc:
+        raise _not_found() from exc
+    await session.commit()
+    return to_note_out(note)
+
+
+@router.patch(
+    "/{note_id}/todos/{index}",
+    response_model=NoteOut,
+    responses={404: {"description": "No such text note, or no to-do at that index"}},
+)
+async def set_note_todo(
+    note_id: uuid.UUID,
+    index: Annotated[int, Path(ge=0, description="To-do position in the note")],
+    data: TodoUpdate,
+    user: CurrentUser,
+    session: SessionDep,
+) -> TextNoteOut | DrawingNoteOut:
+    """Tick or untick a checklist item (numbered in document order from 0)."""
+    try:
+        note = await notes_service.set_todo(
+            session, user.id, note_id, index, data.checked
+        )
+    except notes_service.NoteNotFoundError as exc:
+        raise _not_found() from exc
+    except notes_service.TodoNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="To-do not found"
+        ) from exc
+    await session.commit()
+    return to_note_out(note)
