@@ -100,13 +100,13 @@ export function MonthView({
                       {notes.slice(0, MAX_TITLES).map((n) => (
                         <span
                           key={n.id}
-                          className="truncate rounded bg-accent/10 px-1.5 py-0.5 text-[11px] text-accent"
+                          className="truncate rounded bg-accent/10 px-1.5 py-0.5 text-[10px] text-accent"
                         >
                           {n.title}
                         </span>
                       ))}
                       {notes.length > MAX_TITLES && (
-                        <span className="px-1.5 text-[11px] text-ink-3">+{notes.length - MAX_TITLES} more</span>
+                        <span className="px-1.5 text-[10px] text-ink-3">+{notes.length - MAX_TITLES} more</span>
                       )}
                     </span>
                   </>

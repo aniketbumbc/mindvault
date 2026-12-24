@@ -29,7 +29,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col rounded-[16px] bg-panel px-3.5 py-3">
       <dt className="sr-only">{label}</dt>
-      <dd className="text-[28px] leading-none font-bold tracking-[-0.02em] text-ink">{value}</dd>
+      <dd className="text-[25px] leading-none font-bold tracking-[-0.02em] text-ink">{value}</dd>
       <span className="mt-1.5 text-xs text-ink-3" aria-hidden="true">
         {label}
       </span>

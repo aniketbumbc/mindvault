@@ -47,7 +47,7 @@ export function MobileNav() {
         <Link
           href="/"
           aria-label="Second Brain: go to Home"
-          className="flex items-center gap-2 font-serif text-[19px] text-ink"
+          className="flex items-center gap-2 font-serif text-[17px] text-ink"
         >
           <LogoMark size="sm" />
           Second Brain

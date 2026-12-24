@@ -35,10 +35,10 @@ export function TodayNotes() {
       <div className="mx-auto mt-6 max-w-[760px] md:mt-10">
         <header className="mb-6 flex items-end justify-between gap-4 md:mb-7">
           <div>
-            <p className="h-4 text-[13px] text-ink-3">
+            <p className="h-4 text-[12px] text-ink-3">
               {data?.day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
             </p>
-            <h1 className="mt-1.5 text-[36px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[46px]">
+            <h1 className="mt-1.5 text-[32px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
               Today
             </h1>
           </div>

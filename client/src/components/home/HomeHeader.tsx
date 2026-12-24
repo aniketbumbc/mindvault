@@ -12,10 +12,10 @@ export function HomeHeader({ userName }: { userName: string }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-5 px-4 pt-6 pb-5 md:px-10 md:pt-9 md:pb-6">
       <div>
-        <h1 className="m-0 text-[32px] leading-[1.05] font-bold tracking-[-0.03em] text-ink md:text-[44px]">
+        <h1 className="m-0 text-[29px] leading-[1.05] font-bold tracking-[-0.03em] text-ink md:text-[38px]">
           Good evening, {userName}
         </h1>
-        <p className="mt-2.5 text-[15px] text-ink-3 md:text-base">
+        <p className="mt-2.5 text-[14px] text-ink-3 md:text-base">
           <span className="font-semibold text-ink-2">{dateLabel}</span>
           <span aria-hidden="true"> · </span>
           A complete view of your year, and a way to talk to it.

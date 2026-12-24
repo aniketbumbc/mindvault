@@ -1,6 +1,6 @@
 export function Breadcrumb({ items }: { items: string[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-[13px] text-ink-2">
+    <nav aria-label="Breadcrumb" className="text-[12px] text-ink-2">
       <ol className="flex items-center gap-2">
         {items.map((item, i) => (
           <li key={item} className="flex items-center gap-2">

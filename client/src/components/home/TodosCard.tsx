@@ -60,7 +60,7 @@ export function TodosCard({ todos, total }: { todos: OpenTodo[]; total: number }
                   </button>
                   <div className="min-w-0 flex-1">
                     <p
-                      className={`font-serif text-[17px] leading-snug ${
+                      className={`font-serif text-[15px] leading-snug ${
                         checked ? "text-ink-3 line-through" : "text-ink"
                       }`}
                     >

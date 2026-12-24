@@ -103,7 +103,7 @@ export function ListsCard({ lists: starterLists }: { lists: PersonalList[] }) {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveId(list.id)}
-                className={`inline-flex h-8 flex-none cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap ${
+                className={`inline-flex h-8 flex-none cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium whitespace-nowrap ${
                   selected ? "border-accent/40 bg-accent/10 text-accent" : "border-line-2 bg-card text-ink-2 hover:bg-panel"
                 }`}
               >
@@ -118,7 +118,7 @@ export function ListsCard({ lists: starterLists }: { lists: PersonalList[] }) {
           <button
             type="button"
             onClick={() => setNewListName("")}
-            className="inline-flex h-8 flex-none cursor-pointer items-center gap-1 rounded-full border border-dashed border-line-2 px-3 text-[13px] font-medium whitespace-nowrap text-ink-3 hover:border-accent/45 hover:text-accent"
+            className="inline-flex h-8 flex-none cursor-pointer items-center gap-1 rounded-full border border-dashed border-line-2 px-3 text-[12px] font-medium whitespace-nowrap text-ink-3 hover:border-accent/45 hover:text-accent"
           >
             <PlusIcon size={13} />
             New list
@@ -134,7 +134,7 @@ export function ListsCard({ lists: starterLists }: { lists: PersonalList[] }) {
               placeholder="List name"
               aria-label="New list name"
               maxLength={40}
-              className="h-8 w-40 rounded-full border border-accent/45 bg-card px-3 text-base text-ink outline-none placeholder:text-ink-3 md:text-[13px]"
+              className="h-8 w-40 rounded-full border border-accent/45 bg-card px-3 text-base text-ink outline-none placeholder:text-ink-3 md:text-[12px]"
             />
           </form>
         )}
@@ -175,7 +175,7 @@ export function ListsCard({ lists: starterLists }: { lists: PersonalList[] }) {
                     {item.done && <CheckIcon size={13} />}
                   </button>
                   <span
-                    className={`font-serif text-[17px] leading-snug ${item.done ? "text-ink-3 line-through" : "text-ink"}`}
+                    className={`font-serif text-[15px] leading-snug ${item.done ? "text-ink-3 line-through" : "text-ink"}`}
                   >
                     {item.text}
                   </span>

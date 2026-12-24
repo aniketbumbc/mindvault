@@ -27,14 +27,14 @@ export function WeekCalendar({ week, today }: { week: WeekSummary; today: Date }
 
         const body = (
           <>
-            <span className={`text-[12px] font-semibold md:text-[13px] ${isToday ? "text-accent" : "text-ink-3"}`}>
+            <span className={`text-[11px] font-semibold md:text-[12px] ${isToday ? "text-accent" : "text-ink-3"}`}>
               <span className="md:hidden">{weekday[0]}</span>
               <span className="hidden md:inline">{weekday}</span>
             </span>
             <Ring progress={count / busiest} active={isToday}>
               {date.getDate()}
             </Ring>
-            <span className="text-[11px] text-ink-3">
+            <span className="text-[10px] text-ink-3">
               {count > 0 ? (
                 <>
                   {count}
@@ -95,7 +95,7 @@ function Ring({ progress, active, children }: { progress: number; active: boolea
           />
         )}
       </svg>
-      <span className={`relative text-[14px] font-bold md:text-[15px] ${active ? "text-accent" : "text-ink"}`}>
+      <span className={`relative text-[13px] font-bold md:text-[14px] ${active ? "text-accent" : "text-ink"}`}>
         {children}
       </span>
     </span>

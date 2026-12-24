@@ -60,7 +60,7 @@ export function GoalItem({ goal, today, onChange, onDelete }: GoalItemProps) {
             <CheckIcon size={12} />
           </span>
         )}
-        <h3 className={`min-w-0 flex-1 font-serif text-[19px] leading-snug ${done ? "text-ink-2" : "text-ink"}`}>
+        <h3 className={`min-w-0 flex-1 font-serif text-[17px] leading-snug ${done ? "text-ink-2" : "text-ink"}`}>
           {goal.title}
         </h3>
         <span className="flex-none pt-1 text-sm text-ink-2">{goalProgressLabel(goal)}</span>

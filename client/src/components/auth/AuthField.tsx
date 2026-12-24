@@ -22,7 +22,7 @@ export function AuthField({ label, error, hint, id, type, ...props }: AuthFieldP
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="text-[13px] font-medium text-ink-2">
+      <label htmlFor={inputId} className="text-[12px] font-medium text-ink-2">
         {label}
       </label>
       <div className="relative">
@@ -50,7 +50,7 @@ export function AuthField({ label, error, hint, id, type, ...props }: AuthFieldP
         )}
       </div>
       {note && (
-        <p id={noteId} className={`text-[13px] ${error ? "text-star" : "text-ink-3"}`}>
+        <p id={noteId} className={`text-[12px] ${error ? "text-star" : "text-ink-3"}`}>
           {note}
         </p>
       )}
@@ -63,7 +63,7 @@ export function AuthMessage({ kind, children }: { kind: "error" | "notice"; chil
   return (
     <p
       role={kind === "error" ? "alert" : "status"}
-      className={`rounded-[10px] px-3.5 py-2.5 text-[13px] ${
+      className={`rounded-[10px] px-3.5 py-2.5 text-[12px] ${
         kind === "error" ? "bg-star/10 text-star" : "bg-accent/10 text-accent-strong"
       }`}
     >

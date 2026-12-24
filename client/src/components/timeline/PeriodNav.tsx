@@ -21,7 +21,7 @@ export function PeriodNav({ label, total, onPrev, onNext, atCurrent, currentLabe
         <button type="button" aria-label="Previous" onClick={onPrev} className={arrow}>
           <ChevronLeftIcon size={18} />
         </button>
-        <h2 className="min-w-0 px-1 font-serif text-xl text-ink md:text-[22px]">{label}</h2>
+        <h2 className="min-w-0 px-1 font-serif text-xl text-ink md:text-[20px]">{label}</h2>
         <button type="button" aria-label="Next" onClick={onNext} disabled={atCurrent} className={arrow}>
           <ChevronRightIcon size={18} />
         </button>

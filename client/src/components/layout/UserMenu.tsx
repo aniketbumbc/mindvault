@@ -45,7 +45,7 @@ export function UserMenu() {
           role="menu"
           className="absolute right-0 bottom-full left-0 mb-2 rounded-[14px] border border-line bg-card p-1.5 shadow-raised"
         >
-          <p className="truncate px-3 pt-1.5 pb-2 text-[13px] text-ink-3" title={user.email}>
+          <p className="truncate px-3 pt-1.5 pb-2 text-[12px] text-ink-3" title={user.email}>
             {user.email}
           </p>
           <button
@@ -73,8 +73,8 @@ export function UserMenu() {
           {user.initial}
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="truncate text-[15px] font-semibold text-ink">{user.name}</span>
-          <span className="truncate text-[12px] text-ink-3">{user.email}</span>
+          <span className="truncate text-[14px] font-semibold text-ink">{user.name}</span>
+          <span className="truncate text-[11px] text-ink-3">{user.email}</span>
         </span>
         <ChevronDownIcon
           size={16}

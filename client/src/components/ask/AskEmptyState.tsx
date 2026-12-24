@@ -7,7 +7,7 @@ export function AskEmptyState({ suggestions, onPick }: { suggestions: string[]; 
       <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/12 text-accent">
         <SparkleIcon size={24} />
       </span>
-      <h2 className="mt-4 font-serif text-2xl text-ink md:text-[28px]">Ask your notes anything</h2>
+      <h2 className="mt-4 font-serif text-2xl text-ink md:text-[25px]">Ask your notes anything</h2>
       <p className="mt-2 max-w-[420px] text-sm leading-relaxed text-ink-3">
         Answers come from what you&apos;ve written, and link back to the notes they came from.
       </p>

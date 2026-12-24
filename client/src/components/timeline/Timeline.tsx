@@ -88,7 +88,7 @@ export function Timeline() {
       <Breadcrumb items={[WORKSPACE_LABEL[workspace], "Timeline"]} />
       <div className="mx-auto mt-6 max-w-[860px] md:mt-10">
         <header className="mb-6 md:mb-7">
-          <h1 className="text-[36px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[46px]">
+          <h1 className="text-[32px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
             Timeline
           </h1>
           <p className="mt-2 text-sm text-ink-3">Everything you&apos;ve captured, day by day.</p>

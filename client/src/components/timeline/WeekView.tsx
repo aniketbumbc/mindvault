@@ -83,7 +83,7 @@ export function WeekView({
                             className="flex items-center gap-2.5 rounded-lg py-0.5 hover:text-accent"
                           >
                             <Icon size={15} className="text-accent" />
-                            <span className="truncate font-serif text-[17px] text-ink">{note.title}</span>
+                            <span className="truncate font-serif text-[15px] text-ink">{note.title}</span>
                             {note.win && <StarIcon size={13} className="text-star" />}
                             <span className="ml-auto flex-none text-xs text-ink-3">{timeLabel(note.createdAt)}</span>
                           </Link>

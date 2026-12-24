@@ -14,12 +14,12 @@ export function JournalCard({ journal }: { journal: JournalSummary }) {
             <PencilIcon size={15} />
             Write today&apos;s entry
           </Button>
-          <span className="text-[13px] text-ink-2">Last entry: {journal.lastEntry}</span>
+          <span className="text-[12px] text-ink-2">Last entry: {journal.lastEntry}</span>
         </>
       }
     >
-      <p className="text-[13px] text-ink-2">Today&apos;s prompt</p>
-      <p className="mt-1.5 font-serif text-[22px] leading-snug text-ink italic md:text-2xl">{journal.prompt}</p>
+      <p className="text-[12px] text-ink-2">Today&apos;s prompt</p>
+      <p className="mt-1.5 font-serif text-[20px] leading-snug text-ink italic md:text-2xl">{journal.prompt}</p>
     </DashboardCard>
   );
 }

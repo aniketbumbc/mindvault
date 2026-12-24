@@ -49,7 +49,7 @@ export function AskComposer({ onSend, disabled }: { onSend: (question: string) =
         onKeyDown={onKeyDown}
         placeholder="Ask anything about your notes…"
         aria-label="Your question"
-        className="max-h-[200px] min-w-0 flex-1 resize-none self-center bg-transparent py-1.5 font-serif text-[17px] leading-normal text-ink outline-none placeholder:text-ink-3 md:text-lg"
+        className="max-h-[200px] min-w-0 flex-1 resize-none self-center bg-transparent py-1.5 font-serif text-[15px] leading-normal text-ink outline-none placeholder:text-ink-3 md:text-lg"
       />
       <button
         type="submit"

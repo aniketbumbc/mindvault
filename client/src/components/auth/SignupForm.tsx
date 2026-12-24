@@ -51,7 +51,7 @@ export function SignupForm() {
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
       <div>
-        <h1 className="font-serif text-[26px] text-ink">Create your account</h1>
+        <h1 className="font-serif text-[23px] text-ink">Create your account</h1>
         <p className="mt-1 text-sm text-ink-3">One place for your work and personal notes.</p>
       </div>
 

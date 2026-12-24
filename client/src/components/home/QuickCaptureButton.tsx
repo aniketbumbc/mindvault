@@ -45,7 +45,7 @@ export function QuickCaptureButton() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-12 w-12 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-accent-strong bg-accent-strong text-[15px] font-semibold text-white shadow-card hover:bg-accent sm:w-auto sm:px-6"
+        className="inline-flex h-12 w-12 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-accent-strong bg-accent-strong text-[14px] font-semibold text-white shadow-card hover:bg-accent sm:w-auto sm:px-6"
       >
         <PlusIcon size={18} />
         <span className="hidden sm:inline">Quick capture</span>

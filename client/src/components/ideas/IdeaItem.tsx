@@ -57,7 +57,7 @@ export function IdeaItem({ idea, now, onChange, onDelete }: IdeaItemProps) {
           onChange={(e) => setText(e.target.value)}
           rows={2}
           aria-label="Idea"
-          className="w-full resize-none bg-transparent font-serif text-[18px] leading-snug text-ink outline-none"
+          className="w-full resize-none bg-transparent font-serif text-[16px] leading-snug text-ink outline-none"
         />
         <label className="mt-2 flex items-center gap-3 border-t border-line pt-3 text-xs text-ink-3">
           Tags
@@ -93,7 +93,7 @@ export function IdeaItem({ idea, now, onChange, onDelete }: IdeaItemProps) {
       } ${idea.status === "parked" ? "opacity-75" : ""}`}
     >
       <div className="flex items-start gap-2">
-        <p className="min-w-0 flex-1 pt-1 font-serif text-[18px] leading-snug whitespace-pre-wrap text-ink">
+        <p className="min-w-0 flex-1 pt-1 font-serif text-[16px] leading-snug whitespace-pre-wrap text-ink">
           {idea.text}
         </p>
         <button

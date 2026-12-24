@@ -73,7 +73,7 @@ export function AskChat({ initialQuestion }: { initialQuestion?: string }) {
       <header className="flex-none border-b border-line px-4 pt-5 pb-4 md:px-10 md:pt-7">
         <Breadcrumb items={[WORKSPACE_LABEL[workspace], "Ask"]} />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-[30px] leading-none font-semibold tracking-[-0.02em] text-ink md:text-[36px]">Ask</h1>
+          <h1 className="text-[27px] leading-none font-semibold tracking-[-0.02em] text-ink md:text-[32px]">Ask</h1>
           <div className="flex items-center gap-2">
             <SegmentedControl options={SCOPES} value={scope} onChange={setScope} />
             {messages.length > 0 && (

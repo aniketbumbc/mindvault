@@ -45,7 +45,7 @@ export function NoteEditorHeader({ title, onTitleChange, status, onSave, canSave
         onChange={(e) => onTitleChange(e.target.value)}
         placeholder="Untitled"
         aria-label="Note title"
-        className="min-w-0 flex-1 bg-transparent font-serif text-xl text-ink outline-none placeholder:text-ink-3 md:text-[22px]"
+        className="min-w-0 flex-1 bg-transparent font-serif text-xl text-ink outline-none placeholder:text-ink-3 md:text-[20px]"
       />
       <span
         aria-live="polite"

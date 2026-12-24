@@ -29,7 +29,7 @@ export function IdeaCapture({ onAdd, autoFocus }: { onAdd: (text: string) => voi
         placeholder="Capture an idea… #tag to tag it"
         aria-label="New idea"
         maxLength={280}
-        className="min-w-0 flex-1 bg-transparent font-serif text-[18px] text-ink outline-none placeholder:text-ink-3"
+        className="min-w-0 flex-1 bg-transparent font-serif text-[16px] text-ink outline-none placeholder:text-ink-3"
       />
       <Button type="submit" variant="primary" disabled={!text.trim()} className="h-10 disabled:opacity-50">
         Add

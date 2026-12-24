@@ -32,7 +32,7 @@ const SCOPES: { value: AskScope; label: string }[] = [
   { value: "both", label: "Both" },
 ];
 
-const pill = "h-9 rounded-full border border-line-2 bg-card text-[13px] font-medium text-ink-2";
+const pill = "h-9 rounded-full border border-line-2 bg-card text-[12px] font-medium text-ink-2";
 
 interface TimelineFiltersProps {
   view: TimelineView;

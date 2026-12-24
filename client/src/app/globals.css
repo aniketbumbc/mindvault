@@ -20,6 +20,14 @@
   --font-sans: var(--font-app), system-ui, sans-serif;
   --font-serif: var(--font-app), system-ui, sans-serif;
 
+  /* Text sizes, one notch smaller than Tailwind's defaults (line heights keep Tailwind's ratios). */
+  --text-xs: 0.6875rem; /* 11px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-lg: 1.0625rem; /* 17px */
+  --text-xl: 1.125rem; /* 18px */
+  --text-2xl: 1.3125rem; /* 21px */
+
   --color-bg: #fbf6f0;
   --color-panel: #f8f0e8;
   --color-card: #fffcf9;
@@ -65,7 +73,7 @@ body {
   min-height: 50vh;
   outline: none;
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: 17px;
   line-height: 1.65;
   color: #14292c;
 }
@@ -157,7 +165,7 @@ body {
   border-radius: 12px;
   padding: 0.9em 1.1em;
   overflow-x: auto;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.55;
 }
 .rich-text pre code {
@@ -184,7 +192,7 @@ body {
 }
 
 @media (max-width: 767px) {
-  .rich-text { font-size: 18px; }
+  .rich-text { font-size: 16px; }
 }
 
 /* Compact variant: the "What's on your mind?" box on Home */
@@ -192,6 +200,6 @@ body {
   min-height: 4.8em;
   max-height: 40vh;
   overflow-y: auto;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.55;
 }

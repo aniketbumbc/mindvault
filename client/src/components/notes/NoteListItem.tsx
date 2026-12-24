@@ -47,7 +47,7 @@ export function NoteListItem({ note, onToggleWin, variant = "row" }: NoteListIte
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-3">
             <span
-              className={`truncate text-ink ${variant === "card" ? "text-[17px] font-semibold" : "font-serif text-[19px]"}`}
+              className={`truncate text-ink ${variant === "card" ? "text-[15px] font-semibold" : "font-serif text-[17px]"}`}
             >
               {note.title}
             </span>

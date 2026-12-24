@@ -8,7 +8,7 @@ interface SwitchProps {
 
 export function Switch({ label, checked, onChange }: SwitchProps) {
   return (
-    <label className="inline-flex h-9 cursor-pointer items-center gap-2.5 rounded-full border border-line-2 bg-card px-3.5 text-[13px] font-medium text-ink-2">
+    <label className="inline-flex h-9 cursor-pointer items-center gap-2.5 rounded-full border border-line-2 bg-card px-3.5 text-[12px] font-medium text-ink-2">
       {label}
       <button
         type="button"

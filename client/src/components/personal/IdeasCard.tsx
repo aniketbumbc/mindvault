@@ -24,7 +24,7 @@ export function IdeasCard() {
             <PlusIcon size={15} />
             Capture an idea
           </ButtonLink>
-          <Link href="/ideas" className="text-[13px] font-medium text-accent hover:underline">
+          <Link href="/ideas" className="text-[12px] font-medium text-accent hover:underline">
             All ideas
           </Link>
         </>
@@ -41,7 +41,7 @@ export function IdeasCard() {
           {top.map((idea) => (
             <li
               key={idea.id}
-              className="flex items-start gap-2 border-t border-line py-2.5 font-serif text-[17px] leading-snug text-ink"
+              className="flex items-start gap-2 border-t border-line py-2.5 font-serif text-[15px] leading-snug text-ink"
             >
               <span className="min-w-0 flex-1">{idea.text}</span>
               {idea.pinned && <PinIcon size={14} className="mt-1 text-accent" fill="currentColor" />}

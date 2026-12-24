@@ -23,7 +23,7 @@ export function GoalsCard({ checkIn }: { checkIn: GoalsCheckIn }) {
       Icon={TargetIcon}
       footer={<ButtonLink href="/goals">All goals{goals.length > 0 && ` (${goals.length})`}</ButtonLink>}
     >
-      <div className="mb-4 flex flex-wrap items-center gap-2.5 text-[13px] text-ink-2">
+      <div className="mb-4 flex flex-wrap items-center gap-2.5 text-[12px] text-ink-2">
         {checkIn.checkInLabel}
         <span className="rounded-full bg-accent/12 px-2.5 py-0.5 text-xs font-medium text-accent">
           {checkIn.dueLabel}
@@ -35,7 +35,7 @@ export function GoalsCard({ checkIn }: { checkIn: GoalsCheckIn }) {
         <ul className="flex flex-col gap-4">
           {active.slice(0, SHOWN).map((goal) => (
             <li key={goal.id} className="flex flex-col gap-2">
-              <div className="flex items-baseline justify-between gap-3 text-[13px]">
+              <div className="flex items-baseline justify-between gap-3 text-[12px]">
                 <span className="text-ink">{goal.title}</span>
                 <span className="flex-none text-ink-2">{goalProgressLabel(goal)}</span>
               </div>

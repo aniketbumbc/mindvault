@@ -61,7 +61,7 @@ export function IdeasPage({ focusCapture = false }: { focusCapture?: boolean }) 
       <Breadcrumb items={["Personal", "Ideas inbox"]} />
       <div className="mx-auto mt-6 max-w-[760px] md:mt-10">
         <header className="mb-6 md:mb-7">
-          <h1 className="text-[36px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[46px]">
+          <h1 className="text-[32px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
             Ideas inbox
           </h1>
           <p className="mt-2 text-sm text-ink-3">Catch ideas quickly, sort them later.</p>
@@ -81,7 +81,7 @@ export function IdeasPage({ focusCapture = false }: { focusCapture?: boolean }) 
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search ideas or #tags"
               aria-label="Search ideas"
-              className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3 md:text-[13px]"
+              className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3 md:text-[12px]"
             />
           </label>
         </div>

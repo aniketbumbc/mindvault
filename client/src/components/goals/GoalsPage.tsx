@@ -46,7 +46,7 @@ export function GoalsPage() {
       <div className="mx-auto mt-6 max-w-[760px] md:mt-10">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-7">
           <div>
-            <h1 className="text-[36px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[46px]">
+            <h1 className="text-[32px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
               Goals
             </h1>
             <p className="mt-2 text-sm text-ink-3">What you&apos;re working towards, and how far you&apos;ve come.</p>
@@ -120,7 +120,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col">
       <dt className="order-2 mt-1 text-xs text-ink-3">{label}</dt>
-      <dd className="font-serif text-[26px] leading-none text-ink md:text-[30px]">{value}</dd>
+      <dd className="font-serif text-[23px] leading-none text-ink md:text-[27px]">{value}</dd>
     </div>
   );
 }

@@ -16,11 +16,11 @@ export function TodayFeed({ notes, onChanged }: { notes: Note[]; onChanged: () =
   return (
     <section>
       <div className="mb-3 flex items-center justify-between gap-3 px-1">
-        <h2 className="flex items-center gap-2.5 text-[22px] font-bold tracking-[-0.02em] text-ink">
+        <h2 className="flex items-center gap-2.5 text-[20px] font-bold tracking-[-0.02em] text-ink">
           <SunIcon size={20} className="text-accent" />
           Today
           {notes.length > 0 && (
-            <span className="rounded-full bg-accent/12 px-2.5 py-0.5 text-[13px] font-semibold text-accent">
+            <span className="rounded-full bg-accent/12 px-2.5 py-0.5 text-[12px] font-semibold text-accent">
               {notes.length}
             </span>
           )}

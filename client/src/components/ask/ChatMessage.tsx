@@ -7,7 +7,7 @@ export function ChatMessage({ message }: { message: AskMessage }) {
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-accent/10 px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap text-ink">
+        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-accent/10 px-4 py-2.5 text-[14px] leading-relaxed whitespace-pre-wrap text-ink">
           {message.text}
         </p>
       </div>
@@ -61,7 +61,7 @@ function Sources({ sources }: { sources: AskSource[] }) {
             <li key={s.noteId} className="max-w-full">
               <Link
                 href={`/notes/${s.noteId}`}
-                className="flex max-w-full items-center gap-2 rounded-full border border-line-2 bg-card py-1.5 pr-3.5 pl-2.5 text-[13px] text-ink-2 hover:border-accent/45 hover:text-ink"
+                className="flex max-w-full items-center gap-2 rounded-full border border-line-2 bg-card py-1.5 pr-3.5 pl-2.5 text-[12px] text-ink-2 hover:border-accent/45 hover:text-ink"
               >
                 <Icon size={14} className="text-accent" />
                 <span className="truncate">{s.title}</span>

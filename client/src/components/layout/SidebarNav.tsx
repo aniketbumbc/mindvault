@@ -55,7 +55,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         <nav aria-labelledby="collections-heading" className="flex flex-col gap-0.5">
           <h3
             id="collections-heading"
-            className="mb-1 px-3.5 text-[11px] font-semibold tracking-[0.08em] text-ink-3 uppercase"
+            className="mb-1 px-3.5 text-[10px] font-semibold tracking-[0.08em] text-ink-3 uppercase"
           >
             Collections
           </h3>
@@ -85,7 +85,7 @@ function NavLink({
       aria-current={active ? "page" : undefined}
       onClick={onNavigate}
       className={`flex items-center rounded-full px-4 transition-colors ${
-        small ? "h-9 gap-3 text-[14px]" : "h-11 gap-3.5 text-[15px]"
+        small ? "h-9 gap-3 text-[13px]" : "h-11 gap-3.5 text-[14px]"
       } ${active ? "bg-accent/10 font-semibold text-accent" : "font-medium text-ink-2 hover:bg-panel hover:text-ink"}`}
     >
       <Icon size={small ? 17 : 20} className={active ? "text-accent" : "text-ink-3"} />
