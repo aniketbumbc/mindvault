@@ -124,6 +124,10 @@ class NotePage(ApiModel):
     next_cursor: str | None  # pass as ?cursor= for the next page; None = last page
 
 
+class TrashEmptied(ApiModel):
+    deleted: int  # how many notes were permanently deleted
+
+
 def to_note_out(note: Note) -> TextNoteOut | DrawingNoteOut:
     """A Note row as its API shape (drawings expose `content` as `scene`)."""
     common = {

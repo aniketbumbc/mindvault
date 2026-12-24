@@ -1,10 +1,29 @@
+import asyncio
+import contextlib
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import auth, health, me
+from app.db import engine
+from app.routers import auth, health, me, notes
+from app.services.trash_cleanup import run_trash_cleanup
 
-app = FastAPI(title="Second Brain API")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    # Background jobs start with the server and stop with it.
+    cleanup = asyncio.create_task(run_trash_cleanup())
+    yield
+    cleanup.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await cleanup
+    await engine.dispose()
+
+
+app = FastAPI(title="Second Brain API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -18,3 +37,4 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(me.router)
+app.include_router(notes.router)
