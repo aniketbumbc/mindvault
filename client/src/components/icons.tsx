@@ -79,6 +79,9 @@ export const SlidersIcon = makeIcon(
 );
 
 export const ChevronDownIcon = makeIcon(<path d="m6 9 6 6 6-6" />, { strokeWidth: 1.7 });
+export const LogOutIcon = makeIcon(
+  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
+);
 export const ChevronRightIcon = makeIcon(<path d="m9 6 6 6-6 6" />, { strokeWidth: 1.7 });
 export const ChevronLeftIcon = makeIcon(<path d="m15 18-6-6 6-6" />, { strokeWidth: 1.7 });
 export const PinIcon = makeIcon(

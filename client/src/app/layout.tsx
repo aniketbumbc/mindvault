@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
+import { AuthProvider } from "@/lib/auth-context";
 import "./globals.css";
 
 const inter = Inter({
@@ -21,13 +22,15 @@ export const metadata: Metadata = {
 };
 
 /**
- * Root layout: <html>, fonts and global styles only.
+ * Root layout: <html>, fonts, global styles, and who is signed in (AuthProvider).
  * (app)/layout.tsx adds the sidebar; (auth)/layout.tsx is the login/sign-up shell.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${newsreader.variable} antialiased`}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }

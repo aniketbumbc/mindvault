@@ -1,32 +1,47 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import { validateLogin, type FieldErrors } from "@/lib/auth-validation";
 import { AuthField, AuthMessage } from "./AuthField";
 
 interface LoginFormProps {
   /** Came here right after creating an account. */
   registered?: boolean;
-  /** Page to return to after logging in (used once the API is connected). */
+  /** Same-site path to return to after logging in (checked by the page). */
   next?: string;
 }
 
-export function LoginForm({ registered = false }: LoginFormProps) {
+export function LoginForm({ registered = false, next }: LoginFormProps) {
+  const router = useRouter();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors<"email" | "password">>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
     const found = validateLogin({ email, password });
     setErrors(found);
+    setFormError(null);
     if (Object.keys(found).length > 0) return;
 
-    // Step 3.6: call login() from the auth context, then go to `next` (or Home).
-    setFormError("Logging in is not connected to the server yet.");
+    setSubmitting(true);
+    try {
+      await login({ email: email.trim(), password });
+      // replace: Back should not return to the login page.
+      router.replace(next ?? "/");
+    } catch (err) {
+      setFormError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -61,8 +76,13 @@ export function LoginForm({ registered = false }: LoginFormProps) {
         error={errors.password}
       />
 
-      <Button type="submit" variant="primary" className="mt-1 w-full justify-center">
-        Log in
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={submitting}
+        className="mt-1 w-full justify-center disabled:cursor-default disabled:opacity-70"
+      >
+        {submitting ? "Logging in…" : "Log in"}
       </Button>
 
       <p className="text-center text-sm text-ink-3">

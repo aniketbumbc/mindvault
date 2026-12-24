@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MenuIcon, XIcon } from "@/components/icons";
-import { currentUser } from "@/lib/mock-data";
+import { useAuth } from "@/lib/auth-context";
 import { LogoMark } from "./LogoMark";
 import { SidebarContent } from "./SidebarContent";
 
@@ -14,6 +14,7 @@ import { SidebarContent } from "./SidebarContent";
  */
 export function MobileNav() {
   const pathname = usePathname();
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -52,7 +53,7 @@ export function MobileNav() {
           Second Brain
         </Link>
         <span className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent/15 text-sm font-semibold text-accent">
-          {currentUser.initial}
+          {user?.initial}
         </span>
       </header>
 

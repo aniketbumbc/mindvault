@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { currentUser } from "@/lib/mock-data";
 import { LogoMark } from "./LogoMark";
 import { SidebarNav } from "./SidebarNav";
 import { UserMenu } from "./UserMenu";
@@ -20,7 +19,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </Link>
       <WorkspaceSwitcher />
       <SidebarNav onNavigate={onNavigate} />
-      <UserMenu user={currentUser} />
+      <UserMenu />
     </>
   );
 }

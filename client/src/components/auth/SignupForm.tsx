@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import {
   NAME_MAX,
   PASSWORD_MAX,
@@ -13,20 +16,36 @@ import {
 import { AuthField, AuthMessage } from "./AuthField";
 
 export function SignupForm() {
+  const router = useRouter();
+  const { register } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors<"name" | "email" | "password">>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
     const found = validateSignup({ name, email, password });
     setErrors(found);
+    setFormError(null);
     if (Object.keys(found).length > 0) return;
 
-    // Step 3.7: call register() from the auth context, then go to /login?registered=1.
-    setFormError("Creating an account is not connected to the server yet.");
+    setSubmitting(true);
+    try {
+      await register({ name: name.trim(), email: email.trim(), password });
+      // replace: Back should not return to the filled-in form.
+      router.replace("/login?registered=1");
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setErrors({ email: err.message }); // "An account with this email already exists"
+      } else {
+        setFormError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      }
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -69,8 +88,13 @@ export function SignupForm() {
         hint={`${PASSWORD_MIN}–${PASSWORD_MAX} characters`}
       />
 
-      <Button type="submit" variant="primary" className="mt-1 w-full justify-center">
-        Create account
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={submitting}
+        className="mt-1 w-full justify-center disabled:cursor-default disabled:opacity-70"
+      >
+        {submitting ? "Creating account…" : "Create account"}
       </Button>
 
       <p className="text-center text-sm text-ink-3">

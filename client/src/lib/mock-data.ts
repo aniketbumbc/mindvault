@@ -2,9 +2,7 @@
  * Static data for the UI-only phase. Each export maps to a future API call
  * to the FastAPI server, so swapping these out should not touch components.
  */
-import type { Goal, Idea, PersonalHomeData, User } from "./types";
-
-export const currentUser: User = { name: "Aniket", initial: "A" };
+import type { Goal, Idea, PersonalHomeData } from "./types";
 
 export const askSuggestions = [
   "What did I ship for #pricing-v2 this quarter?",
