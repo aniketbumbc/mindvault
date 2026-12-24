@@ -4,7 +4,7 @@ from fastapi import APIRouter, Cookie, HTTPException, Response, status
 from fastapi.responses import JSONResponse
 
 from app.db import SessionDep
-from app.schemas.auth import LoginIn, RegisterIn, TokenOut
+from app.schemas.auth import LoginIn, RegisterIn, TokenOut, UserOut
 from app.services import auth as auth_service
 from app.services.cookies import (
     REFRESH_COOKIE_NAME,
@@ -19,11 +19,13 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE_NAME)]
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
-async def register(
-    data: RegisterIn, session: SessionDep, response: Response
-) -> TokenOut:
-    """Create an account. Returns an access token and sets the refresh cookie."""
+@router.post(
+    "/register",
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"description": "An account with this email already exists"}},
+)
+async def register(data: RegisterIn, session: SessionDep) -> UserOut:
+    """Create an account. Does not log in: the user logs in next (POST /auth/login)."""
     try:
         user = await auth_service.register(session, data)
     except auth_service.EmailTakenError as exc:
@@ -32,11 +34,8 @@ async def register(
             detail="An account with this email already exists",
         ) from exc
 
-    refresh_token = await auth_service.issue_refresh_token(session, user.id)
     await session.commit()
-
-    set_refresh_cookie(response, refresh_token)
-    return TokenOut(access_token=create_access_token(user.id))
+    return UserOut.model_validate(user)
 
 
 @router.post("/login")

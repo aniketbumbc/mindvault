@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
-import { MobileNav } from "@/components/layout/MobileNav";
-import { Sidebar } from "@/components/layout/Sidebar";
-import { WorkspaceShell } from "@/lib/workspace-context";
 import "./globals.css";
 
 const inter = Inter({
@@ -23,16 +20,14 @@ export const metadata: Metadata = {
   description: "A complete view of your year, and a way to talk to it.",
 };
 
+/**
+ * Root layout: <html>, fonts and global styles only.
+ * (app)/layout.tsx adds the sidebar; (auth)/layout.tsx is the login/sign-up shell.
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${newsreader.variable} antialiased`}>
-      <body className="font-sans">
-        <WorkspaceShell>
-          <MobileNav />
-          <Sidebar />
-          <main className="min-w-0 flex-1">{children}</main>
-        </WorkspaceShell>
-      </body>
+      <body className="font-sans">{children}</body>
     </html>
   );
 }
