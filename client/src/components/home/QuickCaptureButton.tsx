@@ -15,10 +15,12 @@ const OPTIONS: {
 ];
 
 /**
- * "Quick capture" opens a small menu to pick the note type.
- * Icon-only square on small screens, full label from sm up.
+ * "New note" opens a small menu to pick the note type.
+ * `header`: icon-only square on small screens, full label from sm up; menu drops down.
+ * `sidebar`: full-width labelled button; menu opens to its right.
  */
-export function QuickCaptureButton() {
+export function QuickCaptureButton({ variant = "header" }: { variant?: "header" | "sidebar" }) {
+  const sidebar = variant === "sidebar";
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -38,23 +40,27 @@ export function QuickCaptureButton() {
   }, [open]);
 
   return (
-    <div ref={rootRef} className="relative flex-none">
+    <div ref={rootRef} className={`relative ${sidebar ? "w-full" : "flex-none"}`}>
       <button
         type="button"
-        aria-label="Quick capture"
+        aria-label="New note"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-12 w-12 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-accent-strong bg-accent-strong text-[14px] font-semibold text-white shadow-card hover:bg-accent sm:w-auto sm:px-6"
+        className={`inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full border border-accent-strong bg-accent-strong font-semibold text-white shadow-card hover:bg-accent ${
+          sidebar ? "h-11 w-full px-5 text-sm" : "h-12 w-12 text-[14px] sm:w-auto sm:px-6"
+        }`}
       >
         <PlusIcon size={18} />
-        <span className="hidden sm:inline">Quick capture</span>
+        <span className={sidebar ? "" : "hidden sm:inline"}>New note</span>
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute top-[calc(100%+8px)] right-0 z-20 w-[272px] rounded-2xl border border-line-2 bg-card p-1.5 shadow-raised"
+          className={`absolute z-30 w-[272px] rounded-2xl border border-line-2 bg-card p-1.5 shadow-raised ${
+            sidebar ? "top-0 left-[calc(100%+12px)]" : "top-[calc(100%+8px)] right-0"
+          }`}
         >
           {OPTIONS.map(({ href, title, description, Icon }) => (
             <Link
