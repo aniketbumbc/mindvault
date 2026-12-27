@@ -41,7 +41,8 @@ export function TodosCard({ todos, total }: { todos: OpenTodo[]; total: number }
           <p className="mb-1 text-xs text-ink-2">
             {open} open{total > todos.length && ` · showing ${todos.length}`}
           </p>
-          <ul>
+          {/* About 3 items tall; scrolls (bar hidden) for the rest, so the right column stays short. */}
+          <ul className="max-h-[200px] overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {todos.map((todo) => {
               const checked = done.has(todoKey(todo));
               return (
