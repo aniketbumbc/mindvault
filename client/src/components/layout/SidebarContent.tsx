@@ -4,8 +4,17 @@ import { SidebarNav } from "./SidebarNav";
 import { UserMenu } from "./UserMenu";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
-/** Shared by the desktop sidebar and the mobile drawer. */
-export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+/**
+ * Shared by the desktop sidebar and the mobile drawer.
+ * The desktop sidebar hides the workspace switcher: it lives in the TopBar there.
+ */
+export function SidebarContent({
+  onNavigate,
+  showSwitcher = true,
+}: {
+  onNavigate?: () => void;
+  showSwitcher?: boolean;
+}) {
   return (
     <>
       <Link
@@ -17,7 +26,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <LogoMark />
         Second Brain
       </Link>
-      <WorkspaceSwitcher />
+      {showSwitcher && <WorkspaceSwitcher />}
       <SidebarNav onNavigate={onNavigate} />
       <UserMenu />
     </>

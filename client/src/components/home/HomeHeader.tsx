@@ -10,7 +10,7 @@ export function HomeHeader({ userName }: { userName: string }) {
   const dateLabel = today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
   return (
-    <header className="flex flex-wrap items-end justify-between gap-5 px-4 pt-6 pb-5 md:px-10 md:pt-9 md:pb-6">
+    <header className="flex flex-wrap items-end justify-between gap-5 px-4 pt-6 pb-5 md:px-10 md:pt-9 md:pb-6 lg:pt-6">
       <div>
         <h1 className="m-0 text-[29px] leading-[1.05] font-bold tracking-[-0.03em] text-ink md:text-[38px]">
           Good evening, {userName}
@@ -21,7 +21,8 @@ export function HomeHeader({ userName }: { userName: string }) {
           A complete view of your year, and a way to talk to it.
         </p>
       </div>
-      <div className="flex w-full items-center gap-3 md:w-auto">
+      {/* Desktop has these in the TopBar. */}
+      <div className="flex w-full items-center gap-3 md:w-auto lg:hidden">
         <SearchBar />
         <QuickCaptureButton />
       </div>
