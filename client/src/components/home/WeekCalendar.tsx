@@ -10,14 +10,14 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 /**
  * Mon–Sun calendar. Each day's ring fills with its note count (the busiest day is a full ring).
- * Today sits in a raised card. Past days link to that day in Timeline.
+ * The row is one card; today is the grey box. Past days link to that day in Timeline.
  */
 export function WeekCalendar({ week, today }: { week: WeekSummary; today: Date }) {
   const todayKey = dayKey(today);
   const busiest = Math.max(1, ...week.days.map((d) => d.count));
 
   return (
-    <ol className="grid grid-cols-7 gap-1.5 md:gap-3">
+    <ol className="grid grid-cols-7 gap-1 rounded-[24px] border border-line bg-card p-2 shadow-card md:gap-2 md:p-3">
       {week.days.map(({ date, count }) => {
         const key = dayKey(date);
         const isToday = key === todayKey;
@@ -47,12 +47,12 @@ export function WeekCalendar({ week, today }: { week: WeekSummary; today: Date }
           </>
         );
 
-        const box = `flex flex-col items-center gap-2 rounded-[18px] px-1 py-3 md:py-4 ${
-          isToday ? "border border-line bg-card shadow-card" : "border border-transparent"
+        const box = `flex flex-col items-center gap-2.5 rounded-full px-2 py-4 md:px-3 md:py-5 ${
+          isToday ? "bg-panel ring-1 ring-line-2" : ""
         }`;
 
         return (
-          <li key={key} className={future ? "opacity-45" : ""}>
+          <li key={key} className={`flex justify-center ${future ? "opacity-45" : ""}`}>
             {future ? (
               <span className={box} aria-label={label}>
                 {body}
@@ -63,7 +63,7 @@ export function WeekCalendar({ week, today }: { week: WeekSummary; today: Date }
                 aria-label={label}
                 aria-current={isToday ? "date" : undefined}
                 title={label}
-                className={`${box} ${isToday ? "" : "hover:border-line hover:bg-card/60"}`}
+                className={`${box} ${isToday ? "" : "hover:bg-panel/60"}`}
               >
                 {body}
               </Link>
