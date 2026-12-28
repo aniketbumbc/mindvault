@@ -87,5 +87,5 @@ export function NoteGridSkeleton({ count = 12 }: { count?: number }) {
   );
 }
 
-/** Responsive square grid: as many ~140px columns as fit (3 on phones). */
-export const NOTE_GRID_CLASS = "grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] md:gap-3";
+/** Responsive square grid: 2 columns on phones, then as many ~140px columns as fit. */
+export const NOTE_GRID_CLASS = "grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] md:gap-3";

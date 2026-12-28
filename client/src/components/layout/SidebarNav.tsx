@@ -15,6 +15,7 @@ import {
   TargetIcon,
 } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace-context";
+import { HoverLabel } from "./HoverLabel";
 import type { Workspace } from "@/lib/types";
 
 interface NavItem {
@@ -40,10 +41,33 @@ const PERSONAL_COLLECTIONS: NavItem[] = [
   { href: "/ideas", label: "Ideas inbox", Icon: LightbulbIcon },
 ];
 
-export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+/** `compact`: icon-only links with the name on hover (desktop rail). */
+export function SidebarNav({ onNavigate, compact = false }: { onNavigate?: () => void; compact?: boolean }) {
   const pathname = usePathname();
   const { workspace } = useWorkspace();
   const items = NAV_ITEMS.filter((item) => !item.only || item.only === workspace);
+
+  if (compact) {
+    return (
+      <div className="flex flex-col items-center gap-3">
+        <nav aria-label="Main" className="flex flex-col items-center gap-1.5">
+          {items.map((item) => (
+            <IconLink key={item.href} item={item} active={pathname === item.href} />
+          ))}
+        </nav>
+        {workspace === "personal" && (
+          <>
+            <span aria-hidden="true" className="h-px w-8 bg-line" />
+            <nav aria-label="Collections" className="flex flex-col items-center gap-1.5">
+              {PERSONAL_COLLECTIONS.map((item) => (
+                <IconLink key={item.href} item={item} active={pathname === item.href} />
+              ))}
+            </nav>
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-[22px]">
@@ -92,6 +116,23 @@ function NavLink({
     >
       <Icon size={small ? 17 : 20} className={active ? "text-accent" : "text-ink-3"} />
       {label}
+    </Link>
+  );
+}
+
+/** Icon-only nav link for the desktop rail; the name shows on hover or focus. */
+function IconLink({ item: { href, label, Icon }, active }: { item: NavItem; active: boolean }) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
+      className={`group relative flex h-11 w-11 items-center justify-center rounded-[14px] transition-colors ${
+        active ? "bg-accent/12 text-accent" : "text-ink-3 hover:bg-panel hover:text-ink"
+      }`}
+    >
+      <Icon size={20} />
+      <HoverLabel>{label}</HoverLabel>
     </Link>
   );
 }

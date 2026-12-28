@@ -17,7 +17,7 @@ export function WeekCalendar({ week, today }: { week: WeekSummary; today: Date }
   const busiest = Math.max(1, ...week.days.map((d) => d.count));
 
   return (
-    <ol className="grid grid-cols-7 gap-1 rounded-[24px] border border-line bg-card p-2 shadow-card md:gap-2 md:p-3">
+    <ol className="grid grid-cols-7 gap-0.5 rounded-[24px] border border-line bg-card p-1.5 shadow-card sm:gap-1 sm:p-2 md:gap-2 md:p-3">
       {week.days.map(({ date, count }) => {
         const key = dayKey(date);
         const isToday = key === todayKey;
@@ -47,12 +47,12 @@ export function WeekCalendar({ week, today }: { week: WeekSummary; today: Date }
           </>
         );
 
-        const box = `flex flex-col items-center gap-2.5 rounded-full px-2 py-4 md:px-3 md:py-5 ${
+        const box = `flex flex-col items-center gap-2 rounded-full px-0.5 py-3 sm:px-2 sm:py-4 md:gap-2.5 md:px-3 md:py-5 ${
           isToday ? "bg-panel ring-1 ring-line-2" : ""
         }`;
 
         return (
-          <li key={key} className={`flex justify-center ${future ? "opacity-45" : ""}`}>
+          <li key={key} className={`flex min-w-0 justify-center ${future ? "opacity-45" : ""}`}>
             {future ? (
               <span className={box} aria-label={label}>
                 {body}
@@ -78,7 +78,7 @@ export function WeekCalendar({ week, today }: { week: WeekSummary; today: Date }
 function Ring({ progress, active, children }: { progress: number; active: boolean; children: ReactNode }) {
   const filled = Math.min(1, Math.max(0, progress));
   return (
-    <span className="relative flex h-10 w-10 items-center justify-center md:h-12 md:w-12">
+    <span className="relative flex h-9 w-9 items-center justify-center sm:h-10 sm:w-10 md:h-12 md:w-12">
       <svg viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`} className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
         <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RADIUS} fill="none" strokeWidth={STROKE} className="stroke-line" />
         {filled > 0 && (
@@ -95,7 +95,7 @@ function Ring({ progress, active, children }: { progress: number; active: boolea
           />
         )}
       </svg>
-      <span className={`relative text-[13px] font-bold md:text-[14px] ${active ? "text-accent" : "text-ink"}`}>
+      <span className={`relative text-[12px] font-bold sm:text-[13px] md:text-[14px] ${active ? "text-accent" : "text-ink"}`}>
         {children}
       </span>
     </span>

@@ -67,7 +67,7 @@ export function MobileNav() {
           role="dialog"
           aria-modal="true"
           aria-label="Navigation"
-          className={`absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col gap-[22px] overflow-y-auto bg-panel px-4 pt-[22px] pb-5 shadow-raised transition-transform duration-200 ${
+          className={`absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col gap-[22px] overflow-y-auto bg-card px-4 pt-[22px] pb-5 shadow-raised transition-transform duration-200 ${
             open ? "translate-x-0" : "-translate-x-full"
           }`}
         >

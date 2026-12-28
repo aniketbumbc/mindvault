@@ -1,24 +1,11 @@
 import Link from "next/link";
-import { QuickCaptureButton } from "@/components/home/QuickCaptureButton";
 import { LogoMark } from "./LogoMark";
 import { SidebarNav } from "./SidebarNav";
 import { UserMenu } from "./UserMenu";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
-/**
- * Shared by the desktop sidebar and the mobile drawer.
- * The desktop sidebar hides the workspace switcher (it lives in the TopBar there)
- * and shows the New note button above the nav. The mobile drawer does the opposite.
- */
-export function SidebarContent({
-  onNavigate,
-  showSwitcher = true,
-  showCapture = false,
-}: {
-  onNavigate?: () => void;
-  showSwitcher?: boolean;
-  showCapture?: boolean;
-}) {
+/** The mobile drawer's contents: logo, workspace switcher, nav with names, user. (Desktop uses the rail in Sidebar.) */
+export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <Link
@@ -30,8 +17,7 @@ export function SidebarContent({
         <LogoMark />
         Second Brain
       </Link>
-      {showSwitcher && <WorkspaceSwitcher />}
-      {showCapture && <QuickCaptureButton variant="sidebar" />}
+      <WorkspaceSwitcher />
       <SidebarNav onNavigate={onNavigate} />
       <UserMenu />
     </>

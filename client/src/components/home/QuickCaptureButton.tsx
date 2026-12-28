@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { FileIcon, PlusIcon, ShapesIcon } from "@/components/icons";
+import { HoverLabel } from "@/components/layout/HoverLabel";
 
 const OPTIONS: {
   href: string;
@@ -17,10 +18,10 @@ const OPTIONS: {
 /**
  * "New note" opens a small menu to pick the note type.
  * `header`: icon-only square on small screens, full label from sm up; menu drops down.
- * `sidebar`: full-width labelled button; menu opens to its right.
+ * `rail` (desktop sidebar): icon-only square with the name on hover; menu opens to its right.
  */
-export function QuickCaptureButton({ variant = "header" }: { variant?: "header" | "sidebar" }) {
-  const sidebar = variant === "sidebar";
+export function QuickCaptureButton({ variant = "header" }: { variant?: "header" | "rail" }) {
+  const rail = variant === "rail";
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -40,26 +41,30 @@ export function QuickCaptureButton({ variant = "header" }: { variant?: "header" 
   }, [open]);
 
   return (
-    <div ref={rootRef} className={`relative ${sidebar ? "w-full" : "flex-none"}`}>
+    <div ref={rootRef} className="relative flex-none">
       <button
         type="button"
         aria-label="New note"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full border border-accent-strong bg-accent-strong font-semibold text-white shadow-card hover:bg-accent ${
-          sidebar ? "h-11 w-full px-5 text-sm" : "h-12 w-12 text-[14px] sm:w-auto sm:px-6"
+        className={`group relative inline-flex cursor-pointer items-center justify-center gap-2.5 border border-accent-strong bg-accent-strong font-semibold text-white shadow-card hover:bg-accent ${
+          rail ? "h-11 w-11 rounded-[14px]" : "h-12 w-12 rounded-full text-[14px] sm:w-auto sm:px-6"
         }`}
       >
-        <PlusIcon size={18} />
-        <span className={sidebar ? "" : "hidden sm:inline"}>New note</span>
+        <PlusIcon size={rail ? 20 : 18} />
+        {rail ? (
+          !open && <HoverLabel>New note</HoverLabel>
+        ) : (
+          <span className="hidden sm:inline">New note</span>
+        )}
       </button>
 
       {open && (
         <div
           role="menu"
           className={`absolute z-30 w-[272px] rounded-2xl border border-line-2 bg-card p-1.5 shadow-raised ${
-            sidebar ? "top-0 left-[calc(100%+12px)]" : "top-[calc(100%+8px)] right-0"
+            rail ? "top-0 left-[calc(100%+12px)]" : "top-[calc(100%+8px)] right-0"
           }`}
         >
           {OPTIONS.map(({ href, title, description, Icon }) => (
