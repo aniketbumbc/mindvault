@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { CheckIcon, PlusIcon } from "@/components/icons";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { dueLabel } from "@/lib/dates";
 import { goalProgress, goalProgressLabel, isGoalDone } from "@/lib/goals-store";
@@ -24,6 +25,7 @@ interface GoalItemProps {
 /** One goal: progress, −/+ to update it, due date, edit / delete. */
 export function GoalItem({ goal, today, onChange, onDelete }: GoalItemProps) {
   const [editing, setEditing] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const done = isGoalDone(goal);
   const due = goal.dueDate && today && !done ? dueLabel(goal.dueDate, today) : null;
 
@@ -105,13 +107,26 @@ export function GoalItem({ goal, today, onChange, onDelete }: GoalItemProps) {
           </button>
           <button
             type="button"
-            onClick={() => window.confirm(`Delete the goal “${goal.title}”?`) && onDelete(goal)}
+            onClick={() => setConfirmingDelete(true)}
             className="cursor-pointer px-2 text-xs text-ink-3 hover:text-star"
           >
             Delete
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        title={`Delete “${goal.title}”?`}
+        confirmLabel="Delete goal"
+        onConfirm={() => {
+          setConfirmingDelete(false);
+          onDelete(goal);
+        }}
+        onCancel={() => setConfirmingDelete(false)}
+      >
+        This goal and its progress ({goalProgressLabel(goal)}) will be deleted. You can&apos;t undo this.
+      </ConfirmDialog>
     </li>
   );
 }

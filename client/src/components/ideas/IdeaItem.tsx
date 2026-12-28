@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDownIcon, PinIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Tag } from "@/components/ui/Tag";
 import { relativeTime } from "@/lib/dates";
 import type { Idea, IdeaStatus } from "@/lib/types";
@@ -26,6 +27,7 @@ interface IdeaItemProps {
 /** One idea: pin, text, tags, age, status, edit / delete. */
 export function IdeaItem({ idea, now, onChange, onDelete }: IdeaItemProps) {
   const [editing, setEditing] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [text, setText] = useState(idea.text);
   const [tagsText, setTagsText] = useState(idea.tags.join(", "));
 
@@ -145,13 +147,27 @@ export function IdeaItem({ idea, now, onChange, onDelete }: IdeaItemProps) {
           </button>
           <button
             type="button"
-            onClick={() => window.confirm("Delete this idea?") && onDelete(idea)}
+            onClick={() => setConfirmingDelete(true)}
             className="cursor-pointer px-2 text-xs text-ink-3 hover:text-star"
           >
             Delete
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        title="Delete this idea?"
+        confirmLabel="Delete idea"
+        onConfirm={() => {
+          setConfirmingDelete(false);
+          onDelete(idea);
+        }}
+        onCancel={() => setConfirmingDelete(false)}
+      >
+        <q className="line-clamp-2 font-medium text-ink">{idea.text}</q>
+        <p className="mt-1.5">This idea will be deleted. You can&apos;t undo this.</p>
+      </ConfirmDialog>
     </li>
   );
 }

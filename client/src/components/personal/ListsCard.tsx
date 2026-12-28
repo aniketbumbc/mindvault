@@ -8,10 +8,12 @@ import {
   createList as createListApi,
   deleteList as deleteListApi,
   loadLists,
+  renameList as renameListApi,
   updateListItem,
 } from "@/lib/lists-store";
 import type { ListItem, PersonalList } from "@/lib/types";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { RenameDialog } from "@/components/ui/RenameDialog";
 import { DashboardCard } from "./DashboardCard";
 
 /**
@@ -26,6 +28,7 @@ export function ListsCard() {
   const [draft, setDraft] = useState("");
   const [newListName, setNewListName] = useState<string | null>(null); // null = not creating
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const itemInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -116,6 +119,19 @@ export function ListsCard() {
     updateList(listId, (l) => ({ ...l, items: l.items.filter((i) => !i.done) }));
     try {
       await clearTickedItems(listId);
+    } catch (err) {
+      await resync(err);
+    }
+  }
+
+  async function renameList(name: string) {
+    setRenaming(false);
+    if (!active) return;
+    const listId = active.id;
+    updateList(listId, (l) => ({ ...l, name }));
+    try {
+      const saved = await renameListApi(listId, name);
+      updateList(listId, (l) => ({ ...l, name: saved.name }));
     } catch (err) {
       await resync(err);
     }
@@ -238,16 +254,35 @@ export function ListsCard() {
             ) : (
               <span />
             )}
-            <button
-              type="button"
-              onClick={() => setConfirmingDelete(true)}
-              className="cursor-pointer text-ink-3 hover:text-star"
-            >
-              Delete list
-            </button>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setRenaming(true)}
+                className="cursor-pointer font-medium text-ink-2 hover:text-ink"
+              >
+                Rename
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingDelete(true)}
+                className="cursor-pointer text-ink-3 hover:text-star"
+              >
+                Delete list
+              </button>
+            </div>
           </div>
         </div>
       )}
+
+      <RenameDialog
+        open={renaming && Boolean(active)}
+        title="Rename list"
+        label="List name"
+        initialValue={active?.name ?? ""}
+        maxLength={40}
+        onSave={renameList}
+        onCancel={() => setRenaming(false)}
+      />
 
       <ConfirmDialog
         open={confirmingDelete && Boolean(active)}
