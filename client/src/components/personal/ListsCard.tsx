@@ -13,7 +13,7 @@ import {
 } from "@/lib/lists-store";
 import type { ListItem, PersonalList } from "@/lib/types";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { RenameDialog } from "@/components/ui/RenameDialog";
+import { NameDialog } from "@/components/ui/NameDialog";
 import { DashboardCard } from "./DashboardCard";
 
 /**
@@ -26,7 +26,7 @@ export function ListsCard() {
   const [loaded, setLoaded] = useState(false);
   const [activeId, setActiveId] = useState<string | undefined>();
   const [draft, setDraft] = useState("");
-  const [newListName, setNewListName] = useState<string | null>(null); // null = not creating
+  const [creating, setCreating] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const itemInputRef = useRef<HTMLInputElement>(null);
@@ -98,11 +98,8 @@ export function ListsCard() {
     }
   }
 
-  async function createList(e: FormEvent) {
-    e.preventDefault();
-    const name = newListName?.trim();
-    setNewListName(null);
-    if (!name) return;
+  async function createList(name: string) {
+    setCreating(false);
     try {
       const list = await createListApi(name);
       setLists((ls) => [...ls, list]);
@@ -176,30 +173,14 @@ export function ListsCard() {
           })}
         </div>
 
-        {newListName === null ? (
-          <button
-            type="button"
-            onClick={() => setNewListName("")}
-            className="inline-flex h-8 flex-none cursor-pointer items-center gap-1 rounded-full border border-dashed border-line-2 px-3 text-[12px] font-medium whitespace-nowrap text-ink-3 hover:border-accent/45 hover:text-accent"
-          >
-            <PlusIcon size={13} />
-            New list
-          </button>
-        ) : (
-          <form onSubmit={createList} className="flex-none">
-            <input
-              autoFocus
-              value={newListName}
-              onChange={(e) => setNewListName(e.target.value)}
-              onKeyDown={(e) => e.key === "Escape" && setNewListName(null)}
-              onBlur={() => !newListName.trim() && setNewListName(null)}
-              placeholder="List name"
-              aria-label="New list name"
-              maxLength={40}
-              className="h-8 w-40 rounded-full border border-accent/45 bg-card px-3 text-base text-ink outline-none placeholder:text-ink-3 md:text-[12px]"
-            />
-          </form>
-        )}
+        <button
+          type="button"
+          onClick={() => setCreating(true)}
+          className="inline-flex h-8 flex-none cursor-pointer items-center gap-1 rounded-full border border-dashed border-line-2 px-3 text-[12px] font-medium whitespace-nowrap text-ink-3 hover:border-accent/45 hover:text-accent"
+        >
+          <PlusIcon size={13} />
+          New list
+        </button>
       </div>
 
       {!loaded ? null : !active ? (
@@ -221,7 +202,7 @@ export function ListsCard() {
           {items.length === 0 ? (
             <p className="py-3 text-sm text-ink-3">Nothing here yet.</p>
           ) : (
-            <ul>
+            <ul className="max-h-[151px] overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {items.map((item) => (
                 <li key={item.id} className="flex items-center gap-3 border-b border-line py-2 last:border-b-0">
                   <button
@@ -274,7 +255,19 @@ export function ListsCard() {
         </div>
       )}
 
-      <RenameDialog
+      <NameDialog
+        open={creating}
+        title="New list"
+        label="List name"
+        placeholder="To buy, To watch, Places to visit…"
+        submitLabel="Create list"
+        Icon={PlusIcon}
+        maxLength={40}
+        onSave={createList}
+        onCancel={() => setCreating(false)}
+      />
+
+      <NameDialog
         open={renaming && Boolean(active)}
         title="Rename list"
         label="List name"

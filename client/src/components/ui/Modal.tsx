@@ -14,7 +14,7 @@ export const MODAL_DANGER_BUTTON =
 const ICON_TONE = { accent: "bg-accent/12 text-accent", danger: "bg-star/10 text-star" } as const;
 
 /**
- * The popup frame used by ConfirmDialog and RenameDialog: a card over a dimmed backdrop.
+ * The popup frame used by ConfirmDialog and NameDialog: a card over a dimmed backdrop.
  * Uses the native <dialog>: focus stays inside, Esc closes it, the page behind is inert.
  * Clicking the backdrop or ✕ also closes it.
  */

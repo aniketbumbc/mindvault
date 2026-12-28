@@ -1,15 +1,18 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type ComponentType, type FormEvent } from "react";
 import { PencilIcon } from "@/components/icons";
 import { MODAL_CANCEL_BUTTON, MODAL_PRIMARY_BUTTON, Modal, ModalActions } from "./Modal";
 
-/** A popup with one name field and Save (rename a list, …). */
-export function RenameDialog({
+/** A popup with one name field: create something new, or rename it. */
+export function NameDialog({
   open,
   title,
   label = "Name",
-  initialValue,
+  initialValue = "",
+  placeholder,
+  submitLabel = "Save",
+  Icon = PencilIcon,
   maxLength,
   onSave,
   onCancel,
@@ -17,31 +20,46 @@ export function RenameDialog({
   open: boolean;
   title: string;
   label?: string;
-  initialValue: string;
+  initialValue?: string;
+  placeholder?: string;
+  submitLabel?: string;
+  Icon?: ComponentType<{ size?: number }>;
   maxLength?: number;
   /** Called with the trimmed new name, only when it is not empty and has changed. */
   onSave: (value: string) => void;
   onCancel: () => void;
 }) {
   return (
-    <Modal open={open} onClose={onCancel} title={title} Icon={PencilIcon}>
+    <Modal open={open} onClose={onCancel} title={title} Icon={Icon}>
       {/* Mounted only while open, so the field starts from the current name every time. */}
       {open && (
-        <RenameForm label={label} initialValue={initialValue} maxLength={maxLength} onSave={onSave} onCancel={onCancel} />
+        <NameForm
+          label={label}
+          initialValue={initialValue}
+          placeholder={placeholder}
+          submitLabel={submitLabel}
+          maxLength={maxLength}
+          onSave={onSave}
+          onCancel={onCancel}
+        />
       )}
     </Modal>
   );
 }
 
-function RenameForm({
+function NameForm({
   label,
   initialValue,
+  placeholder,
+  submitLabel,
   maxLength,
   onSave,
   onCancel,
 }: {
   label: string;
   initialValue: string;
+  placeholder?: string;
+  submitLabel: string;
   maxLength?: number;
   onSave: (value: string) => void;
   onCancel: () => void;
@@ -65,8 +83,9 @@ function RenameForm({
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onFocus={(e) => e.target.select()}
+          placeholder={placeholder}
           maxLength={maxLength}
-          className="h-11 rounded-[12px] border border-line-2 bg-card px-3.5 text-base text-ink outline-none focus:border-accent md:text-sm"
+          className="h-11 rounded-[12px] border border-line-2 bg-card px-3.5 text-base text-ink outline-none placeholder:text-ink-3 focus:border-accent md:text-sm"
         />
       </label>
       {maxLength && (
@@ -79,7 +98,7 @@ function RenameForm({
           Cancel
         </button>
         <button type="submit" disabled={!trimmed} className={MODAL_PRIMARY_BUTTON}>
-          Save
+          {submitLabel}
         </button>
       </ModalActions>
     </form>
