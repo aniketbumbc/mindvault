@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/LoginForm";
 
-export const metadata: Metadata = { title: "Log in · Second Brain" };
+export const metadata: Metadata = { title: "Log in · Manova" };
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 

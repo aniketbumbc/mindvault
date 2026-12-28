@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { IdeasPage } from "@/components/ideas/IdeasPage";
 
-export const metadata: Metadata = { title: "Ideas inbox · Second Brain" };
+export const metadata: Metadata = { title: "Ideas inbox · Manova" };
 
 /** /ideas?new=1 puts the cursor in the capture box (used by "Capture an idea"). */
 export default async function Page({ searchParams }: PageProps<"/ideas">) {

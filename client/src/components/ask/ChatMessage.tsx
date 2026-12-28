@@ -37,7 +37,7 @@ export function ChatMessage({ message }: { message: AskMessage }) {
           <>
             <p
               className={`font-serif text-lg leading-relaxed whitespace-pre-wrap ${
-                message.status === "error" ? "text-personal" : "text-ink"
+                message.status === "error" ? "text-star" : "text-ink"
               }`}
             >
               {message.text}

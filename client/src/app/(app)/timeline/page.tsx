@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Timeline } from "@/components/timeline/Timeline";
 
-export const metadata: Metadata = { title: "Timeline · Second Brain" };
+export const metadata: Metadata = { title: "Timeline · Manova" };
 
 export default function TimelinePage() {
   return (

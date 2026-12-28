@@ -43,7 +43,7 @@ export function MonthView({
         onCurrent={() => setMonth(currentMonth)}
       />
 
-      <div className="overflow-hidden rounded-[18px] border border-line bg-card shadow-card">
+      <div className="overflow-hidden rounded-[18px] border border-surface-line bg-surface shadow-card">
         <div className="grid grid-cols-7 border-b border-line bg-panel text-center text-xs font-medium text-ink-3">
           {WEEKDAYS.map((d) => (
             <span key={d} className="py-2">

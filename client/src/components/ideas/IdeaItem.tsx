@@ -50,7 +50,7 @@ export function IdeaItem({ idea, now, onChange, onDelete }: IdeaItemProps) {
 
   if (editing) {
     return (
-      <li className="rounded-[18px] border border-accent/40 bg-card p-4 shadow-card">
+      <li className="rounded-[18px] border border-accent/40 bg-surface p-4 shadow-card">
         <textarea
           autoFocus
           value={text}
@@ -88,8 +88,8 @@ export function IdeaItem({ idea, now, onChange, onDelete }: IdeaItemProps) {
 
   return (
     <li
-      className={`rounded-[18px] border bg-card px-4 py-3.5 shadow-card ${
-        idea.pinned ? "border-accent/35" : "border-line"
+      className={`rounded-[18px] border bg-surface px-4 py-3.5 shadow-card ${
+        idea.pinned ? "border-accent/35" : "border-surface-line"
       } ${idea.status === "parked" ? "opacity-75" : ""}`}
     >
       <div className="flex items-start gap-2">
@@ -146,7 +146,7 @@ export function IdeaItem({ idea, now, onChange, onDelete }: IdeaItemProps) {
           <button
             type="button"
             onClick={() => window.confirm("Delete this idea?") && onDelete(idea)}
-            className="cursor-pointer px-2 text-xs text-ink-3 hover:text-personal"
+            className="cursor-pointer px-2 text-xs text-ink-3 hover:text-star"
           >
             Delete
           </button>

@@ -58,7 +58,7 @@ export function TodayNotes() {
         {!data ? (
           <NoteGridSkeleton />
         ) : data.notes.length === 0 ? (
-          <section className="rounded-[24px] border border-line bg-card px-4 shadow-card md:px-5">
+          <section className="rounded-[24px] border border-surface-line bg-surface px-4 shadow-card md:px-5">
             <EmptyToday />
           </section>
         ) : (

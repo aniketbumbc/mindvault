@@ -8,7 +8,7 @@ import { goalProgress, goalProgressLabel, isGoalDone } from "@/lib/goals-store";
 import type { Goal } from "@/lib/types";
 import { GoalForm, type GoalFormValues } from "./GoalForm";
 
-const DUE_TONE = { normal: "text-ink-3", soon: "text-accent", overdue: "text-personal font-medium" } as const;
+const DUE_TONE = { normal: "text-ink-3", soon: "text-accent", overdue: "text-star font-medium" } as const;
 
 /** −/+ move by 5 for percentage goals, 1 otherwise. */
 const stepFor = (goal: Goal) => (goal.unit === "%" ? 5 : 1);
@@ -38,7 +38,7 @@ export function GoalItem({ goal, today, onChange, onDelete }: GoalItemProps) {
 
   if (editing) {
     return (
-      <li className="rounded-[18px] border border-accent/40 bg-card p-4 shadow-card md:p-5">
+      <li className="rounded-[18px] border border-accent/40 bg-surface p-4 shadow-card md:p-5">
         <GoalForm
           initial={goal}
           submitLabel="Save"
@@ -53,7 +53,7 @@ export function GoalItem({ goal, today, onChange, onDelete }: GoalItemProps) {
   }
 
   return (
-    <li className="rounded-[18px] border border-line bg-card p-4 shadow-card md:p-5">
+    <li className="rounded-[18px] border border-surface-line bg-surface p-4 shadow-card md:p-5">
       <div className="flex items-start gap-3">
         {done && (
           <span className="mt-1 flex h-5 w-5 flex-none items-center justify-center rounded-full bg-accent text-white">
@@ -106,7 +106,7 @@ export function GoalItem({ goal, today, onChange, onDelete }: GoalItemProps) {
           <button
             type="button"
             onClick={() => window.confirm(`Delete the goal “${goal.title}”?`) && onDelete(goal)}
-            className="cursor-pointer px-2 text-xs text-ink-3 hover:text-personal"
+            className="cursor-pointer px-2 text-xs text-ink-3 hover:text-star"
           >
             Delete
           </button>

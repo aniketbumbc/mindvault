@@ -19,7 +19,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 
   return (
     <WorkspaceContext.Provider value={{ workspace, setWorkspace }}>
-      <div data-workspace={workspace} className="flex min-h-screen flex-col lg:flex-row">
+      <div data-workspace={workspace} className="flex min-h-screen flex-col bg-bg lg:flex-row">
         {children}
       </div>
     </WorkspaceContext.Provider>

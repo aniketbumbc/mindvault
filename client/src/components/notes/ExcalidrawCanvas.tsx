@@ -9,7 +9,7 @@ import type { ExcalidrawInitialDataState } from "@excalidraw/excalidraw/types";
 import "@excalidraw/excalidraw/index.css";
 import { useState } from "react";
 
-const BACKGROUND = "#fbf6f0";
+const BACKGROUND = "#f5f6fb";
 
 interface ExcalidrawCanvasProps {
   /** A saved scene (JSON string from serializeAsJSON) to open; empty canvas when missing. */

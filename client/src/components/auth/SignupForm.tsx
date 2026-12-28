@@ -51,8 +51,8 @@ export function SignupForm() {
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
       <div>
-        <h1 className="font-serif text-[23px] text-ink">Create your account</h1>
-        <p className="mt-1 text-sm text-ink-3">One place for your work and personal notes.</p>
+        <h1 className="text-[24px] font-bold tracking-[-0.02em] text-ink">Create your account</h1>
+        <p className="mt-1 text-sm text-ink-3">One intelligent space for your thoughts, knowledge and goals.</p>
       </div>
 
       {formError && <AuthMessage kind="error">{formError}</AuthMessage>}
@@ -92,7 +92,7 @@ export function SignupForm() {
         type="submit"
         variant="primary"
         disabled={submitting}
-        className="mt-1 w-full justify-center disabled:cursor-default disabled:opacity-70"
+        className="brand-gradient mt-1 h-11 w-full justify-center border-transparent shadow-[0_10px_24px_-10px_rgba(75,63,216,0.7)] hover:brightness-110 disabled:cursor-default disabled:opacity-70"
       >
         {submitting ? "Creating account…" : "Create account"}
       </Button>

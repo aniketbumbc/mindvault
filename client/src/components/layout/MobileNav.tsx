@@ -46,11 +46,11 @@ export function MobileNav() {
         </button>
         <Link
           href="/"
-          aria-label="Second Brain: go to Home"
+          aria-label="Manova: go to Home"
           className="flex items-center gap-2 font-serif text-[17px] text-ink"
         >
           <LogoMark size="sm" />
-          Second Brain
+          Manova
         </Link>
         <span className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent/15 text-sm font-semibold text-accent">
           {user?.initial}

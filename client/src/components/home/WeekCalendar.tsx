@@ -17,7 +17,7 @@ export function WeekCalendar({ week, today }: { week: WeekSummary; today: Date }
   const busiest = Math.max(1, ...week.days.map((d) => d.count));
 
   return (
-    <ol className="grid grid-cols-7 gap-0.5 rounded-[24px] border border-line bg-card p-1.5 shadow-card sm:gap-1 sm:p-2 md:gap-2 md:p-3">
+    <ol className="grid grid-cols-7 gap-0.5 rounded-[24px] border border-surface-line bg-surface p-1.5 shadow-card sm:gap-1 sm:p-2 md:gap-2 md:p-3">
       {week.days.map(({ date, count }) => {
         const key = dayKey(date);
         const isToday = key === todayKey;

@@ -27,7 +27,7 @@ export function CalendarHeatmap({ year, counts, today, onSelect, onYearChange }:
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 
   return (
-    <section className="rounded-[18px] border border-line bg-card px-4 py-4 shadow-card md:px-6 md:py-5">
+    <section className="rounded-[18px] border border-surface-line bg-surface px-4 py-4 shadow-card md:px-6 md:py-5">
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className="text-sm text-ink-2">
           <span className="font-semibold text-ink">{total}</span> {total === 1 ? "note" : "notes"} in {year}

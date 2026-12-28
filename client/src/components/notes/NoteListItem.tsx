@@ -32,7 +32,7 @@ export function NoteListItem({ note, onToggleBookmark, variant = "row" }: NoteLi
     <div
       className={`flex items-start gap-1 ${
         variant === "card"
-          ? "rounded-[20px] border border-line bg-card px-3 shadow-card transition-shadow hover:shadow-raised md:px-4"
+          ? "rounded-[20px] border border-surface-line bg-surface px-3 shadow-card transition-shadow hover:shadow-raised md:px-4"
           : "border-b border-line last:border-b-0 hover:bg-panel/60 md:px-2"
       }`}
     >

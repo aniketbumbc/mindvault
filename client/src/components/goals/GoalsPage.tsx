@@ -60,14 +60,14 @@ export function GoalsPage() {
         </header>
 
         {/* Summary */}
-        <dl className="mb-6 grid grid-cols-3 gap-3 rounded-[18px] border border-line bg-card p-4 shadow-card md:p-5">
+        <dl className="mb-6 grid grid-cols-3 gap-3 rounded-[18px] border border-surface-line bg-surface p-4 shadow-card md:p-5">
           <Stat label="Active" value={String(active.length)} />
           <Stat label="Completed" value={String(done.length)} />
           <Stat label="Overall progress" value={`${overall}%`} />
         </dl>
 
         {creating && (
-          <section className="mb-6 rounded-[18px] border border-accent/40 bg-card p-4 shadow-card md:p-5">
+          <section className="mb-6 rounded-[18px] border border-accent/40 bg-surface p-4 shadow-card md:p-5">
             <h2 className="mb-3 text-sm font-semibold text-ink">New goal</h2>
             <GoalForm
               submitLabel="Add goal"

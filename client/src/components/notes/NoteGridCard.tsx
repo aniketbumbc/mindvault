@@ -30,7 +30,7 @@ export function NoteGridCard({ note, onToggleBookmark, meta = "time" }: NoteGrid
       {/* The link fills the card; the bookmark button sits on top (a button can't live inside a link). */}
       <Link
         href={`/notes/${note.id}`}
-        className="flex h-full flex-col overflow-hidden rounded-[18px] border border-line bg-card p-3 shadow-card transition-shadow hover:shadow-raised"
+        className="flex h-full flex-col overflow-hidden rounded-[18px] border border-surface-line bg-surface p-3 shadow-card transition-shadow hover:shadow-raised"
       >
         <span className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-accent/12 text-accent">
           <Icon size={16} />

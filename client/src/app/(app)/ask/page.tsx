@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AskChat } from "@/components/ask/AskChat";
 
-export const metadata: Metadata = { title: "Ask · Second Brain" };
+export const metadata: Metadata = { title: "Ask · Manova" };
 
 /** /ask?q=... sends that question straight away (used by Home's "Ask my notes"). */
 export default async function AskPage({ searchParams }: PageProps<"/ask">) {

@@ -11,11 +11,11 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         href="/"
         onClick={onNavigate}
-        aria-label="Second Brain: go to Home"
+        aria-label="Manova: go to Home"
         className="flex items-center gap-3 self-start rounded-[10px] px-2 text-[18px] font-bold tracking-[-0.02em] text-ink hover:opacity-80"
       >
         <LogoMark />
-        Second Brain
+        Manova
       </Link>
       <WorkspaceSwitcher />
       <SidebarNav onNavigate={onNavigate} />

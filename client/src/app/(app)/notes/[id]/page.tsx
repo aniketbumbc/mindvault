@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NoteMessage, SavedNoteEditor } from "@/components/notes/SavedNoteEditor";
 
-export const metadata: Metadata = { title: "Note · Second Brain" };
+export const metadata: Metadata = { title: "Note · Manova" };
 
 type Params = Promise<{ id: string }>;
 

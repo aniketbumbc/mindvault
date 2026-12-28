@@ -192,7 +192,7 @@ export function ListsCard({ lists: starterLists }: { lists: PersonalList[] }) {
             ) : (
               <span />
             )}
-            <button type="button" onClick={deleteList} className="cursor-pointer text-ink-3 hover:text-personal">
+            <button type="button" onClick={deleteList} className="cursor-pointer text-ink-3 hover:text-star">
               Delete list
             </button>
           </div>

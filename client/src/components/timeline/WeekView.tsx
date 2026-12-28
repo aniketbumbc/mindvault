@@ -38,7 +38,7 @@ export function WeekView({
         onCurrent={() => setWeekStart(currentWeek)}
       />
 
-      <ul className="rounded-[18px] border border-line bg-card px-4 shadow-card md:px-5">
+      <ul className="rounded-[18px] border border-surface-line bg-surface px-4 shadow-card md:px-5">
         {Array.from({ length: 7 }, (_, i) => {
           const day = addDays(weekStart, i);
           const notes = byDay?.get(dayKey(day)) ?? [];

@@ -5,16 +5,24 @@
  * `data-workspace` attribute can swap them; everything else is fixed.
  */
 :root {
-  --accent: #13767c;
-  --accent-strong: #0e4f55;
+  /* Work: Manova blue */
+  --accent: #3f63f0;
+  --accent-strong: #2c48c9;
 }
 
 [data-workspace="personal"] {
-  --accent: #c2412b;
-  --accent-strong: #b0302a;
+  /* Personal: Manova violet */
+  --accent: #7048e8;
+  --accent-strong: #5a35d1;
 }
 
-/* Design tokens: "Home palette: Turquoise and coral" */
+/* Manova brand accent (login and sign-up). Blue/indigo dark enough for text on the light background. */
+[data-brand="manova"] {
+  --accent: #3f63f0;
+  --accent-strong: #4b3fd8;
+}
+
+/* Design tokens: Manova palette (cool neutrals; blue and violet accents from the logo) */
 @theme inline {
   /* Plus Jakarta Sans everywhere. `font-serif` is kept as a name (titles/headings) but uses it too. */
   --font-sans: var(--font-app), system-ui, sans-serif;
@@ -28,35 +36,48 @@
   --text-xl: 1.125rem; /* 18px */
   --text-2xl: 1.3125rem; /* 21px */
 
-  --color-bg: #fbf6f0;
-  --color-panel: #f8f0e8;
-  --color-card: #fffcf9;
-  --color-ink: #14292c;
-  --color-ink-2: #3b5356;
-  --color-ink-3: #566e71;
-  --color-line: #ebdfd3;
-  --color-line-2: #dacaba;
-  --color-star: #e4573d;
-  --color-timeline: #f4c3b8;
-  --color-track: #ebe0d6;
+  /* Manova brand, sampled from the logo */
+  --color-brand-navy: #070527;
+  --color-brand-navy-2: #120c45;
+  --color-brand-cyan: #1fe0f5;
+  --color-brand-blue: #4b8dff;
+  --color-brand-violet: #7b5cff;
+
+  /* Page and panels follow the workspace colour (blue Work, violet Personal), like the cards */
+  --color-bg: color-mix(in srgb, var(--accent) 10%, #eceef5);
+  --color-panel: color-mix(in srgb, var(--accent) 9%, #ffffff);
+  --color-card: #ffffff;
+  --color-ink: #11153a;
+  --color-ink-2: #3b4166;
+  --color-ink-3: #5c6287;
+  --color-line: #e3e6f2;
+  --color-line-2: #cfd4e6;
+  /* Errors and warnings (red); not a workspace colour */
+  --color-star: #e0435b;
+  --color-timeline: #d6d0ff;
+  --color-track: #e4e7f2;
 
   /* Active workspace accent */
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
 
+  /* Card surfaces: a light wash of the workspace colour (pale blue Work, pale violet Personal) */
+  --color-surface: color-mix(in srgb, var(--accent) 5%, #ffffff);
+  --color-surface-line: color-mix(in srgb, var(--accent) 14%, #ffffff);
+
   /* Fixed workspace colours (switcher dots/labels) */
-  --color-work: #13767c;
-  --color-personal: #c2412b;
+  --color-work: #3f63f0;
+  --color-personal: #7048e8;
 
   /* Activity heatmap levels, 0 = nothing logged */
-  --color-heat-0: #efe8e1;
-  --color-heat-1: #bfe0de;
-  --color-heat-2: #5fb1b1;
-  --color-heat-3: #13767c;
+  --color-heat-0: #eceef6;
+  --color-heat-1: #c7d3fc;
+  --color-heat-2: #7f99f6;
+  --color-heat-3: #3f63f0;
 
   --radius-card: 22px;
-  --shadow-card: 0 2px 14px rgba(60, 40, 30, 0.05);
-  --shadow-raised: 0 10px 30px rgba(60, 40, 30, 0.09);
+  --shadow-card: 0 2px 16px rgba(17, 21, 58, 0.07);
+  --shadow-raised: 0 12px 32px rgba(17, 21, 58, 0.13);
 }
 
 body {
@@ -75,7 +96,7 @@ body {
   font-family: var(--font-serif);
   font-size: 17px;
   line-height: 1.65;
-  color: #14292c;
+  color: #11153a;
 }
 
 .rich-text > * + * {
@@ -140,28 +161,28 @@ body {
   accent-color: var(--accent);
 }
 .rich-text ul[data-type="taskList"] li[data-checked="true"] > div {
-  color: #566e71;
+  color: #5c6287;
   text-decoration: line-through;
 }
 
 .rich-text blockquote {
   border-left: 3px solid var(--accent);
   padding-left: 1em;
-  color: #3b5356;
+  color: #3b4166;
   font-style: italic;
 }
 
 .rich-text code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.85em;
-  background: #f8f0e8;
-  border: 1px solid #ebdfd3;
+  background: #eef0f8;
+  border: 1px solid #e3e6f2;
   border-radius: 6px;
   padding: 0.1em 0.35em;
 }
 .rich-text pre {
-  background: #14292c;
-  color: #fbf6f0;
+  background: #11153a;
+  color: #f5f6fb;
   border-radius: 12px;
   padding: 0.9em 1.1em;
   overflow-x: auto;
@@ -178,7 +199,7 @@ body {
 
 .rich-text hr {
   border: 0;
-  border-top: 1px solid #dacaba;
+  border-top: 1px solid #cfd4e6;
   margin: 1.5em 0;
 }
 
@@ -187,7 +208,7 @@ body {
   content: attr(data-placeholder);
   float: left;
   height: 0;
-  color: #566e71;
+  color: #5c6287;
   pointer-events: none;
 }
 
@@ -212,7 +233,7 @@ body {
 }
 
 .shimmer {
-  background-image: linear-gradient(100deg, transparent 25%, rgb(255 252 249 / 0.75) 50%, transparent 75%);
+  background-image: linear-gradient(100deg, transparent 25%, rgb(255 255 255 / 0.8) 50%, transparent 75%);
   background-size: 200% 100%;
   background-repeat: no-repeat;
   animation: shimmer 1.5s ease-in-out infinite;
@@ -220,4 +241,32 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .shimmer { animation: none; background-image: none; }
+}
+
+/* ---------- Manova brand gradient ---------- */
+/* Cyan → blue → violet, as in the logo. */
+.brand-gradient {
+  background-image: linear-gradient(120deg, #1fe0f5 0%, #4b8dff 50%, #7b5cff 100%);
+}
+
+.brand-gradient-text {
+  background-image: linear-gradient(100deg, #1fe0f5 0%, #4b8dff 45%, #8b6cff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Faint star-field dots on the brand panel. */
+.brand-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.35) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* Section titles (Today, Recent notes…): the logo's blue → violet, darkened for reading on light cards. */
+.brand-title {
+  background-image: linear-gradient(100deg, #2c48c9 0%, #4b5cf0 45%, #6a3fe0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

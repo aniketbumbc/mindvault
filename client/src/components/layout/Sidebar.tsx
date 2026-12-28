@@ -16,11 +16,11 @@ export function Sidebar() {
       <div className="flex flex-1 flex-col items-center gap-4 rounded-[24px] border border-line bg-card py-4 shadow-card">
         <Link
           href="/"
-          aria-label="Second Brain: go to Home"
+          aria-label="Manova: go to Home"
           className="group relative flex h-11 w-11 items-center justify-center rounded-[14px] hover:opacity-80"
         >
           <LogoMark />
-          <HoverLabel>Second Brain</HoverLabel>
+          <HoverLabel>Manova</HoverLabel>
         </Link>
         <QuickCaptureButton variant="rail" />
         <span aria-hidden="true" className="h-px w-8 bg-line" />

@@ -115,7 +115,7 @@ function BrowserInlineCapture({ onSaved }: { onSaved: (note: Note) => void }) {
           {status === "saved" ? (
             <span className="text-accent">Saved. It&apos;s in Today below.</span>
           ) : status === "error" ? (
-            <span className="text-personal">Couldn&apos;t save. Try again.</span>
+            <span className="text-star">Couldn&apos;t save. Try again.</span>
           ) : (
             <span className="hidden sm:inline">⌘/Ctrl + Enter to save</span>
           )}

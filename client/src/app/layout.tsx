@@ -10,8 +10,8 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Second Brain",
-  description: "A complete view of your year, and a way to talk to it.",
+  title: "Manova",
+  description: "A new universe for your mind. Your thoughts. Your knowledge. Your goals. One intelligent space.",
 };
 
 /**

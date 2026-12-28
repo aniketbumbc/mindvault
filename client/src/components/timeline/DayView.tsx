@@ -108,13 +108,13 @@ export function DayView({ filter, today, jumpDate, onBackToLatest, onNotesChange
           {/* Timeline rail, with a dot on each day heading */}
           <span aria-hidden="true" className="absolute top-0 bottom-0 left-[7px] w-0.5 bg-timeline" />
           <h2 className="sticky top-14 z-[5] -ml-7 flex items-center gap-3 bg-bg/95 py-2.5 pl-0.5 backdrop-blur lg:top-0">
-            <span className="h-3 w-3 flex-none rounded-full bg-star ring-4 ring-bg" />
+            <span className="h-3 w-3 flex-none rounded-full bg-accent ring-4 ring-bg" />
             <span className="font-serif text-lg text-ink">{dayHeading(group.date, today)}</span>
             <span className="text-xs text-ink-3">
               {group.notes.length} {group.notes.length === 1 ? "note" : "notes"}
             </span>
           </h2>
-          <div className="mt-1 rounded-[18px] border border-line bg-card px-4 shadow-card md:px-3">
+          <div className="mt-1 rounded-[18px] border border-surface-line bg-surface px-4 shadow-card md:px-3">
             {group.notes.map((note) => (
               <NoteListItem key={note.id} note={note} onToggleBookmark={toggleBookmark} />
             ))}

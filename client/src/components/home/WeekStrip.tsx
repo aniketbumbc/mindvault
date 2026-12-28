@@ -5,9 +5,11 @@ import type { WeekSummary } from "@/lib/notes-store";
 /** This week in numbers: notes, bookmarks and streak. The day-by-day view is WeekCalendar. */
 export function WeekStrip({ week }: { week: WeekSummary }) {
   return (
-    <section className="rounded-[24px] border border-line bg-card p-5 shadow-card md:px-6">
+    <section className="rounded-[24px] border border-surface-line bg-surface p-5 shadow-card md:px-6">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold tracking-[-0.01em] text-ink">This week</h2>
+        <h2 className="text-lg font-bold tracking-[-0.01em] text-ink">
+          <span className="brand-title">This week</span>
+        </h2>
         <Link
           href="/timeline?view=week"
           className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline"

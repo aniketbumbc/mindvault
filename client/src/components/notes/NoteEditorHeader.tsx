@@ -61,7 +61,7 @@ export function NoteEditorHeader({
       />
       <span
         aria-live="polite"
-        className={`hidden text-xs sm:inline ${status === "error" || status === "conflict" ? "text-personal" : "text-ink-3"}`}
+        className={`hidden text-xs sm:inline ${status === "error" || status === "conflict" ? "text-star" : "text-ink-3"}`}
       >
         {STATUS_TEXT[status]}
       </span>
