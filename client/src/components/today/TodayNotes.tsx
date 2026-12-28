@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FileIcon, ShapesIcon } from "@/components/icons";
-import { NoteListItem } from "@/components/notes/NoteListItem";
+import { NOTE_GRID_CLASS, NoteGridCard, NoteGridSkeleton } from "@/components/notes/NoteGridCard";
 import { Breadcrumb } from "@/components/personal/Breadcrumb";
-import { listNotesOn } from "@/lib/notes-store";
+import { listNotesOn, setNoteBookmark } from "@/lib/notes-store";
 import type { Note } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
 
@@ -29,10 +29,16 @@ export function TodayNotes() {
     };
   }, [workspace]);
 
+  async function toggleBookmark(note: Note) {
+    const updated = await setNoteBookmark(note.id, !note.bookmarked);
+    if (!updated) return;
+    setData((d) => d && { ...d, notes: d.notes.map((n) => (n.id === updated.id ? updated : n)) });
+  }
+
   return (
     <div className="px-4 pt-5 pb-10 md:px-10 md:pt-7">
       <Breadcrumb items={[WORKSPACE_LABEL[workspace], "Today"]} />
-      <div className="mx-auto mt-6 max-w-[760px] md:mt-10">
+      <div className="mx-auto mt-6 max-w-[1100px] md:mt-10">
         <header className="mb-6 flex items-end justify-between gap-4 md:mb-7">
           <div>
             <p className="h-4 text-[12px] text-ink-3">
@@ -49,34 +55,22 @@ export function TodayNotes() {
           )}
         </header>
 
-        <section className="rounded-[18px] border border-line bg-card px-4 shadow-card md:px-5">
-          {!data ? <LoadingRows /> : data.notes.length === 0 ? <EmptyToday /> : (
-            <ul>
-              {data.notes.map((note) => (
-                <li key={note.id}>
-                  <NoteListItem note={note} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        {!data ? (
+          <NoteGridSkeleton />
+        ) : data.notes.length === 0 ? (
+          <section className="rounded-[24px] border border-line bg-card px-4 shadow-card md:px-5">
+            <EmptyToday />
+          </section>
+        ) : (
+          <ul className={NOTE_GRID_CLASS}>
+            {data.notes.map((note) => (
+              <li key={note.id}>
+                <NoteGridCard note={note} onToggleBookmark={toggleBookmark} meta="time" />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-    </div>
-  );
-}
-
-function LoadingRows() {
-  return (
-    <div aria-label="Loading notes">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="flex gap-4 border-b border-line py-4 last:border-b-0">
-          <div className="shimmer h-9 w-9 rounded-[10px] bg-line" />
-          <div className="flex-1 space-y-2 pt-1">
-            <div className="shimmer h-4 w-1/2 rounded bg-line" />
-            <div className="shimmer h-3 w-4/5 rounded bg-line" />
-          </div>
-        </div>
-      ))}
     </div>
   );
 }

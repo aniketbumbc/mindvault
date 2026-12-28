@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { BookmarkIcon } from "@/components/icons";
-import { NoteListItem } from "@/components/notes/NoteListItem";
+import { NOTE_GRID_CLASS, NoteGridCard, NoteGridSkeleton } from "@/components/notes/NoteGridCard";
 import { Breadcrumb } from "@/components/personal/Breadcrumb";
 import { listBookmarks, setNoteBookmark } from "@/lib/notes-store";
 import type { Note } from "@/lib/types";
@@ -42,7 +42,7 @@ export function BookmarkList() {
   return (
     <div className="px-4 pt-5 pb-10 md:px-10 md:pt-7">
       <Breadcrumb items={[WORKSPACE_LABEL[workspace], "Bookmarks"]} />
-      <div className="mx-auto mt-6 max-w-[760px] md:mt-10">
+      <div className="mx-auto mt-6 max-w-[1100px] md:mt-10">
         <header className="mb-6 flex items-end justify-between gap-4 md:mb-7">
           <h1 className="text-[32px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
             Bookmarks
@@ -57,21 +57,17 @@ export function BookmarkList() {
         {error ? (
           <Message>Couldn&apos;t load your bookmarks. Check your connection and try again.</Message>
         ) : !notes ? (
-          <div aria-label="Loading bookmarks" className="flex flex-col gap-2.5">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="shimmer h-[76px] rounded-[20px] bg-line/60" />
-            ))}
-          </div>
+          <NoteGridSkeleton />
         ) : notes.length === 0 ? (
           <Message>
             <BookmarkIcon size={22} className="mx-auto mb-2 text-ink-3" />
             No bookmarks yet. Tap the bookmark on any note to keep it here.
           </Message>
         ) : (
-          <ul className="flex flex-col gap-2.5">
+          <ul className={NOTE_GRID_CLASS}>
             {notes.map((note) => (
               <li key={note.id}>
-                <NoteListItem note={note} onToggleBookmark={removeBookmark} variant="card" />
+                <NoteGridCard note={note} onToggleBookmark={removeBookmark} meta="date" />
               </li>
             ))}
           </ul>
@@ -83,7 +79,7 @@ export function BookmarkList() {
 
 function Message({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-[20px] border border-dashed border-line-2 bg-card/60 px-5 py-8 text-center text-sm text-ink-3">
+    <div className="rounded-[24px] border border-dashed border-line-2 bg-card/60 px-5 py-8 text-center text-sm text-ink-3">
       {children}
     </div>
   );

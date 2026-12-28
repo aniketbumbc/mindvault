@@ -6,11 +6,12 @@ import type { Note } from "@/lib/types";
 
 const PREVIEW_LENGTH = 140;
 
-function preview(note: Note): string {
+/** Short plain-text preview of a note ("Drawing" for drawings). Shared with NoteGridCard. */
+export function notePreview(note: Note, length = PREVIEW_LENGTH): string {
   if (note.kind === "drawing") return "Drawing";
   // `plainText` can be missing on notes saved before the rich text editor.
   const text = (note.plainText ?? "").replace(/\s+/g, " ").trim();
-  return text.length > PREVIEW_LENGTH ? `${text.slice(0, PREVIEW_LENGTH)}…` : text;
+  return text.length > length ? `${text.slice(0, length)}…` : text;
 }
 
 interface NoteListItemProps {
@@ -24,7 +25,7 @@ interface NoteListItemProps {
 /** One note in a list: type icon, title, preview, time, tags, optional bookmark button. */
 export function NoteListItem({ note, onToggleBookmark, variant = "row" }: NoteListItemProps) {
   const Icon = note.kind === "drawing" ? ShapesIcon : FileIcon;
-  const text = preview(note);
+  const text = notePreview(note);
   const tags = note.kind === "text" ? note.tags : [];
 
   return (
