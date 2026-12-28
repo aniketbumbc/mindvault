@@ -1,21 +1,68 @@
 /**
- * Personal lists persistence (To buy, To watch, …).
- * Today: browser localStorage. Later: GET /lists and PUT /lists on FastAPI.
+ * Personal lists (To buy, To watch, …) and their items, saved one change at a time
+ * on the API (/lists).
  */
-import type { PersonalList } from "./types";
+import { apiFetch } from "./api";
+import type { ListItem, PersonalList } from "./types";
 
-const STORAGE_KEY = "mindvault.lists";
-
-/** Saved lists, or null if nothing has been saved yet (use the starter lists). */
-export async function loadLists(): Promise<PersonalList[] | null> {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as PersonalList[]) : null;
-  } catch {
-    return null;
-  }
+interface ListItemOut {
+  id: string;
+  text: string;
+  done: boolean;
+  created_at: string;
 }
 
-export async function saveLists(lists: PersonalList[]): Promise<void> {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(lists));
+interface ListOut {
+  id: string;
+  name: string;
+  items: ListItemOut[];
+  created_at: string;
+  updated_at: string;
+}
+
+function toItem(i: ListItemOut): ListItem {
+  return { id: i.id, text: i.text, done: i.done };
+}
+
+function toList(l: ListOut): PersonalList {
+  return { id: l.id, name: l.name, items: l.items.map(toItem) };
+}
+
+/** All lists, oldest first, each with its items newest first. */
+export async function loadLists(): Promise<PersonalList[]> {
+  return (await apiFetch<ListOut[]>("/lists")).map(toList);
+}
+
+export async function createList(name: string): Promise<PersonalList> {
+  return toList(await apiFetch<ListOut>("/lists", { method: "POST", body: { name } }));
+}
+
+export async function renameList(listId: string, name: string): Promise<PersonalList> {
+  return toList(await apiFetch<ListOut>(`/lists/${listId}`, { method: "PATCH", body: { name } }));
+}
+
+export async function deleteList(listId: string): Promise<void> {
+  await apiFetch(`/lists/${listId}`, { method: "DELETE" });
+}
+
+export async function addListItem(listId: string, text: string): Promise<ListItem> {
+  return toItem(await apiFetch<ListItemOut>(`/lists/${listId}/items`, { method: "POST", body: { text } }));
+}
+
+/** Change an item's text, its tick, or both. */
+export async function updateListItem(
+  listId: string,
+  itemId: string,
+  change: Partial<Pick<ListItem, "text" | "done">>,
+): Promise<ListItem> {
+  return toItem(await apiFetch<ListItemOut>(`/lists/${listId}/items/${itemId}`, { method: "PATCH", body: change }));
+}
+
+export async function deleteListItem(listId: string, itemId: string): Promise<void> {
+  await apiFetch(`/lists/${listId}/items/${itemId}`, { method: "DELETE" });
+}
+
+/** Delete every ticked item in a list; returns how many were deleted. */
+export async function clearTickedItems(listId: string): Promise<number> {
+  return (await apiFetch<{ deleted: number }>(`/lists/${listId}/items/ticked`, { method: "DELETE" })).deleted;
 }

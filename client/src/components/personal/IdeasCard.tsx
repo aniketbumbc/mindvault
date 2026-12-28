@@ -11,7 +11,7 @@ const SHOWN = 3;
 
 /** Pinned and newest ideas, linking to the Ideas page. */
 export function IdeasCard() {
-  const { ideas } = useIdeas();
+  const { ideas, loaded } = useIdeas();
   const top = sortIdeas(ideas.filter((i) => i.status !== "parked")).slice(0, SHOWN);
 
   return (
@@ -31,10 +31,16 @@ export function IdeasCard() {
       }
     >
       <p className="text-xs text-ink-2">
-        {ideas.length} {ideas.length === 1 ? "idea" : "ideas"}
-        {top.length > 0 && ` · ${top.length} latest`}
+        {loaded ? (
+          <>
+            {ideas.length} {ideas.length === 1 ? "idea" : "ideas"}
+            {top.length > 0 && ` · ${top.length} latest`}
+          </>
+        ) : (
+          "\u00a0"
+        )}
       </p>
-      {top.length === 0 ? (
+      {!loaded ? null : top.length === 0 ? (
         <p className="mt-3 text-sm text-ink-3">No ideas yet.</p>
       ) : (
         <ul className="mt-2">

@@ -6,7 +6,7 @@ import { Breadcrumb } from "@/components/personal/Breadcrumb";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { sortIdeas } from "@/lib/ideas-store";
 import { tagsFrom } from "@/lib/tags";
-import type { Idea, IdeaStatus } from "@/lib/types";
+import type { IdeaStatus } from "@/lib/types";
 import { IdeaCapture } from "./IdeaCapture";
 import { IdeaItem, STATUS_LABEL } from "./IdeaItem";
 import { useIdeas } from "./useIdeas";
@@ -21,7 +21,7 @@ function withoutTags(text: string): string {
 
 /** Ideas inbox: capture, pin, sort into New / Exploring / Parked, search. */
 export function IdeasPage({ focusCapture = false }: { focusCapture?: boolean }) {
-  const { ideas, setIdeas, loaded } = useIdeas();
+  const { ideas, loaded, add: addIdea, change, remove } = useIdeas();
   const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
   const now = useMemo(() => (loaded ? new Date() : null), [loaded]);
@@ -40,21 +40,9 @@ export function IdeasPage({ focusCapture = false }: { focusCapture?: boolean }) 
   );
 
   function add(text: string) {
-    const stamp = new Date().toISOString();
-    const idea: Idea = {
-      id: crypto.randomUUID(),
-      text: withoutTags(text),
-      tags: tagsFrom(text),
-      status: "new",
-      createdAt: stamp,
-      updatedAt: stamp,
-    };
-    setIdeas((list) => [idea, ...list]);
+    addIdea({ text: withoutTags(text), tags: tagsFrom(text), status: "new", pinned: false });
     if (tab !== "all" && tab !== "new") setTab("all"); // make sure the new idea is visible
   }
-
-  const change = (idea: Idea) => setIdeas((list) => list.map((i) => (i.id === idea.id ? idea : i)));
-  const remove = (idea: Idea) => setIdeas((list) => list.filter((i) => i.id !== idea.id));
 
   return (
     <div className="px-4 pt-5 pb-10 md:px-10 md:pt-7">

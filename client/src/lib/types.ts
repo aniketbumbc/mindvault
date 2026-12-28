@@ -61,7 +61,6 @@ export interface PersonalHomeData {
   dateLabel: string;
   journal: JournalSummary;
   goals: GoalsCheckIn;
-  lists: PersonalList[];
 }
 
 /* ---------- Notes ---------- */

@@ -12,7 +12,7 @@ const SHOWN = 3;
 
 /** Top active goals (soonest due first), linking to the Goals page. */
 export function GoalsCard({ checkIn }: { checkIn: GoalsCheckIn }) {
-  const { goals } = useGoals();
+  const { goals, loaded } = useGoals();
   const active = goals
     .filter((g) => !isGoalDone(g))
     .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
@@ -29,7 +29,7 @@ export function GoalsCard({ checkIn }: { checkIn: GoalsCheckIn }) {
           {checkIn.dueLabel}
         </span>
       </div>
-      {active.length === 0 ? (
+      {!loaded ? null : active.length === 0 ? (
         <p className="text-sm text-ink-3">No active goals. Add one on the Goals page.</p>
       ) : (
         <ul className="flex flex-col gap-4">

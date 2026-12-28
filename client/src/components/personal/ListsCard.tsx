@@ -2,90 +2,133 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckIcon, ChecklistIcon, PlusIcon } from "@/components/icons";
-import { loadLists, saveLists } from "@/lib/lists-store";
-import type { PersonalList } from "@/lib/types";
+import {
+  addListItem,
+  clearTickedItems,
+  createList as createListApi,
+  deleteList as deleteListApi,
+  loadLists,
+  updateListItem,
+} from "@/lib/lists-store";
+import type { ListItem, PersonalList } from "@/lib/types";
 import { DashboardCard } from "./DashboardCard";
 
 /**
  * Everyday lists (to buy, to watch, places…): switch list, tick items, add items,
- * create and delete lists. Saved in this browser for now (see lists-store.ts).
+ * create and delete lists. Each change shows at once and is saved on the API;
+ * if a save fails, the lists are fetched again so the screen matches what is saved.
  */
-export function ListsCard({ lists: starterLists }: { lists: PersonalList[] }) {
-  // Starts with the starter lists (same on server and browser), then swaps in saved ones.
-  const [lists, setLists] = useState(starterLists);
+export function ListsCard() {
+  const [lists, setLists] = useState<PersonalList[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [activeId, setActiveId] = useState(starterLists[0]?.id);
+  const [activeId, setActiveId] = useState<string | undefined>();
   const [draft, setDraft] = useState("");
   const [newListName, setNewListName] = useState<string | null>(null); // null = not creating
   const itemInputRef = useRef<HTMLInputElement>(null);
 
-  // Step 2: load saved lists once…
   useEffect(() => {
     let cancelled = false;
-    loadLists().then((saved) => {
-      if (cancelled) return;
-      if (saved) {
+    loadLists()
+      .then((saved) => {
+        if (cancelled) return;
         setLists(saved);
         setActiveId(saved[0]?.id);
-      }
-      setLoaded(true);
-    });
+      })
+      .catch((err) => console.error("Could not load lists", err))
+      .finally(() => !cancelled && setLoaded(true));
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // …and save after every change (not before loading, or the starter lists would overwrite them).
-  useEffect(() => {
-    if (loaded) saveLists(lists);
-  }, [lists, loaded]);
+  /** After a failed save: show what the server really has. */
+  async function resync(err: unknown) {
+    console.error("Could not save list change", err);
+    try {
+      const saved = await loadLists();
+      setLists(saved);
+      setActiveId((id) => (saved.some((l) => l.id === id) ? id : saved[0]?.id));
+    } catch (loadErr) {
+      console.error("Could not load lists", loadErr);
+    }
+  }
 
   const active = lists.find((l) => l.id === activeId);
   // Open items first, ticked ones at the bottom.
   const items = active ? [...active.items].sort((a, b) => Number(a.done) - Number(b.done)) : [];
   const doneCount = active ? active.items.filter((i) => i.done).length : 0;
 
-  function updateActive(update: (list: PersonalList) => PersonalList) {
-    setLists((ls) => ls.map((l) => (l.id === activeId ? update(l) : l)));
+  function updateList(listId: string, update: (list: PersonalList) => PersonalList) {
+    setLists((ls) => ls.map((l) => (l.id === listId ? update(l) : l)));
   }
 
-  function toggle(itemId: string) {
-    updateActive((l) => ({ ...l, items: l.items.map((i) => (i.id === itemId ? { ...i, done: !i.done } : i)) }));
+  function replaceItem(listId: string, itemId: string, item: ListItem) {
+    updateList(listId, (l) => ({ ...l, items: l.items.map((i) => (i.id === itemId ? item : i)) }));
   }
 
-  function addItem(e: FormEvent) {
+  async function toggle(item: ListItem) {
+    if (!active) return;
+    const listId = active.id;
+    const done = !item.done;
+    replaceItem(listId, item.id, { ...item, done });
+    try {
+      replaceItem(listId, item.id, await updateListItem(listId, item.id, { done }));
+    } catch (err) {
+      await resync(err);
+    }
+  }
+
+  async function addItem(e: FormEvent) {
     e.preventDefault();
     const text = draft.trim();
-    if (!text) return;
-    updateActive((l) => ({ ...l, items: [{ id: crypto.randomUUID(), text, done: false }, ...l.items] }));
+    if (!active || !text) return;
+    const listId = active.id;
+    const tempId = `temp-${crypto.randomUUID()}`;
+    updateList(listId, (l) => ({ ...l, items: [{ id: tempId, text, done: false }, ...l.items] }));
     setDraft("");
+    try {
+      replaceItem(listId, tempId, await addListItem(listId, text));
+    } catch (err) {
+      await resync(err);
+    }
   }
 
-  // Step 3: create a list.
-  function createList(e: FormEvent) {
+  async function createList(e: FormEvent) {
     e.preventDefault();
     const name = newListName?.trim();
-    if (!name) {
-      setNewListName(null);
-      return;
-    }
-    const list: PersonalList = { id: crypto.randomUUID(), name, items: [] };
-    setLists((ls) => [...ls, list]);
-    setActiveId(list.id);
     setNewListName(null);
-    requestAnimationFrame(() => itemInputRef.current?.focus()); // ready to add the first item
+    if (!name) return;
+    try {
+      const list = await createListApi(name);
+      setLists((ls) => [...ls, list]);
+      setActiveId(list.id);
+      requestAnimationFrame(() => itemInputRef.current?.focus()); // ready to add the first item
+    } catch (err) {
+      await resync(err);
+    }
   }
 
-  // Step 4: tidy up.
-  function clearTicked() {
-    updateActive((l) => ({ ...l, items: l.items.filter((i) => !i.done) }));
+  async function clearTicked() {
+    if (!active) return;
+    const listId = active.id;
+    updateList(listId, (l) => ({ ...l, items: l.items.filter((i) => !i.done) }));
+    try {
+      await clearTickedItems(listId);
+    } catch (err) {
+      await resync(err);
+    }
   }
 
-  function deleteList() {
+  async function deleteList() {
     if (!active || !window.confirm(`Delete the list “${active.name}” and its ${active.items.length} items?`)) return;
     const remaining = lists.filter((l) => l.id !== active.id);
     setLists(remaining);
     setActiveId(remaining[0]?.id);
+    try {
+      await deleteListApi(active.id);
+    } catch (err) {
+      await resync(err);
+    }
   }
 
   return (
@@ -140,7 +183,7 @@ export function ListsCard({ lists: starterLists }: { lists: PersonalList[] }) {
         )}
       </div>
 
-      {!active ? (
+      {!loaded ? null : !active ? (
         <p className="py-3 text-sm text-ink-3">No lists yet. Create one with “New list”.</p>
       ) : (
         <div role="tabpanel" aria-label={active.name} className="flex flex-1 flex-col">
@@ -167,7 +210,7 @@ export function ListsCard({ lists: starterLists }: { lists: PersonalList[] }) {
                     role="checkbox"
                     aria-checked={item.done}
                     aria-label={item.text}
-                    onClick={() => toggle(item.id)}
+                    onClick={() => toggle(item)}
                     className={`flex h-5 w-5 flex-none cursor-pointer items-center justify-center rounded-md border ${
                       item.done ? "border-accent bg-accent text-white" : "border-line-2 bg-card hover:border-accent"
                     }`}

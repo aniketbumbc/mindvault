@@ -19,7 +19,7 @@ function byDue(a: Goal, b: Goal) {
 }
 
 export function GoalsPage() {
-  const { goals, setGoals, loaded } = useGoals();
+  const { goals, loaded, add, change, remove } = useGoals();
   const [tab, setTab] = useState<Tab>("active");
   const [creating, setCreating] = useState(false);
   const today = useMemo(() => (loaded ? new Date() : null), [loaded]);
@@ -36,9 +36,6 @@ export function GoalsPage() {
     { value: "done", label: `Done (${done.length})` },
     { value: "all", label: "All" },
   ];
-
-  const change = (goal: Goal) => setGoals((gs) => gs.map((g) => (g.id === goal.id ? goal : g)));
-  const remove = (goal: Goal) => setGoals((gs) => gs.filter((g) => g.id !== goal.id));
 
   return (
     <div className="px-4 pt-5 pb-10 md:px-10 md:pt-7">
@@ -72,8 +69,7 @@ export function GoalsPage() {
             <GoalForm
               submitLabel="Add goal"
               onSubmit={(values) => {
-                const now = new Date().toISOString();
-                setGoals((gs) => [...gs, { id: crypto.randomUUID(), ...values, createdAt: now, updatedAt: now }]);
+                add(values);
                 setCreating(false);
                 setTab("active");
               }}

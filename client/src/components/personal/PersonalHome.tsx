@@ -16,7 +16,7 @@ export function PersonalHome({ data }: { data: PersonalHomeData }) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
           <JournalCard journal={data.journal} />
           <GoalsCard checkIn={data.goals} />
-          <ListsCard lists={data.lists} />
+          <ListsCard />
           <IdeasCard />
         </div>
       </div>

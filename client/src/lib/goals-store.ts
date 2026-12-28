@@ -1,23 +1,55 @@
 /**
- * Personal goals persistence.
- * Today: browser localStorage. Later: GET /goals and PUT /goals on FastAPI.
+ * Personal goals, saved one at a time on the API (/goals).
  */
+import { apiFetch } from "./api";
 import type { Goal } from "./types";
 
-const STORAGE_KEY = "mindvault.goals";
+/** What the Goals form edits: everything except id and timestamps. */
+export type GoalInput = Pick<Goal, "title" | "current" | "target" | "unit" | "dueDate">;
 
-/** Saved goals, or null if nothing has been saved yet (use the starter goals). */
-export async function loadGoals(): Promise<Goal[] | null> {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Goal[]) : null;
-  } catch {
-    return null;
-  }
+interface GoalOut {
+  id: string;
+  title: string;
+  current: number;
+  target: number;
+  unit: string;
+  due_date: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
-export async function saveGoals(goals: Goal[]): Promise<void> {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
+function toGoal(g: GoalOut): Goal {
+  return {
+    id: g.id,
+    title: g.title,
+    current: g.current,
+    target: g.target,
+    unit: g.unit,
+    dueDate: g.due_date ?? undefined,
+    createdAt: g.created_at,
+    updatedAt: g.updated_at,
+  };
+}
+
+function toBody(g: GoalInput) {
+  return { title: g.title, current: g.current, target: g.target, unit: g.unit, due_date: g.dueDate ?? null };
+}
+
+/** All goals, oldest first. */
+export async function loadGoals(): Promise<Goal[]> {
+  return (await apiFetch<GoalOut[]>("/goals")).map(toGoal);
+}
+
+export async function createGoal(input: GoalInput): Promise<Goal> {
+  return toGoal(await apiFetch<GoalOut>("/goals", { method: "POST", body: toBody(input) }));
+}
+
+export async function updateGoal(id: string, input: GoalInput): Promise<Goal> {
+  return toGoal(await apiFetch<GoalOut>(`/goals/${id}`, { method: "PUT", body: toBody(input) }));
+}
+
+export async function deleteGoal(id: string): Promise<void> {
+  await apiFetch(`/goals/${id}`, { method: "DELETE" });
 }
 
 /* ---------- Goal helpers ---------- */

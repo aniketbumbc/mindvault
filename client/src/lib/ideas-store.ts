@@ -1,23 +1,53 @@
 /**
- * Ideas inbox persistence.
- * Today: browser localStorage. Later: GET /ideas and PUT /ideas on FastAPI.
+ * Ideas inbox, saved one idea at a time on the API (/ideas).
  */
-import type { Idea } from "./types";
+import { apiFetch } from "./api";
+import type { Idea, IdeaStatus } from "./types";
 
-const STORAGE_KEY = "mindvault.ideas";
+/** What can change on an idea: everything except id and timestamps. */
+export type IdeaInput = Pick<Idea, "text" | "tags" | "status" | "pinned">;
 
-/** Saved ideas, or null if nothing has been saved yet (use the starter ideas). */
-export async function loadIdeas(): Promise<Idea[] | null> {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Idea[]) : null;
-  } catch {
-    return null;
-  }
+interface IdeaOut {
+  id: string;
+  text: string;
+  tags: string[];
+  status: IdeaStatus;
+  pinned: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
-export async function saveIdeas(ideas: Idea[]): Promise<void> {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
+function toIdea(i: IdeaOut): Idea {
+  return {
+    id: i.id,
+    text: i.text,
+    tags: i.tags,
+    status: i.status,
+    pinned: i.pinned,
+    createdAt: i.created_at,
+    updatedAt: i.updated_at,
+  };
+}
+
+function toBody(i: IdeaInput) {
+  return { text: i.text, tags: i.tags, status: i.status, pinned: Boolean(i.pinned) };
+}
+
+/** All ideas, pinned first, then newest first. */
+export async function loadIdeas(): Promise<Idea[]> {
+  return (await apiFetch<IdeaOut[]>("/ideas")).map(toIdea);
+}
+
+export async function createIdea(input: IdeaInput): Promise<Idea> {
+  return toIdea(await apiFetch<IdeaOut>("/ideas", { method: "POST", body: toBody(input) }));
+}
+
+export async function updateIdea(id: string, input: IdeaInput): Promise<Idea> {
+  return toIdea(await apiFetch<IdeaOut>(`/ideas/${id}`, { method: "PUT", body: toBody(input) }));
+}
+
+export async function deleteIdea(id: string): Promise<void> {
+  await apiFetch(`/ideas/${id}`, { method: "DELETE" });
 }
 
 /** Pinned first, then newest first. */
