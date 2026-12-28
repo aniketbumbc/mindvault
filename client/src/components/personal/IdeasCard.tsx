@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { LightbulbIcon, PinIcon, PlusIcon } from "@/components/icons";
+import { SectionLoader } from "@/components/layout/AppLoader";
 import { useIdeas } from "@/components/ideas/useIdeas";
 import { ButtonLink } from "@/components/ui/Button";
 import { sortIdeas } from "@/lib/ideas-store";
@@ -40,7 +41,9 @@ export function IdeasCard() {
           "\u00a0"
         )}
       </p>
-      {!loaded ? null : top.length === 0 ? (
+      {!loaded ? (
+        <SectionLoader label="Loading ideas" />
+      ) : top.length === 0 ? (
         <p className="mt-3 text-sm text-ink-3">No ideas yet.</p>
       ) : (
         <ul className="mt-2">

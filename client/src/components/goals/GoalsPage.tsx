@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SectionLoader } from "@/components/layout/AppLoader";
 import { PlusIcon, TargetIcon } from "@/components/icons";
 import { Breadcrumb } from "@/components/personal/Breadcrumb";
 import { Button } from "@/components/ui/Button";
@@ -82,7 +83,9 @@ export function GoalsPage() {
           <SegmentedControl options={tabs} value={tab} onChange={setTab} />
         </div>
 
-        {shown.length === 0 ? (
+        {!loaded ? (
+          <SectionLoader label="Loading goals" className="py-16" />
+        ) : shown.length === 0 ? (
           <div className="flex flex-col items-center rounded-[18px] border border-line bg-card px-6 py-12 text-center">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/12 text-accent">
               <TargetIcon size={22} />

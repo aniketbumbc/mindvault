@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SectionLoader } from "@/components/layout/AppLoader";
 import { LightbulbIcon, SearchIcon } from "@/components/icons";
 import { Breadcrumb } from "@/components/personal/Breadcrumb";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -74,7 +75,9 @@ export function IdeasPage({ focusCapture = false }: { focusCapture?: boolean }) 
           </label>
         </div>
 
-        {shown.length === 0 ? (
+        {!loaded ? (
+          <SectionLoader label="Loading ideas" className="py-16" />
+        ) : shown.length === 0 ? (
           <div className="flex flex-col items-center rounded-[18px] border border-line bg-card px-6 py-12 text-center">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/12 text-accent">
               <LightbulbIcon size={22} />

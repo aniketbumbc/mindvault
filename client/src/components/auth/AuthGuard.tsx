@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { LogoMark } from "@/components/layout/LogoMark";
+import { AppLoader } from "@/components/layout/AppLoader";
 import { useAuth } from "@/lib/auth-context";
 
 /**
@@ -23,10 +23,8 @@ export function AuthGuard({ children }: { children: ReactNode }) {
 
   if (status !== "logged-in") {
     return (
-      <div className="flex min-h-screen items-center justify-center" aria-busy="true" aria-label="Loading">
-        <span className="animate-pulse">
-          <LogoMark />
-        </span>
+      <div className="flex min-h-screen items-center justify-center" aria-busy="true">
+        <AppLoader />
       </div>
     );
   }

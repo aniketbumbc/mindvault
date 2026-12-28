@@ -281,3 +281,37 @@ body {
 @media (prefers-reduced-motion: reduce) {
   dialog[open] { animation: none; }
 }
+
+/* ---------- App loader ---------- */
+/* AppLoader: a cyan → violet arc turning around the logo, which gently breathes. */
+@keyframes app-loader-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes app-loader-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.92); }
+}
+
+.app-loader-ring {
+  background: conic-gradient(from 0deg, transparent 0deg, var(--color-brand-cyan) 120deg, var(--color-brand-blue) 220deg, var(--color-brand-violet) 320deg, transparent 360deg);
+  /* Keep only a thin band (--ring, default 3px) at the edge of the circle */
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring, 3px)), #000 calc(100% - var(--ring, 3px)));
+  animation: app-loader-spin 0.9s linear infinite;
+}
+
+.app-loader-breathe {
+  animation: app-loader-breathe 1.6s ease-in-out infinite;
+}
+
+/* Workspace switch overlay fades in, then out */
+@keyframes app-loader-fade {
+  0% { opacity: 0; }
+  15%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-loader-ring { animation-duration: 2.4s; }
+  .app-loader-breathe { animation: none; }
+}

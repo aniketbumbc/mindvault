@@ -1,6 +1,7 @@
 "use client";
 
 import { TargetIcon } from "@/components/icons";
+import { SectionLoader } from "@/components/layout/AppLoader";
 import { useGoals } from "@/components/goals/useGoals";
 import { ButtonLink } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -29,7 +30,9 @@ export function GoalsCard({ checkIn }: { checkIn: GoalsCheckIn }) {
           {checkIn.dueLabel}
         </span>
       </div>
-      {!loaded ? null : active.length === 0 ? (
+      {!loaded ? (
+        <SectionLoader label="Loading goals" />
+      ) : active.length === 0 ? (
         <p className="text-sm text-ink-3">No active goals. Add one on the Goals page.</p>
       ) : (
         <ul className="flex flex-col gap-4">

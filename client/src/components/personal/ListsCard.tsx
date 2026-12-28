@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { SectionLoader } from "@/components/layout/AppLoader";
 import { CheckIcon, ChecklistIcon, PlusIcon } from "@/components/icons";
 import {
   addListItem,
@@ -183,7 +184,9 @@ export function ListsCard() {
         </button>
       </div>
 
-      {!loaded ? null : !active ? (
+      {!loaded ? (
+        <SectionLoader label="Loading lists" />
+      ) : !active ? (
         <p className="py-3 text-sm text-ink-3">No lists yet. Create one with “New list”.</p>
       ) : (
         <div role="tabpanel" aria-label={active.name} className="flex flex-1 flex-col">
