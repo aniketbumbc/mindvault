@@ -8,6 +8,7 @@ from pydantic import AwareDatetime
 from app.db import SessionDep
 from app.deps import CurrentUser
 from app.schemas.note import (
+    BookmarkUpdate,
     DrawingNoteOut,
     NoteConflict,
     NoteCreate,
@@ -18,7 +19,6 @@ from app.schemas.note import (
     TextNoteOut,
     TodoUpdate,
     TrashEmptied,
-    WinUpdate,
     Workspace,
     to_note_out,
 )
@@ -59,7 +59,7 @@ async def list_notes(
     ] = None,
     kind: NoteKind | None = None,
     tag: str | None = None,
-    win: bool | None = None,
+    bookmarked: bool | None = None,
     created_from: Annotated[
         AwareDatetime | None,
         Query(alias="from", description="Created at or after (ISO, with timezone)"),
@@ -86,7 +86,7 @@ async def list_notes(
             workspaces=workspace,
             kind=kind,
             tag=tag,
-            win=win,
+            bookmarked=bookmarked,
             created_from=created_from,
             created_to=created_to,
             cursor=cursor,
@@ -218,16 +218,18 @@ async def delete_note(
     await session.commit()
 
 
-# --- Win and to-dos (do not change updated_at) ----------------------------------
+# --- Bookmark and to-dos (do not change updated_at) -----------------------------
 
 
-@router.patch("/{note_id}/win", response_model=NoteOut, responses=_NOT_FOUND)
-async def set_note_win(
-    note_id: uuid.UUID, data: WinUpdate, user: CurrentUser, session: SessionDep
+@router.patch("/{note_id}/bookmark", response_model=NoteOut, responses=_NOT_FOUND)
+async def set_note_bookmark(
+    note_id: uuid.UUID, data: BookmarkUpdate, user: CurrentUser, session: SessionDep
 ) -> TextNoteOut | DrawingNoteOut:
-    """Mark or unmark a note as a win."""
+    """Bookmark or unbookmark a note."""
     try:
-        note = await notes_service.set_win(session, user.id, note_id, data.win)
+        note = await notes_service.set_bookmark(
+            session, user.id, note_id, data.bookmarked
+        )
     except notes_service.NoteNotFoundError as exc:
         raise _not_found() from exc
     await session.commit()

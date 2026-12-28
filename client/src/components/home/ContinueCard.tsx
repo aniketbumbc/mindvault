@@ -9,7 +9,7 @@ import type { Note } from "@/lib/types";
 export function ContinueCard({ notes, now }: { notes: Note[]; now: Date }) {
   return (
     <DashboardCard
-      title="Continue"
+      title="Recent Notes"
       Icon={PencilIcon}
       footer={
         <ButtonLink href="/notes/new">

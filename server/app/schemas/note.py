@@ -49,7 +49,7 @@ Scene = Annotated[dict[str, Any], BeforeValidator(_parse_scene)]
 
 
 # --- Create / update ----------------------------------------------------------
-# Fields the client may also send but the server ignores: id, win, plain_text
+# Fields the client may also send but the server ignores: id, bookmarked, plain_text
 # (the server builds plain_text from content).
 
 
@@ -83,8 +83,8 @@ class DrawingNoteUpdate(DrawingNoteCreate):
 NoteUpdate = Annotated[TextNoteUpdate | DrawingNoteUpdate, Field(discriminator="kind")]
 
 
-class WinUpdate(ApiModel):
-    win: bool
+class BookmarkUpdate(ApiModel):
+    bookmarked: bool
 
 
 class TodoUpdate(ApiModel):
@@ -98,7 +98,7 @@ class _NoteOutBase(ApiModel):
     id: uuid.UUID
     workspace: Workspace
     title: str
-    win: bool
+    bookmarked: bool
     created_at: datetime
     updated_at: datetime
     deleted_at: datetime | None = None  # set only for notes in the trash
@@ -141,7 +141,7 @@ def to_note_out(note: Note) -> TextNoteOut | DrawingNoteOut:
         "id": note.id,
         "workspace": note.workspace,
         "title": note.title,
-        "win": note.win,
+        "bookmarked": note.bookmarked,
         "created_at": note.created_at,
         "updated_at": note.updated_at,
         "deleted_at": note.deleted_at,

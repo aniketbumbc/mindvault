@@ -60,7 +60,7 @@ class Note(Base):
     workspace: Mapped[str] = mapped_column(String(16))
     kind: Mapped[str] = mapped_column(String(16))
     title: Mapped[str] = mapped_column(String(200), server_default="")
-    win: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    bookmarked: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     # Text note: Tiptap document. Drawing: Excalidraw scene (parsed JSON).
     content: Mapped[dict[str, Any]] = mapped_column(JSONB)
     # Built by the server from `content` (text notes only); search, previews, Ask

@@ -107,7 +107,7 @@ async def _get_one(session: AsyncSession, query: Select[tuple[Note]]) -> Note:
 
 
 async def create(session: AsyncSession, user_id: uuid.UUID, data: NoteCreate) -> Note:
-    note = Note(user_id=user_id, kind=data.kind, win=False)
+    note = Note(user_id=user_id, kind=data.kind, bookmarked=False)
     _fill_from_input(note, data)
     session.add(note)
     await session.flush()
@@ -148,7 +148,7 @@ async def list_page(
     workspaces: list[str] | None = None,
     kind: str | None = None,
     tag: str | None = None,
-    win: bool | None = None,
+    bookmarked: bool | None = None,
     created_from: datetime | None = None,
     created_to: datetime | None = None,
     cursor: str | None = None,
@@ -164,8 +164,8 @@ async def list_page(
         query = query.where(Note.kind == kind)
     if tag:
         query = query.where(Note.tags.contains([tag.strip().lstrip("#").lower()]))
-    if win is not None:
-        query = query.where(Note.win.is_(win))
+    if bookmarked is not None:
+        query = query.where(Note.bookmarked.is_(bookmarked))
     if created_from:
         query = query.where(Note.created_at >= created_from)
     if created_to:
@@ -182,16 +182,16 @@ async def list_page(
     return notes, (encode_cursor(notes[-1]) if has_more else None)
 
 
-# --- Win and to-dos -----------------------------------------------------------
-# Neither changes updated_at: starring or ticking from Home must not move the
+# --- Bookmark and to-dos ------------------------------------------------------
+# Neither changes updated_at: bookmarking or ticking from Home must not move the
 # note into "recently edited" or cause a save conflict in an open editor.
 
 
-async def set_win(
-    session: AsyncSession, user_id: uuid.UUID, note_id: uuid.UUID, win: bool
+async def set_bookmark(
+    session: AsyncSession, user_id: uuid.UUID, note_id: uuid.UUID, bookmarked: bool
 ) -> Note:
     note = await get(session, user_id, note_id)
-    note.win = win
+    note.bookmarked = bookmarked
     await session.flush()
     return note
 
