@@ -193,6 +193,9 @@ export const StarIcon = makeIcon(
   { filled: true },
 );
 
+/** Outline by default; pass fill="currentColor" for the bookmarked state. */
+export const BookmarkIcon = makeIcon(<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" />);
+
 export const CalendarIcon = makeIcon(
   <>
     <rect x="3" y="4" width="18" height="18" rx="2" />

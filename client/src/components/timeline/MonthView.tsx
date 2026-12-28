@@ -89,7 +89,11 @@ export function MonthView({
                     {/* Phones: dots */}
                     <span className="flex flex-wrap gap-1 pl-1 lg:hidden">
                       {notes.slice(0, MAX_DOTS).map((n) => (
-                        <span key={n.id} className={`h-1.5 w-1.5 rounded-full ${n.win ? "bg-star" : "bg-accent"}`} />
+                        <span
+                          key={n.id}
+                          title={n.bookmarked ? "Bookmarked" : undefined}
+                          className={`h-1.5 w-1.5 rounded-full ${n.bookmarked ? "bg-accent-strong" : "bg-accent/45"}`}
+                        />
                       ))}
                       {notes.length > MAX_DOTS && (
                         <span className="text-[10px] leading-none text-ink-3">+{notes.length - MAX_DOTS}</span>

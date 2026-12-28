@@ -74,8 +74,8 @@ interface NoteBase {
   title: string;
   createdAt: string; // ISO
   updatedAt: string; // ISO
-  /** Marked as a win (star). Missing = false. */
-  win?: boolean;
+  /** Bookmarked by the user. Missing = false. */
+  bookmarked?: boolean;
 }
 
 export interface TextNote extends NoteBase {
@@ -127,5 +127,5 @@ export interface NoteFilter {
   workspaces: Workspace[];
   kind?: NoteKind; // undefined = all
   tag?: string;
-  winsOnly?: boolean;
+  bookmarkedOnly?: boolean;
 }

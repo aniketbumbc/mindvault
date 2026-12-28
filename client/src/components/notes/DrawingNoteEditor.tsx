@@ -64,6 +64,8 @@ export function DrawingNoteEditor({ note }: { note?: DrawingNote }) {
         }}
         status={status}
         onSave={save}
+        noteId={noteId}
+        bookmarked={note?.bookmarked}
       />
       <div className="relative min-h-0 flex-1">
         <ExcalidrawCanvas initialScene={note?.scene} onReady={onReady} onChange={onCanvasChange} />

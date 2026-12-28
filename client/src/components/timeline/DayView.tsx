@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpIcon } from "@/components/icons";
 import { NoteListItem } from "@/components/notes/NoteListItem";
 import { addDays, dayHeading, dayKey } from "@/lib/dates";
-import { listNotesPage, setNoteWin } from "@/lib/notes-store";
+import { listNotesPage, setNoteBookmark } from "@/lib/notes-store";
 import type { Note, NoteFilter } from "@/lib/types";
 import { OnThisDay } from "./OnThisDay";
 
@@ -15,7 +15,7 @@ interface DayViewProps {
   /** Show notes from this day and earlier; null = from the latest. */
   jumpDate: Date | null;
   onBackToLatest: () => void;
-  /** Called after a note changes (e.g. win toggled) so counts can refresh. */
+  /** Called after a note changes (e.g. bookmark toggled) so counts can refresh. */
   onNotesChanged: () => void;
 }
 
@@ -68,19 +68,19 @@ export function DayView({ filter, today, jumpDate, onBackToLatest, onNotesChange
     return [...byDay.entries()].map(([key, g]) => ({ key, ...g }));
   }, [notes]);
 
-  async function toggleWin(note: Note) {
-    const updated = await setNoteWin(note.id, !note.win);
+  async function toggleBookmark(note: Note) {
+    const updated = await setNoteBookmark(note.id, !note.bookmarked);
     if (!updated) return;
     setNotes((ns) =>
-      filter.winsOnly && !updated.win
-        ? ns.filter((n) => n.id !== updated.id) // no longer matches "Wins only"
+      filter.bookmarkedOnly && !updated.bookmarked
+        ? ns.filter((n) => n.id !== updated.id) // no longer matches "Bookmarked only"
         : ns.map((n) => (n.id === updated.id ? updated : n)),
     );
     onNotesChanged();
   }
 
   const finished = cursor === null;
-  const filtered = Boolean(filter.kind || filter.tag || filter.winsOnly);
+  const filtered = Boolean(filter.kind || filter.tag || filter.bookmarkedOnly);
 
   return (
     <div>
@@ -116,7 +116,7 @@ export function DayView({ filter, today, jumpDate, onBackToLatest, onNotesChange
           </h2>
           <div className="mt-1 rounded-[18px] border border-line bg-card px-4 shadow-card md:px-3">
             {group.notes.map((note) => (
-              <NoteListItem key={note.id} note={note} onToggleWin={toggleWin} />
+              <NoteListItem key={note.id} note={note} onToggleBookmark={toggleBookmark} />
             ))}
           </div>
         </section>

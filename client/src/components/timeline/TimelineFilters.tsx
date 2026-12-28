@@ -9,11 +9,11 @@ import type { AskScope, TimelineView } from "@/lib/types";
 export interface TimelineFilterState {
   kind: "all" | "text" | "drawing";
   tag: string; // "" = all tags
-  winsOnly: boolean;
+  bookmarkedOnly: boolean;
   scope: AskScope;
 }
 
-export const DEFAULT_FILTERS: TimelineFilterState = { kind: "all", tag: "", winsOnly: false, scope: "workspace" };
+export const DEFAULT_FILTERS: TimelineFilterState = { kind: "all", tag: "", bookmarkedOnly: false, scope: "workspace" };
 
 const VIEWS: { value: TimelineView; label: string }[] = [
   { value: "day", label: "Day" },
@@ -99,7 +99,11 @@ export function TimelineFilters({
           </select>
           <ChevronDownIcon size={14} className="pointer-events-none absolute right-3.5 text-ink-3" />
         </label>
-        <Switch label="Wins only" checked={filters.winsOnly} onChange={(winsOnly) => onFiltersChange({ winsOnly })} />
+        <Switch
+          label="Bookmarked only"
+          checked={filters.bookmarkedOnly}
+          onChange={(bookmarkedOnly) => onFiltersChange({ bookmarkedOnly })}
+        />
         <SegmentedControl
           options={SCOPES}
           value={filters.scope}

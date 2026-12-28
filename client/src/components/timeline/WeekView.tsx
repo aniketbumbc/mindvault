@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { FileIcon, ShapesIcon, StarIcon } from "@/components/icons";
+import { BookmarkIcon, FileIcon, ShapesIcon } from "@/components/icons";
 import { addDays, dayKey, startOfWeek, timeLabel, weekLabel } from "@/lib/dates";
 import type { NoteFilter } from "@/lib/types";
 import { PeriodNav } from "./PeriodNav";
@@ -84,7 +84,9 @@ export function WeekView({
                           >
                             <Icon size={15} className="text-accent" />
                             <span className="truncate font-serif text-[15px] text-ink">{note.title}</span>
-                            {note.win && <StarIcon size={13} className="text-star" />}
+                            {note.bookmarked && (
+                              <BookmarkIcon size={13} fill="currentColor" className="text-accent" aria-label="Bookmarked" />
+                            )}
                             <span className="ml-auto flex-none text-xs text-ink-3">{timeLabel(note.createdAt)}</span>
                           </Link>
                         </li>

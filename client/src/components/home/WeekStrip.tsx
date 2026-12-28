@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRightIcon } from "@/components/icons";
 import type { WeekSummary } from "@/lib/notes-store";
 
-/** This week in numbers: notes, wins and streak. The day-by-day view is WeekCalendar. */
+/** This week in numbers: notes, bookmarks and streak. The day-by-day view is WeekCalendar. */
 export function WeekStrip({ week }: { week: WeekSummary }) {
   return (
     <section className="rounded-[24px] border border-line bg-card p-5 shadow-card md:px-6">
@@ -18,7 +18,7 @@ export function WeekStrip({ week }: { week: WeekSummary }) {
       </div>
       <dl className="grid grid-cols-3 gap-2.5">
         <Stat value={week.notes} label={week.notes === 1 ? "note" : "notes"} />
-        <Stat value={week.wins} label={week.wins === 1 ? "win" : "wins"} />
+        <Stat value={week.bookmarks} label={week.bookmarks === 1 ? "bookmark" : "bookmarks"} />
         <Stat value={week.streak} label={week.streak === 1 ? "day streak" : "days streak"} />
       </dl>
     </section>

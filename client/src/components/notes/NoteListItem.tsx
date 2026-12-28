@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileIcon, ShapesIcon, StarIcon } from "@/components/icons";
+import { BookmarkIcon, FileIcon, ShapesIcon } from "@/components/icons";
 import { Tag } from "@/components/ui/Tag";
 import { timeLabel } from "@/lib/dates";
 import type { Note } from "@/lib/types";
@@ -15,14 +15,14 @@ function preview(note: Note): string {
 
 interface NoteListItemProps {
   note: Note;
-  /** When given, shows a star button to mark/unmark the note as a win. */
-  onToggleWin?: (note: Note) => void;
+  /** When given, shows a bookmark button to bookmark/unbookmark the note. */
+  onToggleBookmark?: (note: Note) => void;
   /** "row" (default): a divided list row. "card": its own rounded card (Home). */
   variant?: "row" | "card";
 }
 
-/** One note in a list: type icon, title, preview, time, tags, optional win star. */
-export function NoteListItem({ note, onToggleWin, variant = "row" }: NoteListItemProps) {
+/** One note in a list: type icon, title, preview, time, tags, optional bookmark button. */
+export function NoteListItem({ note, onToggleBookmark, variant = "row" }: NoteListItemProps) {
   const Icon = note.kind === "drawing" ? ShapesIcon : FileIcon;
   const text = preview(note);
   const tags = note.kind === "text" ? note.tags : [];
@@ -64,24 +64,24 @@ export function NoteListItem({ note, onToggleWin, variant = "row" }: NoteListIte
         </span>
       </Link>
 
-      {onToggleWin ? (
+      {onToggleBookmark ? (
         <button
           type="button"
-          onClick={() => onToggleWin(note)}
-          aria-pressed={Boolean(note.win)}
-          aria-label={note.win ? "Unmark as win" : "Mark as win"}
-          title={note.win ? "Unmark as win" : "Mark as win"}
+          onClick={() => onToggleBookmark(note)}
+          aria-pressed={Boolean(note.bookmarked)}
+          aria-label={note.bookmarked ? "Remove bookmark" : "Bookmark"}
+          title={note.bookmarked ? "Remove bookmark" : "Bookmark"}
           className={`mt-3 flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-[10px] hover:bg-ink/5 ${
-            note.win ? "text-star" : "text-line-2 hover:text-ink-3"
+            note.bookmarked ? "text-accent" : "text-line-2 hover:text-ink-3"
           }`}
         >
-          <StarIcon size={19} fill={note.win ? "currentColor" : "none"} />
+          <BookmarkIcon size={19} fill={note.bookmarked ? "currentColor" : "none"} />
         </button>
       ) : (
-        note.win && (
-          <span className="mt-5 flex-none text-star" title="Win">
-            <StarIcon size={17} />
-            <span className="sr-only">Win</span>
+        note.bookmarked && (
+          <span className="mt-5 flex-none text-accent" title="Bookmarked">
+            <BookmarkIcon size={17} fill="currentColor" />
+            <span className="sr-only">Bookmarked</span>
           </span>
         )
       )}

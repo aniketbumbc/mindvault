@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ComponentType } from "react";
 import {
   // BookIcon, // Reading log (hidden)
+  BookmarkIcon,
   ChatIcon,
   HomeIcon,
   LightbulbIcon,
@@ -27,6 +28,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", Icon: HomeIcon },
   { href: "/today", label: "Today", Icon: SunIcon },
   { href: "/timeline", label: "Timeline", Icon: ListIcon },
+  { href: "/bookmarks", label: "Bookmarks", Icon: BookmarkIcon },
   { href: "/ask", label: "Ask", Icon: ChatIcon },
 ];
 

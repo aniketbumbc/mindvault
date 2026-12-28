@@ -18,7 +18,7 @@ interface NoteOutBase {
   id: string;
   workspace: Workspace;
   title: string;
-  win: boolean;
+  bookmarked: boolean;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -55,7 +55,7 @@ function toNote(n: NoteOut): Note {
     id: n.id,
     workspace: n.workspace,
     title: n.title,
-    win: n.win,
+    bookmarked: n.bookmarked,
     createdAt: n.created_at,
     updatedAt: n.updated_at,
   };
@@ -73,7 +73,7 @@ interface ListQuery {
   workspaces?: Workspace[];
   kind?: Note["kind"];
   tag?: string;
-  win?: boolean;
+  bookmarked?: boolean;
   from?: Date;
   to?: Date;
 }
@@ -83,14 +83,19 @@ function toQuery(q: ListQuery) {
     workspace: q.workspaces,
     kind: q.kind,
     tag: q.tag,
-    win: q.win,
+    bookmarked: q.bookmarked,
     from: q.from?.toISOString(),
     to: q.to?.toISOString(),
   };
 }
 
 function fromFilter(f: NoteFilter): ListQuery {
-  return { workspaces: f.workspaces, kind: f.kind, tag: f.tag, win: f.winsOnly ? true : undefined };
+  return {
+    workspaces: f.workspaces,
+    kind: f.kind,
+    tag: f.tag,
+    bookmarked: f.bookmarkedOnly ? true : undefined,
+  };
 }
 
 async function fetchPage(q: ListQuery, cursor?: string, limit = PAGE_SIZE) {
@@ -114,7 +119,7 @@ async function fetchAll(q: ListQuery): Promise<Note[]> {
 /* ---------- Single notes ---------- */
 
 export async function saveNote(input: NoteInput): Promise<Note> {
-  // The server ignores plainText (it builds plain_text from content); win has its own endpoint.
+  // The server ignores plainText (it builds plain_text from content); bookmarked has its own endpoint.
   const { id, ...body } = input;
 
   if (!id) {
@@ -144,10 +149,12 @@ export async function getNote(id: string): Promise<Note | null> {
   }
 }
 
-/** Mark or unmark a note as a win (doesn't change updatedAt). */
-export async function setNoteWin(id: string, win: boolean): Promise<Note | null> {
+/** Bookmark or unbookmark a note (doesn't change updatedAt). */
+export async function setNoteBookmark(id: string, bookmarked: boolean): Promise<Note | null> {
   try {
-    return toNote(await apiFetch<NoteOut>(`/notes/${id}/win`, { method: "PATCH", body: { win } }));
+    return toNote(
+      await apiFetch<NoteOut>(`/notes/${id}/bookmark`, { method: "PATCH", body: { bookmarked } }),
+    );
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
@@ -166,6 +173,11 @@ export async function setTodoChecked(noteId: string, index: number, checked: boo
 
 export async function listNotes(workspace: Workspace): Promise<Note[]> {
   return fetchAll({ workspaces: [workspace] });
+}
+
+/** Every bookmarked note in the given workspaces, newest first. */
+export async function listBookmarks(workspaces: Workspace[]): Promise<Note[]> {
+  return fetchAll({ workspaces, bookmarked: true });
 }
 
 /** Notes created on the given day (local time), newest first. */
@@ -271,7 +283,8 @@ export interface WeekSummary {
   /** Mon–Sun of the current week with note counts. */
   days: { date: Date; count: number }[];
   notes: number;
-  wins: number;
+  /** Notes created this week that are bookmarked. */
+  bookmarks: number;
   /** Days in a row with at least one note, up to today (or yesterday if nothing yet today). */
   streak: number;
 }
@@ -303,7 +316,7 @@ export async function getWeekSummary(workspaces: Workspace[], today: Date): Prom
   return {
     days,
     notes: thisWeek.length,
-    wins: thisWeek.filter((n) => n.win).length,
+    bookmarks: thisWeek.filter((n) => n.bookmarked).length,
     streak,
   };
 }

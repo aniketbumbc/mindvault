@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
+import { NoteBookmarkButton } from "./NoteBookmarkButton";
 
 /** "conflict": the note was saved elsewhere (e.g. another tab); saving again overwrites it. */
 export type SaveStatus = "idle" | "saving" | "saved" | "error" | "conflict";
@@ -27,10 +28,21 @@ interface NoteEditorHeaderProps {
   status: SaveStatus;
   onSave: () => void;
   canSave?: boolean;
+  /** Saved note id; undefined for a new note (bookmark disabled until saved). */
+  noteId?: string;
+  bookmarked?: boolean;
 }
 
-/** Top bar shared by the text and drawing editors: back, title, status, Save. */
-export function NoteEditorHeader({ title, onTitleChange, status, onSave, canSave = true }: NoteEditorHeaderProps) {
+/** Top bar shared by the text and drawing editors: back, title, status, bookmark, Save. */
+export function NoteEditorHeader({
+  title,
+  onTitleChange,
+  status,
+  onSave,
+  canSave = true,
+  noteId,
+  bookmarked = false,
+}: NoteEditorHeaderProps) {
   return (
     <div className="sticky top-0 z-20 flex h-14 flex-none items-center gap-2 border-b border-line bg-bg px-3 md:gap-3 md:px-6">
       <Link
@@ -53,6 +65,7 @@ export function NoteEditorHeader({ title, onTitleChange, status, onSave, canSave
       >
         {STATUS_TEXT[status]}
       </span>
+      <NoteBookmarkButton noteId={noteId} initial={bookmarked} />
       <Button variant="primary" onClick={onSave} disabled={!canSave || status === "saving"} className="disabled:opacity-50">
         {/* Phones have no room for the status text, so the button carries it. */}
         <span className="sm:hidden">{MOBILE_BUTTON_TEXT[status]}</span>

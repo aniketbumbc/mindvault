@@ -61,6 +61,8 @@ export function TextNoteEditor({ note }: { note?: TextNote }) {
         status={status}
         onSave={save}
         canSave={Boolean(title.trim() || content.text.trim())}
+        noteId={noteId}
+        bookmarked={note?.bookmarked}
       />
       <RichTextEditorLayout>
         <RichTextEditor initialContent={note?.content} onChange={edit(setContent)} />

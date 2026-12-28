@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { addDays, startOfWeek } from "@/lib/dates";
 import {
   getWeekSummary,
-  listNotesBetween,
+  listBookmarks,
   listNotesOn,
   listOpenTodos,
   listRecentlyEdited,
@@ -13,13 +12,13 @@ import {
 } from "@/lib/notes-store";
 import type { Note, Workspace } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
+import { BookmarksCard } from "./BookmarksCard";
 import { ContinueCard } from "./ContinueCard";
 import { InlineCapture } from "./InlineCapture";
 import { TodayFeed } from "./TodayFeed";
 import { TodosCard } from "./TodosCard";
 import { WeekCalendar } from "./WeekCalendar";
 import { WeekStrip } from "./WeekStrip";
-import { WinsCard } from "./WinsCard";
 
 const CONTINUE_COUNT = 3;
 
@@ -30,18 +29,18 @@ interface DashboardData {
   recent: Note[];
   week: WeekSummary;
   todos: { todos: OpenTodo[]; total: number };
-  wins: Note[];
+  /** Latest bookmarked notes (any date). */
+  bookmarks: Note[];
 }
 
 async function loadDashboard(workspace: Workspace, today: Date): Promise<DashboardData> {
   const workspaces = [workspace];
-  const weekStart = startOfWeek(today);
-  const [todayNotes, recent, week, todos, wins] = await Promise.all([
+  const [todayNotes, recent, week, todos, bookmarks] = await Promise.all([
     listNotesOn(workspace, today),
     listRecentlyEdited(workspaces, CONTINUE_COUNT + 10),
     getWeekSummary(workspaces, today),
     listOpenTodos(workspaces),
-    listNotesBetween({ workspaces, winsOnly: true }, weekStart, addDays(weekStart, 7)),
+    listBookmarks(workspaces),
   ]);
   const todayIds = new Set(todayNotes.map((n) => n.id));
   return {
@@ -50,13 +49,13 @@ async function loadDashboard(workspace: Workspace, today: Date): Promise<Dashboa
     recent: recent.filter((n) => !todayIds.has(n.id)).slice(0, CONTINUE_COUNT),
     week,
     todos,
-    wins,
+    bookmarks,
   };
 }
 
 /**
  * Work home ("capture-first").
- * Top: the week calendar. Left: write a note, today's notes, continue. Right: this week, to-dos, wins.
+ * Top: the week calendar. Left: write a note, today's notes, continue. Right: this week, to-dos, bookmarks.
  * One column below xl. Data comes from saved notes, loaded in the browser.
  */
 export function WorkDashboard() {
@@ -98,7 +97,7 @@ export function WorkDashboard() {
               <WeekStrip week={data.week} />
               {/* Remount on reload so ticked items reset to the saved state. */}
               <TodosCard key={version} todos={data.todos.todos} total={data.todos.total} />
-              <WinsCard wins={data.wins} />
+              <BookmarksCard bookmarks={data.bookmarks} />
             </>
           ) : (
             <>

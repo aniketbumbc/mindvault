@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { SunIcon } from "@/components/icons";
 import { NoteListItem } from "@/components/notes/NoteListItem";
-import { setNoteWin } from "@/lib/notes-store";
+import { setNoteBookmark } from "@/lib/notes-store";
 import type { Note } from "@/lib/types";
 
-/** Notes created today, newest first, with the win star. */
+/** Notes created today, newest first, with the bookmark button. */
 export function TodayFeed({ notes, onChanged }: { notes: Note[]; onChanged: () => void }) {
-  async function toggleWin(note: Note) {
-    await setNoteWin(note.id, !note.win);
+  async function toggleBookmark(note: Note) {
+    await setNoteBookmark(note.id, !note.bookmarked);
     onChanged();
   }
 
@@ -40,7 +40,7 @@ export function TodayFeed({ notes, onChanged }: { notes: Note[]; onChanged: () =
       ) : (
         <div className="flex flex-col gap-2.5">
           {notes.map((note) => (
-            <NoteListItem key={note.id} note={note} onToggleWin={toggleWin} variant="card" />
+            <NoteListItem key={note.id} note={note} onToggleBookmark={toggleBookmark} variant="card" />
           ))}
         </div>
       )}

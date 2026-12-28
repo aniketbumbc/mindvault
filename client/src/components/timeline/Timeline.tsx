@@ -20,7 +20,7 @@ const VIEWS: TimelineView[] = ["day", "week", "month"];
 
 /**
  * Starting state from the address, so other pages can link in:
- * /timeline?view=week · ?date=2026-12-21 · ?wins=1 · ?tag=pricing-v2
+ * /timeline?view=week · ?date=2026-12-21 · ?bookmarks=1 · ?tag=pricing-v2
  */
 function readParams(params: URLSearchParams) {
   const view = params.get("view");
@@ -28,7 +28,7 @@ function readParams(params: URLSearchParams) {
   return {
     view: VIEWS.includes(view as TimelineView) ? (view as TimelineView) : "day",
     jumpDate: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? parseDayKey(date) : null,
-    filters: { ...DEFAULT_FILTERS, winsOnly: params.get("wins") === "1", tag: params.get("tag") ?? "" },
+    filters: { ...DEFAULT_FILTERS, bookmarkedOnly: params.get("bookmarks") === "1", tag: params.get("tag") ?? "" },
   };
 }
 
@@ -55,7 +55,7 @@ export function Timeline() {
       workspaces: filters.scope === "both" ? ["work", "personal"] : [workspace],
       kind: filters.kind === "all" ? undefined : filters.kind,
       tag: filters.tag || undefined,
-      winsOnly: filters.winsOnly || undefined,
+      bookmarkedOnly: filters.bookmarkedOnly || undefined,
     }),
     [filters, workspace],
   );
