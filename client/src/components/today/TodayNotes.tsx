@@ -67,13 +67,13 @@ export function TodayNotes() {
 
 function LoadingRows() {
   return (
-    <div aria-label="Loading notes" className="animate-pulse">
+    <div aria-label="Loading notes">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex gap-4 border-b border-line py-4 last:border-b-0">
-          <div className="h-9 w-9 rounded-[10px] bg-line" />
+          <div className="shimmer h-9 w-9 rounded-[10px] bg-line" />
           <div className="flex-1 space-y-2 pt-1">
-            <div className="h-4 w-1/2 rounded bg-line" />
-            <div className="h-3 w-4/5 rounded bg-line" />
+            <div className="shimmer h-4 w-1/2 rounded bg-line" />
+            <div className="shimmer h-3 w-4/5 rounded bg-line" />
           </div>
         </div>
       ))}

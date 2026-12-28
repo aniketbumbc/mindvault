@@ -112,5 +112,5 @@ export function WorkDashboard() {
 }
 
 function SkeletonBlock({ className }: { className: string }) {
-  return <div className={`animate-pulse rounded-[24px] bg-line/60 ${className}`} aria-hidden="true" />;
+  return <div className={`shimmer rounded-[24px] bg-line/60 ${className}`} aria-hidden="true" />;
 }

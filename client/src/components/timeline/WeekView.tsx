@@ -69,7 +69,7 @@ export function WeekView({
 
               <div className="min-w-0 flex-1">
                 {byDay === null ? (
-                  <div className="h-4 w-1/2 animate-pulse rounded bg-line" />
+                  <div className="shimmer h-4 w-1/2 rounded bg-line" />
                 ) : notes.length === 0 ? (
                   <p className="text-sm text-ink-3">{future ? "" : "No notes"}</p>
                 ) : (

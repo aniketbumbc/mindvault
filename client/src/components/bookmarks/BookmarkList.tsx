@@ -59,7 +59,7 @@ export function BookmarkList() {
         ) : !notes ? (
           <div aria-label="Loading bookmarks" className="flex flex-col gap-2.5">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-[76px] animate-pulse rounded-[20px] bg-line/60" />
+              <div key={i} className="shimmer h-[76px] rounded-[20px] bg-line/60" />
             ))}
           </div>
         ) : notes.length === 0 ? (

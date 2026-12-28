@@ -15,13 +15,13 @@ export default function TimelinePage() {
 
 function TimelineSkeleton() {
   return (
-    <div className="animate-pulse px-4 pt-5 pb-10 md:px-10 md:pt-7" aria-label="Loading timeline">
-      <div className="h-4 w-32 rounded bg-line" />
+    <div className="px-4 pt-5 pb-10 md:px-10 md:pt-7" aria-label="Loading timeline">
+      <div className="shimmer h-4 w-32 rounded bg-line" />
       <div className="mx-auto mt-6 max-w-[860px] md:mt-10">
-        <div className="h-10 w-48 rounded bg-line" />
-        <div className="mt-8 h-40 rounded-[18px] bg-line/60" />
-        <div className="mt-6 h-9 w-64 rounded-full bg-line/60" />
-        <div className="mt-6 h-64 rounded-[18px] bg-line/60" />
+        <div className="shimmer h-10 w-48 rounded bg-line" />
+        <div className="shimmer mt-8 h-40 rounded-[24px] bg-line/60" />
+        <div className="shimmer mt-6 h-9 w-64 rounded-full bg-line/60" />
+        <div className="shimmer mt-6 h-64 rounded-[24px] bg-line/60" />
       </div>
     </div>
   );
