@@ -93,3 +93,8 @@ export function dueLabel(dueKey: string, today: Date): { text: string; tone: "no
   if (days === 0) return { text: "Due today", tone: "soon" };
   return { text: `Due ${date} · ${days} ${days === 1 ? "day" : "days"} left`, tone: days <= 7 ? "soon" : "normal" };
 }
+
+/** The browser's IANA timezone (e.g. "Europe/London"), sent as `?tz=` to the stats endpoints. */
+export function browserTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+}

@@ -9,7 +9,7 @@ import binascii
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import Select, delete, select, tuple_
+from sqlalchemy import ColumnElement, Select, delete, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Note
@@ -92,6 +92,30 @@ def _active(user_id: uuid.UUID) -> Select[tuple[Note]]:
     return select(Note).where(Note.user_id == user_id, Note.deleted_at.is_(None))
 
 
+def note_filters(
+    user_id: uuid.UUID,
+    *,
+    workspaces: list[str] | None = None,
+    kind: str | None = None,
+    tag: str | None = None,
+    bookmarked: bool | None = None,
+) -> list[ColumnElement[bool]]:
+    """WHERE conditions for the user's active notes, shared by lists and stats."""
+    conditions: list[ColumnElement[bool]] = [
+        Note.user_id == user_id,
+        Note.deleted_at.is_(None),
+    ]
+    if workspaces:
+        conditions.append(Note.workspace.in_(workspaces))
+    if kind:
+        conditions.append(Note.kind == kind)
+    if tag:
+        conditions.append(Note.tags.contains([tag.strip().lstrip("#").lower()]))
+    if bookmarked is not None:
+        conditions.append(Note.bookmarked.is_(bookmarked))
+    return conditions
+
+
 def _trashed(user_id: uuid.UUID) -> Select[tuple[Note]]:
     return select(Note).where(Note.user_id == user_id, Note.deleted_at.is_not(None))
 
@@ -156,16 +180,11 @@ async def list_page(
 ) -> tuple[list[Note], str | None]:
     """Active notes, newest first. Returns (notes, next_cursor or None)."""
     limit = max(1, min(limit, MAX_PAGE_SIZE))
-    query = _active(user_id)
-
-    if workspaces:
-        query = query.where(Note.workspace.in_(workspaces))
-    if kind:
-        query = query.where(Note.kind == kind)
-    if tag:
-        query = query.where(Note.tags.contains([tag.strip().lstrip("#").lower()]))
-    if bookmarked is not None:
-        query = query.where(Note.bookmarked.is_(bookmarked))
+    query = select(Note).where(
+        *note_filters(
+            user_id, workspaces=workspaces, kind=kind, tag=tag, bookmarked=bookmarked
+        )
+    )
     if created_from:
         query = query.where(Note.created_at >= created_from)
     if created_to:

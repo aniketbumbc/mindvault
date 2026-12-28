@@ -3,13 +3,11 @@
  * Backed by the FastAPI server (/notes). Function signatures are unchanged from
  * the localStorage version, so components didn't need to change.
  *
- * Some dashboard/timeline figures (day counts, tags, recently edited, open
- * to-dos, week summary) have no server endpoint yet: they are computed here
- * from the user's notes. Step 5 replaces them with server queries.
+ * Timeline and dashboard figures come from /stats, /tags and /todos (Step 5).
+ * Only "recently edited" is still worked out here from the user's notes.
  */
 import { ApiError, apiFetch } from "./api";
-import { addDays, dayKey, startOfDay, startOfWeek } from "./dates";
-import { findChecklistItems } from "./note-content";
+import { addDays, browserTimeZone, dayKey, parseDayKey, startOfDay } from "./dates";
 import type { Note, NoteFilter, NoteInput, TextNote, Workspace } from "./types";
 
 /* ---------- API shapes (snake_case, as the server sends them) ---------- */
@@ -223,31 +221,29 @@ export async function notesOnThisDay(
   return groups.filter((group) => group.notes.length > 0);
 }
 
-/* ---------- Timeline figures (computed here until Step 5) ---------- */
+/* ---------- Timeline and dashboard figures (server: /stats, /tags, /todos) ---------- */
+/* The stats endpoints work in local days: each call sends the browser's timezone. */
 
-/** Note count per day ("YYYY-MM-DD") for a year. Later: GET /stats/heatmap?year=.. */
+/** Note count per local day ("YYYY-MM-DD") for a year, with the Timeline filters. */
 export async function getDayCounts(f: NoteFilter, year: number): Promise<Record<string, number>> {
-  const notes = await fetchAll({ ...fromFilter(f), from: new Date(year, 0, 1), to: new Date(year + 1, 0, 1) });
-  const counts: Record<string, number> = {};
-  for (const n of notes) {
-    const key = dayKey(new Date(n.createdAt));
-    counts[key] = (counts[key] ?? 0) + 1;
-  }
-  return counts;
+  const res = await apiFetch<{ year: number; counts: Record<string, number> }>("/stats/heatmap", {
+    query: { ...toQuery(fromFilter(f)), year, tz: browserTimeZone() },
+  });
+  return res.counts;
 }
 
-/** All tags used in these workspaces, A–Z. Later: GET /tags?workspace=.. */
+/** All tags used in these workspaces, A–Z. */
 export async function listTags(workspaces: Workspace[]): Promise<string[]> {
-  const tags = new Set<string>();
-  for (const n of await fetchAll({ workspaces, kind: "text" })) {
-    if (n.kind === "text") n.tags.forEach((t) => tags.add(t));
-  }
-  return [...tags].sort();
+  const res = await apiFetch<{ tags: string[] }>("/tags", { query: { workspace: workspaces } });
+  return res.tags;
 }
 
-/* ---------- Work home dashboard (computed here until Step 5) ---------- */
+/* ---------- Work home dashboard ---------- */
 
-/** Most recently edited notes. Later: GET /notes/recent */
+/**
+ * Most recently edited notes. Still computed here: there is no /notes/recent
+ * (skipped in Step 5), and the list endpoint sorts by creation date.
+ */
 export async function listRecentlyEdited(workspaces: Workspace[], limit = 3): Promise<Note[]> {
   return (await fetchAll({ workspaces }))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
@@ -257,26 +253,23 @@ export async function listRecentlyEdited(workspaces: Workspace[], limit = 3): Pr
 export interface OpenTodo {
   noteId: string;
   noteTitle: string;
-  /** Position of the item in its note (see note-content.ts). */
+  /** Position of the item in its note (for PATCH /notes/{id}/todos/{index}). */
   index: number;
   text: string;
 }
 
-/** Unticked checklist items across notes, most recently edited notes first. Later: GET /todos/open */
-export async function listOpenTodos(
-  workspaces: Workspace[],
-  limit = 6,
-): Promise<{ todos: OpenTodo[]; total: number }> {
-  const todos = (await fetchAll({ workspaces, kind: "text" }))
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-    .flatMap((n) =>
-      n.kind === "text" && n.content
-        ? findChecklistItems(n.content)
-            .filter((item) => !item.checked && item.text)
-            .map((item) => ({ noteId: n.id, noteTitle: n.title, index: item.index, text: item.text }))
-        : [],
-    );
-  return { todos: todos.slice(0, limit), total: todos.length };
+interface OpenTodosOut {
+  todos: { note_id: string; note_title: string; index: number; text: string }[];
+  total: number;
+}
+
+/** Every unticked checklist item across notes, most recently edited notes first. */
+export async function listOpenTodos(workspaces: Workspace[]): Promise<{ todos: OpenTodo[]; total: number }> {
+  const res = await apiFetch<OpenTodosOut>("/todos/open", { query: { workspace: workspaces } });
+  return {
+    todos: res.todos.map((t) => ({ noteId: t.note_id, noteTitle: t.note_title, index: t.index, text: t.text })),
+    total: res.total,
+  };
 }
 
 export interface WeekSummary {
@@ -289,34 +282,22 @@ export interface WeekSummary {
   streak: number;
 }
 
-/** Later: GET /stats/week */
+interface WeekOut {
+  days: { date: string; count: number }[];
+  notes: number;
+  bookmarks: number;
+  streak: number;
+}
+
+/** This week (Mon–Sun around `today`, local days): per-day counts, notes, bookmarks, streak. */
 export async function getWeekSummary(workspaces: Workspace[], today: Date): Promise<WeekSummary> {
-  const notes = await fetchAll({ workspaces });
-  const perDay = new Map<string, number>();
-  for (const n of notes) {
-    const key = dayKey(new Date(n.createdAt));
-    perDay.set(key, (perDay.get(key) ?? 0) + 1);
-  }
-
-  const weekStart = startOfWeek(today);
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const date = addDays(weekStart, i);
-    return { date, count: perDay.get(dayKey(date)) ?? 0 };
+  const res = await apiFetch<WeekOut>("/stats/week", {
+    query: { workspace: workspaces, date: dayKey(today), tz: browserTimeZone() },
   });
-  const weekKeys = new Set(days.map((d) => dayKey(d.date)));
-  const thisWeek = notes.filter((n) => weekKeys.has(dayKey(new Date(n.createdAt))));
-
-  let cursor = perDay.has(dayKey(today)) ? today : addDays(today, -1);
-  let streak = 0;
-  while (perDay.has(dayKey(cursor))) {
-    streak++;
-    cursor = addDays(cursor, -1);
-  }
-
   return {
-    days,
-    notes: thisWeek.length,
-    bookmarks: thisWeek.filter((n) => n.bookmarked).length,
-    streak,
+    days: res.days.map((d) => ({ date: parseDayKey(d.date), count: d.count })),
+    notes: res.notes,
+    bookmarks: res.bookmarks,
+    streak: res.streak,
   };
 }

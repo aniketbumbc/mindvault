@@ -2,20 +2,26 @@
 
 Plan for the Second Brain (mindvault) backend. Build one step at a time; each step lists its sub-steps before any code changes.
 
+**Status:** Steps 1–5 done. Next: Step 6.
+
 ## Decisions
 
 | Topic | Decision |
 |---|---|
 | Framework | FastAPI, Pydantic v2, Python 3.12, managed with `uv` |
 | Database | Neon Postgres: SQLAlchemy 2 (async) and asyncpg; pooled URL for the app, direct URL for migrations |
-| Migrations | Alembic (recommended; not yet confirmed) |
+| Migrations | Alembic from the start; autogenerate plus ruff on new files; renames written by hand so data is kept |
 | Auth | JWT, with sign-up for each account; passwords hashed with Argon2 (`pwdlib`), tokens with `PyJWT` |
 | Tokens in browser | Access token (~15 min) kept in memory; refresh token (~30 days) in an httpOnly cookie |
+| Refresh tokens | Rotated on every refresh; reusing a revoked one revokes all of that user's tokens |
+| API JSON | snake_case everywhere; the client maps it to its camelCase types |
+| Deleting notes | Soft delete into a trash you can restore from; emptied automatically after 30 days |
+| Local days | Stats endpoints take the browser's IANA timezone (`?tz=`) and group by local day in SQL |
 | Testing | No pytest. Static checks only (ruff); API tested manually through `/docs` |
 | Existing browser data | Not imported: the backend starts empty |
 | RAG / Ask AI provider | Decided later (before Step 9) |
 
-## Step 1: Server setup
+## Step 1: Server setup (done)
 1. Create the project with `uv`: FastAPI, Uvicorn, SQLAlchemy, asyncpg, Alembic, pydantic-settings, PyJWT, pwdlib, and ruff (dev).
 2. Folder layout:
    ```
@@ -34,43 +40,53 @@ Plan for the Second Brain (mindvault) backend. Build one step at a time; each st
 5. Alembic set up to use the direct Neon URL.
 6. Run command in the README: `uv run uvicorn app.main:app --reload`.
 
-## Step 2: Auth (JWT)
-1. `users` table: id, email (unique), name, password hash, created_at.
+## Step 2: Auth (JWT) (done)
+1. `users` table: id (UUID), email (unique), name, password hash, created_at.
 2. `refresh_tokens` table: id, user_id, token hash, expires_at, revoked_at.
 3. Endpoints:
-   - `POST /auth/register`: create the account and return an access token, with the refresh token set as a cookie
-   - `POST /auth/login`: same response
+   - `POST /auth/register`: create the account only (201, returns the user; no token or cookie). The user then logs in.
+   - `POST /auth/login`: return an access token, with the refresh token set as a cookie
    - `POST /auth/refresh`: replace the refresh cookie with a new one and return a new access token
    - `POST /auth/logout`: revoke the refresh token and clear the cookie
    - `GET /me`: the current user
 4. A `current_user` dependency that reads `Authorization: Bearer <token>`. Every protected endpoint uses it, and every query filters by `user_id`.
 
-## Step 3: Frontend auth
-1. Sign-up and login pages.
+## Step 3: Frontend auth (done)
+1. Sign-up and login pages (separate route group). After sign-up, go to the login page. Password 8–15 characters.
 2. An API client: adds the access token to requests, refreshes it automatically on a 401 response, and sends the cookie (`credentials: "include"`).
 3. Logged-out users are sent to the login page.
 4. Logout in the sidebar user menu; the user's real name replaces the sample user.
 
-## Step 4: Notes API
-1. `notes` table: id, user_id, workspace, kind (text/drawing), title, win, content (JSONB), plain_text, tags, created_at, updated_at.
+## Step 4: Notes API (done)
+1. `notes` table: id, user_id, workspace, kind (text/drawing), title, bookmarked, content (JSONB), plain_text, tags, created_at, updated_at, deleted_at.
+   - The server builds `plain_text` from the Tiptap content (the client's value is ignored).
+   - A drawing's Excalidraw scene is stored parsed in the same `content` column.
+   - "Wins" were renamed to bookmarks (column `win` → `bookmarked`, renamed by migration).
 2. Endpoints:
    - `POST /notes`, `GET /notes/{id}`, `PUT /notes/{id}`, `DELETE /notes/{id}`
-   - `GET /notes?workspace=&from=&to=&kind=&tag=&win=&cursor=` (cursor pagination)
-   - `PATCH /notes/{id}/win`
+   - `GET /notes?workspace=&from=&to=&kind=&tag=&bookmarked=&cursor=` (cursor pagination)
+   - `PATCH /notes/{id}/bookmark`
    - `PATCH /notes/{id}/todos/{index}`
+   - Trash: `GET /notes/trash`, `POST /notes/{id}/restore`, `DELETE /notes/{id}/forever`, `DELETE /notes/trash` (empty trash)
+   - Bookmarking and ticking to-dos don't change `updated_at`.
 3. Save conflict check using `updated_at`, so two open tabs can't silently overwrite each other.
 4. Switch `client/src/lib/notes-store.ts` to the API.
 5. Add the `/notes/[id]` page (open and edit a saved note).
+6. Bookmarks in the UI: toggle on notes and in the editor, a `/bookmarks` page, and a Home card.
+7. Not done yet: delete, trash and restore in the UI (the API is ready).
 
-## Step 5: Timeline and dashboard queries
-- `GET /stats/heatmap?year=`
-- `GET /stats/week` (notes, wins, streak)
-- `GET /notes/recent`
-- `GET /todos/open`
-- `GET /notes/on-this-day`
-- `GET /tags`
+## Step 5: Timeline and dashboard queries (done)
+1. Timezone: stats take a required `?tz=` (IANA, e.g. `Europe/London`), checked by `TimezoneDep`; 422 if unknown.
+2. Stats service and router; every figure uses the same filters as `GET /notes` (`note_filters`).
+3. `GET /stats/heatmap?year=&tz=&workspace=&kind=&tag=&bookmarked=`: notes per local day.
+4. `GET /stats/week?tz=&date=&workspace=`: Mon–Sun counts, notes, bookmarks, streak.
+5. `GET /notes/recent`: skipped. Home still sorts recently edited notes in the browser.
+6. `GET /todos/open?workspace=`: every open to-do (the Home card scrolls).
+7. `GET /tags?workspace=`: every tag, A–Z.
+8. `client/src/lib/notes-store.ts` uses these endpoints (same function signatures).
 
-The browser sends its timezone, so "today", weeks and streaks match the user's local time.
+Also skipped: `GET /notes/on-this-day`. The Timeline already gets those notes with two small `GET /notes?from=&to=` calls.
+Possible later: an index on `updated_at` if recently edited moves to the server.
 
 ## Step 6: Lists, Goals, Ideas
 1. Tables and create/read/update/delete endpoints: `/lists`, `/goals`, `/ideas`.
@@ -122,7 +138,6 @@ The browser sends its timezone, so "today", weeks and streaks match the user's l
 - Per-user rate limit on `/ask`.
 
 ## Open decisions
-1. Alembic from the start (recommended) or `create_all()` for now?
-2. AI provider for embeddings and answers. This sets the vector size `N` and is needed before Step 9.
-3. What RAG indexes: notes only, or notes plus ideas and goals?
-4. Save Ask chat history (9.6), or keep each question independent for now?
+1. AI provider for embeddings and answers. This sets the vector size `N` and is needed before Step 9.
+2. What RAG indexes: notes only, or notes plus ideas and goals?
+3. Save Ask chat history (9.6), or keep each question independent for now?

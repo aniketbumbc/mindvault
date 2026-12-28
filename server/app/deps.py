@@ -1,8 +1,9 @@
 """Shared FastAPI dependencies."""
 
 from typing import Annotated
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Query, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.db import SessionDep
@@ -43,3 +44,34 @@ async def get_current_user(
 
 # Use in every protected endpoint, and filter every query by user.id.
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_timezone(
+    tz: Annotated[
+        str,
+        Query(
+            max_length=64,
+            description="The browser's IANA timezone, e.g. Europe/London",
+            examples=["Europe/London"],
+        ),
+    ],
+) -> str:
+    """`?tz=` checked against the timezone database, or 422.
+
+    Stats group notes by the user's local day with
+    `(created_at AT TIME ZONE :tz)::date`, so "today", weeks and streaks follow
+    the user's clock rather than UTC. Passed to SQL as a bound parameter.
+    """
+    try:
+        ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        # ValueError: malformed keys such as "../etc/passwd"
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=f"Unknown timezone: {tz}",
+        ) from exc
+    return tz
+
+
+# Use in every stats endpoint that works in local days.
+TimezoneDep = Annotated[str, Depends(get_timezone)]
