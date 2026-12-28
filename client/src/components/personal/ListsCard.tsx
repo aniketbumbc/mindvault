@@ -11,6 +11,7 @@ import {
   updateListItem,
 } from "@/lib/lists-store";
 import type { ListItem, PersonalList } from "@/lib/types";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DashboardCard } from "./DashboardCard";
 
 /**
@@ -24,6 +25,7 @@ export function ListsCard() {
   const [activeId, setActiveId] = useState<string | undefined>();
   const [draft, setDraft] = useState("");
   const [newListName, setNewListName] = useState<string | null>(null); // null = not creating
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const itemInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -120,7 +122,8 @@ export function ListsCard() {
   }
 
   async function deleteList() {
-    if (!active || !window.confirm(`Delete the list “${active.name}” and its ${active.items.length} items?`)) return;
+    setConfirmingDelete(false);
+    if (!active) return;
     const remaining = lists.filter((l) => l.id !== active.id);
     setLists(remaining);
     setActiveId(remaining[0]?.id);
@@ -235,12 +238,28 @@ export function ListsCard() {
             ) : (
               <span />
             )}
-            <button type="button" onClick={deleteList} className="cursor-pointer text-ink-3 hover:text-star">
+            <button
+              type="button"
+              onClick={() => setConfirmingDelete(true)}
+              className="cursor-pointer text-ink-3 hover:text-star"
+            >
               Delete list
             </button>
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmingDelete && Boolean(active)}
+        title={`Delete “${active?.name ?? ""}”?`}
+        confirmLabel="Delete list"
+        onConfirm={deleteList}
+        onCancel={() => setConfirmingDelete(false)}
+      >
+        {active && active.items.length > 0
+          ? `This list and its ${active.items.length} ${active.items.length === 1 ? "item" : "items"} will be deleted. You can't undo this.`
+          : "This empty list will be deleted. You can't undo this."}
+      </ConfirmDialog>
     </DashboardCard>
   );
 }

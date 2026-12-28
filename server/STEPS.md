@@ -2,7 +2,7 @@
 
 Plan for the Second Brain (mindvault) backend. Build one step at a time; each step lists its sub-steps before any code changes.
 
-**Status:** Steps 1–5 done. Next: Step 6.
+**Status:** Steps 1–6 done. Next: Step 7.
 
 ## Decisions
 
@@ -17,6 +17,7 @@ Plan for the Second Brain (mindvault) backend. Build one step at a time; each st
 | API JSON | snake_case everywhere; the client maps it to its camelCase types |
 | Deleting notes | Soft delete into a trash you can restore from; emptied automatically after 30 days |
 | Local days | Stats endpoints take the browser's IANA timezone (`?tz=`) and group by local day in SQL |
+| Goals, Ideas, Lists | Personal only (no workspace column); saved one item at a time; list items in their own table, ordered by creation |
 | Testing | No pytest. Static checks only (ruff); API tested manually through `/docs` |
 | Existing browser data | Not imported: the backend starts empty |
 | RAG / Ask AI provider | Decided later (before Step 9) |
@@ -88,9 +89,20 @@ Plan for the Second Brain (mindvault) backend. Build one step at a time; each st
 Also skipped: `GET /notes/on-this-day`. The Timeline already gets those notes with two small `GET /notes?from=&to=` calls.
 Possible later: an index on `updated_at` if recently edited moves to the server.
 
-## Step 6: Lists, Goals, Ideas
-1. Tables and create/read/update/delete endpoints: `/lists`, `/goals`, `/ideas`.
-2. Switch `lists-store.ts`, `goals-store.ts` and `ideas-store.ts` to the API.
+## Step 6: Lists, Goals, Ideas (done)
+1. Tables (migration `f82a12af5242`), each row belongs to a user:
+   - `goals`: title, current, target (> 0), unit, due_date.
+   - `ideas`: text, tags, status (new/exploring/parked), pinned.
+   - `lists`: name. `list_items`: list_id (deleted with its list), text, done.
+2. Schemas: `GoalIn`/`GoalOut`, `IdeaIn`/`IdeaOut`, `ListIn`, `ListItemCreate`, `ListItemUpdate` (text, done or both), `ListOut`.
+3. `/goals`: `GET`, `POST`, `PUT /{id}`, `DELETE /{id}` (oldest first).
+4. `/ideas`: `GET`, `POST`, `PUT /{id}`, `DELETE /{id}` (pinned first, then newest).
+5. `/lists`:
+   - `GET` (each list with its items, newest item first), `POST`, `PATCH /{id}` (rename), `DELETE /{id}`
+   - `POST /{id}/items`, `PATCH /{id}/items/{item_id}`, `DELETE /{id}/items/{item_id}`
+   - `DELETE /{id}/items/ticked`: delete every ticked item, returns `{deleted}`
+   - Another user's list or item, or an item under the wrong list, is a 404.
+6. Client: `goals-store.ts`, `ideas-store.ts` and `lists-store.ts` call the API; `useGoals`, `useIdeas` and `ListsCard` save each change (shown at once, re-fetched if a save fails). Starter mock data removed.
 
 ## Step 7: Drawing files
 1. `POST /files` for images used in Excalidraw drawings, stored on local disk first and S3-compatible storage later.
