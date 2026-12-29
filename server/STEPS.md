@@ -149,7 +149,37 @@ Possible later: an index on `updated_at` if recently edited moves to the server.
 - Embedding model, chat model and API keys come from `.env`.
 - Per-user rate limit on `/ask`.
 
+## Step 10: Deployment
+To be planned. It sets the domains Step 11 depends on:
+- Web app on `manovabrain.com`; API on `api.manovabrain.com` (same site, so cookies can be shared).
+- Hosting for the Next.js app and FastAPI, production `.env`, and Neon production branch.
+
+## Step 11: Server-side rendering after login
+Today pages render their data in the browser: the access token lives only in browser memory and the refresh cookie only goes to the API's `/auth/*`, so the Next.js server can't tell who the user is. This step lets the Next.js server render pages with the user's data.
+
+**11.1 Session cookie the Next.js server can read**
+- Same site (preferred, needs Step 10's domains): the API sets its cookies for `.manovabrain.com`, so `manovabrain.com` receives them too.
+- Or Next.js as a middle layer: Next.js route handlers log in, keep the token in their own httpOnly cookie, and forward calls to FastAPI.
+
+**11.2 Server API helper**
+- A server-only version of `apiFetch` that reads the cookie with `cookies()`, sends the token to FastAPI, and refreshes it when it expires.
+
+**11.3 Login check on the server**
+- A Next.js `proxy` sends logged-out visitors to `/login` before the page renders; the browser-side `AuthGuard` goes away.
+
+**11.4 Pages fetch on the server**
+- Home, Today, Timeline, Bookmarks, Goals, Ideas and Lists load their data in server components, inside `<Suspense>` (reading cookies makes a route dynamic under Cache Components).
+- The browser stores stay for changes (save, tick, delete), and the page refreshes its server data after them.
+
+**11.5 Security**
+- Cookies `httpOnly`, `Secure`, `SameSite=Lax`.
+- CSRF check on requests that change data, because a cookie is sent automatically.
+
+**11.6 Check**
+- First load shows data without loaders; logging out on one tab logs out the others; an expired token refreshes on the server.
+
 ## Open decisions
 1. AI provider for embeddings and answers. This sets the vector size `N` and is needed before Step 9.
 2. What RAG indexes: notes only, or notes plus ideas and goals?
 3. Save Ask chat history (9.6), or keep each question independent for now?
+4. SSR session (11.1): same-site cookie on `.manovabrain.com`, or Next.js as a middle layer?
