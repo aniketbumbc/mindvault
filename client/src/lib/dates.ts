@@ -98,3 +98,12 @@ export function dueLabel(dueKey: string, today: Date): { text: string; tone: "no
 export function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
+
+/** "Good morning" (5–11), "Good afternoon" (12–16), "Good evening" (17–21), "Good night" (22–4), by local time. */
+export function greetingFor(date: Date): string {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 12) return "Good morning";
+  if (hour >= 12 && hour < 17) return "Good afternoon";
+  if (hour >= 17 && hour < 22) return "Good evening";
+  return "Good night";
+}

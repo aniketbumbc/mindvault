@@ -3,7 +3,7 @@ import { FileIcon, LightbulbIcon, TargetIcon } from "@/components/icons";
 import { LogoMark } from "@/components/layout/LogoMark";
 import { BRAND_DOMAIN, BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 
-/** "Your AI second brain" (the tagline, capitalised to start a line). */
+/** "Your AI brain" (the tagline, capitalised to start a line). */
 const TAGLINE = BRAND_TAGLINE.charAt(0).toUpperCase() + BRAND_TAGLINE.slice(1);
 
 const PILLARS: { title: string; text: string; Icon: ComponentType<{ size?: number }> }[] = [
