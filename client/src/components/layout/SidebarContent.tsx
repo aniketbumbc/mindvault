@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { LogoMark } from "./LogoMark";
 import { SidebarNav } from "./SidebarNav";
 import { UserMenu } from "./UserMenu";
@@ -12,10 +13,13 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         href="/"
         onClick={onNavigate}
         aria-label="Manova: go to Home"
-        className="flex items-center gap-3 self-start rounded-[10px] px-2 text-[18px] font-bold tracking-[-0.02em] text-ink hover:opacity-80"
+        className="flex items-center gap-3 self-start rounded-[10px] px-2 text-ink hover:opacity-80"
       >
         <LogoMark />
-        Manova
+        <span className="flex flex-col">
+          <span className="text-[18px] leading-tight font-bold tracking-[-0.02em]">{BRAND_NAME}</span>
+          <span className="text-[11px] font-medium text-ink-3">{BRAND_TAGLINE}</span>
+        </span>
       </Link>
       <WorkspaceSwitcher />
       <SidebarNav onNavigate={onNavigate} />

@@ -1,6 +1,10 @@
 import type { ComponentType } from "react";
 import { FileIcon, LightbulbIcon, TargetIcon } from "@/components/icons";
 import { LogoMark } from "@/components/layout/LogoMark";
+import { BRAND_DOMAIN, BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+
+/** "Your AI second brain" (the tagline, capitalised to start a line). */
+const TAGLINE = BRAND_TAGLINE.charAt(0).toUpperCase() + BRAND_TAGLINE.slice(1);
 
 const PILLARS: { title: string; text: string; Icon: ComponentType<{ size?: number }> }[] = [
   { title: "Your thoughts", text: "Capture notes and sketches the moment they appear.", Icon: FileIcon },
@@ -29,7 +33,7 @@ export function BrandPanel() {
           <LogoMark size="lg" preload />
           <div>
             <p className="text-[20px] font-bold tracking-[0.28em]">MANOVA</p>
-            <p className="text-[12px] text-white/55">Mind + New Universe</p>
+            <p className="text-[12px] text-white/55">{TAGLINE}</p>
           </div>
         </div>
 
@@ -56,7 +60,9 @@ export function BrandPanel() {
           </ul>
         </div>
 
-        <p className="text-[11px] text-white/40">© Manova</p>
+        <p className="text-[11px] text-white/40">
+          © {BRAND_NAME} · {BRAND_DOMAIN}
+        </p>
       </div>
     </aside>
   );
@@ -70,7 +76,8 @@ export function BrandHeader() {
       <div className="relative flex flex-col items-center text-center">
         <LogoMark size="lg" preload />
         <p className="mt-3 text-[18px] font-bold tracking-[0.28em]">MANOVA</p>
-        <p className="mt-2 text-[15px] font-semibold">
+        <p className="mt-1 text-[12px] text-white/55">{TAGLINE}</p>
+        <p className="mt-3 text-[15px] font-semibold">
           A new universe <span className="brand-gradient-text">for your mind.</span>
         </p>
       </div>
