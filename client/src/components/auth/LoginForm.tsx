@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { FullPageLoader } from "@/components/layout/AppLoader";
 import { Button } from "@/components/ui/Button";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -46,6 +47,8 @@ export function LoginForm({ registered = false, next }: LoginFormProps) {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
+      {/* Stays up until Home replaces this page */}
+      {submitting && <FullPageLoader label="Logging in…" />}
       <div>
         <h1 className="text-[24px] font-bold tracking-[-0.02em] text-ink">Welcome back</h1>
         <p className="mt-1 text-sm text-ink-3">Log in to continue to your universe.</p>

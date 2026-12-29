@@ -315,3 +315,8 @@ body {
   .app-loader-ring { animation-duration: 2.4s; }
   .app-loader-breathe { animation: none; }
 }
+
+@keyframes app-loader-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

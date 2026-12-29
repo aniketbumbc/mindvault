@@ -41,3 +41,16 @@ export function SectionLoader({ label, className = "py-8" }: { label?: string; c
     </div>
   );
 }
+
+/** The large loader centred over the whole screen (logging in, …). */
+export function FullPageLoader({ label }: { label?: string }) {
+  return (
+    <div
+      aria-busy="true"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-bg/85 backdrop-blur-sm"
+      style={{ animation: "app-loader-fade-in 160ms ease-out" }}
+    >
+      <AppLoader label={label} />
+    </div>
+  );
+}
