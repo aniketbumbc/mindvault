@@ -1,0 +1,36 @@
+# Auto-deploy to the VPS on every push to main.
+# Logs in over SSH and runs the same commands as a manual deploy (see DEPLOY.md, "Auto-deploy").
+# Needs repository secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY (and VPS_PORT if SSH isn't on 22).
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # also allows a manual "Run workflow" from the Actions tab
+
+# One deploy at a time; a newer push waits for the running one to finish.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          command_timeout: 20m
+          script: |
+            set -e
+            cd ~/projects/mindvault
+            git pull --ff-only
+            docker compose up -d --build
+            docker compose run --rm api alembic upgrade head
+            docker image prune -f

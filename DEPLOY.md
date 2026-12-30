@@ -145,6 +145,36 @@ docker compose run --rm api alembic upgrade head   # only if the update has new 
 docker image prune -f                               # remove old images
 ```
 
+## Auto-deploy on push (GitHub Actions)
+
+`.github/workflows/deploy.yml` runs on every push to `main`: it logs in to the VPS over SSH and runs
+`git pull`, `docker compose up -d --build` and `alembic upgrade head`. Set it up once:
+
+**1. Make a deploy key on the VPS** (as the user that owns `~/projects/mindvault`):
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/github_deploy -N "" -C "github-actions-deploy"
+cat ~/.ssh/github_deploy.pub >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+cat ~/.ssh/github_deploy          # the private key: copy all of it, for the next step
+```
+
+**2. Add repository secrets** on GitHub: repo → Settings → Secrets and variables → Actions → New repository secret.
+
+| Secret | Value |
+|---|---|
+| `VPS_HOST` | the VPS IP, e.g. `187.127.138.129` |
+| `VPS_USER` | the SSH user, e.g. `blogsite` |
+| `VPS_SSH_KEY` | the whole private key from step 1, including the `-----BEGIN` and `-----END` lines |
+| `VPS_PORT` | only if SSH isn't on port 22 |
+
+**3. Test it:** repo → Actions → Deploy → Run workflow (or push to `main`) and watch the log.
+
+Notes:
+- The user in `VPS_USER` must be able to run `docker` without `sudo` (it's in the `docker` group).
+- The VPS's `.env` and `server/.env.production` stay on the VPS; the workflow never touches them.
+- `git pull --ff-only` fails if someone edited tracked files on the VPS. Keep changes in Git, not on the server.
+
 ## Useful commands
 
 ```bash
