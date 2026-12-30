@@ -1,5 +1,5 @@
 # Manova on a VPS that already runs a shared Caddy (HTTPS) in Docker.
-# Caddy reaches these containers by name over its Docker network:
+# Caddy (caddy-proxy) reaches these containers by name over the shared "web" network:
 #   manovabrain.com → manova-web:3000 (Next.js),  api.manovabrain.com → manova-api:8000 (FastAPI)
 # The database is Neon (cloud).
 #   First time:   cp .env.example .env && cp server/.env.example server/.env.production  (then fill both in)
@@ -13,22 +13,22 @@ services:
       context: ./client
       args:
         NEXT_PUBLIC_API_URL: https://${API_DOMAIN:?set API_DOMAIN in .env}
+    container_name: manova-web # Caddy's Caddyfile points at this name
     restart: unless-stopped
     expose:
       - "3000"
     networks:
-      caddy:
-        aliases: [manova-web] # unique name, so it can't clash with other sites' "web"
+      - web
 
   api:
     build: ./server
+    container_name: manova-api
     restart: unless-stopped
     env_file: ./server/.env.production
     expose:
       - "8000"
     networks:
-      caddy:
-        aliases: [manova-api]
+      - web
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
       interval: 30s
@@ -37,6 +37,5 @@ services:
       start_period: 15s
 
 networks:
-  caddy:
-    external: true # the existing Caddy's network; created by the Caddy setup, not here
-    name: ${CADDY_NETWORK:?set CADDY_NETWORK in .env}
+  web:
+    external: true # the shared Caddy's network (caddy-proxy, in the blog project)

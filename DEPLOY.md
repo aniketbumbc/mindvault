@@ -1,6 +1,6 @@
 # Deploying Manova on a VPS (Docker)
 
-Two containers on a VPS that already runs a shared Caddy in Docker. The database stays on Neon.
+Two containers on a VPS that already runs a shared Caddy (`caddy-proxy`, in the blog project) on the external Docker network `web`. The database stays on Neon.
 
 ```
 Internet ──443──▶ existing caddy (HTTPS, automatic certificates)
@@ -59,18 +59,11 @@ cd manova
 
 ## 4. Environment files (never commit these)
 
-**Root `.env`:** the domains and the Caddy network.
+**Root `.env`:** the domains.
 
 ```bash
 cp .env.example .env
-nano .env          # WEB_DOMAIN, API_DOMAIN, CADDY_NETWORK
-```
-
-Find `CADDY_NETWORK`, the Docker network your existing Caddy container is on:
-
-```bash
-docker ps --format '{{.Names}}' | grep -i caddy          # the Caddy container's name
-docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' <that name>
+nano .env          # WEB_DOMAIN=manovabrain.com, API_DOMAIN=api.manovabrain.com
 ```
 
 **`server/.env.production`:** the API settings.
@@ -101,7 +94,7 @@ docker compose up -d --build
 
 ## 6. Add Manova to the shared Caddy
 
-Add these blocks to the existing Caddyfile on the VPS:
+Add these blocks to the shared Caddyfile (the one in the blog project folder, mounted into `caddy-proxy`):
 
 ```
 manovabrain.com {
@@ -119,13 +112,13 @@ api.manovabrain.com {
 }
 ```
 
-`manova-web` and `manova-api` are the containers' names on Caddy's network (set in `docker-compose.yml`). Then reload Caddy:
+`manova-web` and `manova-api` are the containers' names on the `web` network (set in `docker-compose.yml`). Then reload Caddy:
 
 ```bash
-docker exec <caddy container> caddy reload --config /etc/caddy/Caddyfile
+docker exec caddy-proxy caddy reload --config /etc/caddy/Caddyfile
 ```
 
-(Or `docker restart <caddy container>`.) Caddy then gets HTTPS certificates for the new domains.
+(Or `docker restart caddy-proxy`.) Caddy then gets HTTPS certificates for the new domains.
 
 The first build takes a few minutes. Then run the database migrations:
 
@@ -155,7 +148,7 @@ docker image prune -f                               # remove old images
 ## Useful commands
 
 ```bash
-docker compose logs -f api        # API logs (also: web); Caddy: docker logs <caddy container>
+docker compose logs -f api        # API logs (also: web); Caddy: docker logs caddy-proxy
 docker compose restart api        # restart one service
 docker compose down               # stop Manova (the shared Caddy keeps running)
 docker compose run --rm api alembic current   # which migration the database is on
