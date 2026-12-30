@@ -166,7 +166,6 @@ cat ~/.ssh/github_deploy          # the private key: copy all of it, for the nex
 | `VPS_HOST` | the VPS IP, e.g. `187.127.138.129` |
 | `VPS_USER` | the SSH user, e.g. `blogsite` |
 | `VPS_SSH_KEY` | the whole private key from step 1, including the `-----BEGIN` and `-----END` lines |
-| `VPS_PORT` | only if SSH isn't on port 22 |
 
 **3. Test it:** repo → Actions → Deploy → Run workflow (or push to `main`) and watch the log.
 
