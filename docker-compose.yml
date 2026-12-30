@@ -1,28 +1,13 @@
-# Manova on one VPS: Caddy (HTTPS) → web (Next.js) and api (FastAPI). The database is Neon (cloud).
-#   First time:  cp .env.example .env && cp server/.env.example server/.env.production  (then fill both in)
+# Manova on a VPS that already runs a shared Caddy (HTTPS) in Docker.
+# Caddy reaches these containers by name over its Docker network:
+#   manovabrain.com → manova-web:3000 (Next.js),  api.manovabrain.com → manova-api:8000 (FastAPI)
+# The database is Neon (cloud).
+#   First time:   cp .env.example .env && cp server/.env.example server/.env.production  (then fill both in)
 #   Start/update: docker compose up -d --build
 #   Migrations:   docker compose run --rm api alembic upgrade head
 # See DEPLOY.md.
 
 services:
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp" # HTTP/3
-    environment:
-      WEB_DOMAIN: ${WEB_DOMAIN:?set WEB_DOMAIN in .env}
-      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in .env}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data # HTTPS certificates: keep this volume
-      - caddy_config:/config
-    depends_on:
-      - web
-      - api
-
   web:
     build:
       context: ./client
@@ -31,6 +16,9 @@ services:
     restart: unless-stopped
     expose:
       - "3000"
+    networks:
+      caddy:
+        aliases: [manova-web] # unique name, so it can't clash with other sites' "web"
 
   api:
     build: ./server
@@ -38,6 +26,9 @@ services:
     env_file: ./server/.env.production
     expose:
       - "8000"
+    networks:
+      caddy:
+        aliases: [manova-api]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
       interval: 30s
@@ -45,6 +36,7 @@ services:
       retries: 3
       start_period: 15s
 
-volumes:
-  caddy_data:
-  caddy_config:
+networks:
+  caddy:
+    external: true # the existing Caddy's network; created by the Caddy setup, not here
+    name: ${CADDY_NETWORK:?set CADDY_NETWORK in .env}

@@ -1,14 +1,14 @@
 # Deploying Manova on a VPS (Docker)
 
-Three containers on one VPS. The database stays on Neon.
+Two containers on a VPS that already runs a shared Caddy in Docker. The database stays on Neon.
 
 ```
-Internet ──443──▶ caddy (HTTPS, automatic certificates)
-                   ├─ manovabrain.com      ─▶ web:3000  (Next.js)
-                   └─ api.manovabrain.com  ─▶ api:8000  (FastAPI) ─▶ Neon Postgres
+Internet ──443──▶ existing caddy (HTTPS, automatic certificates)
+                   ├─ manovabrain.com      ─▶ manova-web:3000  (Next.js)
+                   └─ api.manovabrain.com  ─▶ manova-api:8000  (FastAPI) ─▶ Neon Postgres
 ```
 
-Files: `docker-compose.yml`, `Caddyfile`, `.env.example` (root), `client/Dockerfile`, `server/Dockerfile`.
+Files: `docker-compose.yml`, `.env.example` (root), `client/Dockerfile`, `server/Dockerfile`.
 
 ## 1. DNS (at your domain registrar)
 
@@ -39,6 +39,8 @@ sudo ufw allow 443/udp
 sudo ufw enable
 ```
 
+(Skip this if Docker and the firewall are already set up for your other sites.)
+
 The Next.js build needs about 2 GB of RAM. On a 1 GB VPS, add swap first:
 
 ```bash
@@ -47,7 +49,6 @@ sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
 
-Ports 80 and 443 must be free (stop any Nginx/Apache already running on them).
 
 ## 3. Get the code
 
@@ -58,11 +59,18 @@ cd manova
 
 ## 4. Environment files (never commit these)
 
-**Root `.env`:** the domains.
+**Root `.env`:** the domains and the Caddy network.
 
 ```bash
 cp .env.example .env
-nano .env          # WEB_DOMAIN=manovabrain.com, API_DOMAIN=api.manovabrain.com
+nano .env          # WEB_DOMAIN, API_DOMAIN, CADDY_NETWORK
+```
+
+Find `CADDY_NETWORK`, the Docker network your existing Caddy container is on:
+
+```bash
+docker ps --format '{{.Names}}' | grep -i caddy          # the Caddy container's name
+docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' <that name>
 ```
 
 **`server/.env.production`:** the API settings.
@@ -91,16 +99,44 @@ Tip: create a separate Neon **branch** (or project) for production, so developme
 docker compose up -d --build
 ```
 
+## 6. Add Manova to the shared Caddy
+
+Add these blocks to the existing Caddyfile on the VPS:
+
+```
+manovabrain.com {
+    encode zstd gzip
+    reverse_proxy manova-web:3000
+}
+
+www.manovabrain.com {
+    redir https://manovabrain.com{uri} permanent
+}
+
+api.manovabrain.com {
+    encode zstd gzip
+    reverse_proxy manova-api:8000
+}
+```
+
+`manova-web` and `manova-api` are the containers' names on Caddy's network (set in `docker-compose.yml`). Then reload Caddy:
+
+```bash
+docker exec <caddy container> caddy reload --config /etc/caddy/Caddyfile
+```
+
+(Or `docker restart <caddy container>`.) Caddy then gets HTTPS certificates for the new domains.
+
 The first build takes a few minutes. Then run the database migrations:
 
 ```bash
 docker compose run --rm api alembic upgrade head
 ```
 
-## 6. Check
+## 7. Check
 
 ```bash
-docker compose ps                         # all three "running"; api "healthy"
+docker compose ps                         # web and api "running"; api "healthy"
 curl https://api.manovabrain.com/health   # {"status":"ok","database":"ok"}
 ```
 
@@ -119,9 +155,9 @@ docker image prune -f                               # remove old images
 ## Useful commands
 
 ```bash
-docker compose logs -f api        # API logs (also: web, caddy)
+docker compose logs -f api        # API logs (also: web); Caddy: docker logs <caddy container>
 docker compose restart api        # restart one service
-docker compose down               # stop everything (certificates are kept in the caddy_data volume)
+docker compose down               # stop Manova (the shared Caddy keeps running)
 docker compose run --rm api alembic current   # which migration the database is on
 ```
 
@@ -129,4 +165,4 @@ docker compose run --rm api alembic current   # which migration the database is 
 
 - **Changing the API domain** means rebuilding the web image: `NEXT_PUBLIC_API_URL` is baked into the browser code at build time.
 - **Backups:** the data is in Neon. Neon keeps history for point-in-time restore; check your plan's retention.
-- **Certificates** live in the `caddy_data` Docker volume. Don't delete it, or Caddy has to request new ones (there are rate limits).
+- **Certificates** are kept by the shared Caddy, in its data volume.
