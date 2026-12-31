@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { FileIcon, SearchIcon, ShapesIcon } from "@/components/icons";
 import { relativeTime } from "@/lib/dates";
-import { searchNotes, snippetParts, type SearchHit } from "@/lib/notes-store";
+import { SearchSnippet } from "@/components/search/SearchSnippet";
+import { searchNotes, type SearchHit } from "@/lib/notes-store";
 import { useWorkspace } from "@/lib/workspace-context";
 
 const DEBOUNCE_MS = 250;
@@ -14,7 +15,8 @@ type Status = "idle" | "loading" | "done" | "error";
 
 /**
  * Type to search the active space's notes (title, tags and text). Results drop down under the box:
- * ↑/↓ to move, Enter to open, Esc to close. ⌘K / Ctrl+K focuses the box from anywhere.
+ * ↑/↓ to pick one and Enter to open it; Enter with nothing picked opens /search with every match.
+ * Esc closes. ⌘K / Ctrl+K focuses the box from anywhere.
  */
 export function SearchBar() {
   const router = useRouter();
@@ -27,7 +29,8 @@ export function SearchBar() {
   const [results, setResults] = useState<SearchHit[]>([]);
   const [status, setStatus] = useState<Status>("idle");
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  // Highlighted result; -1 = none (Enter then opens the full results page).
+  const [active, setActive] = useState(-1);
   // When the results arrived: "5 min ago" labels are worked out from this, not during render.
   const [now, setNow] = useState<Date | null>(null);
 
@@ -42,7 +45,7 @@ export function SearchBar() {
       searchNotes(trimmed, { workspace, limit: MAX_RESULTS, signal: controller.signal }).then(
         (hits) => {
           setResults(hits);
-          setActive(0);
+          setActive(-1);
           setNow(new Date());
           setStatus("done");
         },
@@ -90,14 +93,18 @@ export function SearchBar() {
     }
   }
 
-  function openNote(hit: SearchHit) {
+  function go(href: string) {
     setOpen(false);
     setQuery("");
     setResults([]);
     setStatus("idle");
+    setActive(-1);
     inputRef.current?.blur();
-    router.push(`/notes/${hit.id}`);
+    router.push(href);
   }
+
+  const openNote = (hit: SearchHit) => go(`/notes/${hit.id}`);
+  const openAll = () => go(`/search?q=${encodeURIComponent(trimmed)}`);
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Escape") {
@@ -105,15 +112,20 @@ export function SearchBar() {
       else inputRef.current?.blur();
       return;
     }
+    if (e.key === "Enter" && trimmed) {
+      e.preventDefault();
+      const picked = open ? results[active] : undefined;
+      if (picked) openNote(picked);
+      else openAll();
+      return;
+    }
     if (!results.length) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       setOpen(true);
-      const step = e.key === "ArrowDown" ? 1 : -1;
-      setActive((i) => (i + step + results.length) % results.length);
-    } else if (e.key === "Enter" && open) {
-      e.preventDefault();
-      openNote(results[active] ?? results[0]);
+      const down = e.key === "ArrowDown";
+      const last = results.length - 1;
+      setActive((i) => (i === -1 ? (down ? 0 : last) : down ? (i === last ? 0 : i + 1) : i === 0 ? last : i - 1));
     }
   }
 
@@ -138,7 +150,7 @@ export function SearchBar() {
           aria-autocomplete="list"
           aria-expanded={showList}
           aria-controls={listId}
-          aria-activedescendant={showResults ? optionId(active) : undefined}
+          aria-activedescendant={showResults && active >= 0 ? optionId(active) : undefined}
           autoComplete="off"
           spellCheck={false}
           className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3 md:text-sm [&::-webkit-search-cancel-button]:cursor-pointer"
@@ -179,6 +191,21 @@ export function SearchBar() {
                 />
               ))}
           </ul>
+
+          {status === "done" && results.length > 0 && (
+            <button
+              type="button"
+              // pointerdown keeps focus in the box until we navigate
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={openAll}
+              className="flex w-full items-center justify-between gap-3 border-t border-line px-4 py-3 text-left text-[13px] font-semibold text-accent hover:bg-panel"
+            >
+              <span className="truncate">See all results for &ldquo;{trimmed}&rdquo;</span>
+              <kbd className="hidden flex-none rounded-md bg-panel px-1.5 py-0.5 font-sans text-[11px] font-medium text-ink-3 md:inline">
+                Enter
+              </kbd>
+            </button>
+          )}
         </div>
       )}
 
@@ -228,17 +255,7 @@ function ResultRow({
           {now && <span className="ml-auto flex-none text-[11px] text-ink-3">{relativeTime(hit.createdAt, now)}</span>}
         </span>
         {hit.snippet ? (
-          <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink-3">
-            {snippetParts(hit.snippet).map((part, i) =>
-              part.match ? (
-                <mark key={i} className="rounded-[3px] bg-accent/15 px-0.5 font-semibold text-ink">
-                  {part.text}
-                </mark>
-              ) : (
-                <span key={i}>{part.text}</span>
-              ),
-            )}
-          </span>
+          <SearchSnippet snippet={hit.snippet} className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink-3" />
         ) : (
           hit.tags.length > 0 && <span className="mt-0.5 block truncate text-[12px] text-ink-3">#{hit.tags.join(" #")}</span>
         )}
