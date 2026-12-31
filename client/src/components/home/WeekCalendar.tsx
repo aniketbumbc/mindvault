@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { HEAT_LEVELS, heatLevel } from "@/components/ui/heat";
 import { dayKey } from "@/lib/dates";
 import type { WeekSummary } from "@/lib/notes-store";
 
@@ -8,13 +9,18 @@ const STROKE = 4;
 const RADIUS = (RING_SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
+/** How full and what colour a day's ring is, by its note count (same scale as the Timeline heat map). */
+function ringLevel(count: number): { fill: number; color: string } {
+  const { fill, stroke } = HEAT_LEVELS[heatLevel(count)];
+  return { fill, color: stroke };
+}
+
 /**
- * Mon–Sun calendar. Each day's ring fills with its note count (the busiest day is a full ring).
+ * Mon–Sun calendar. Each day's ring fills by its note count: 1–3 yellow ¼, 4–7 green ½, 8–12 orange ¾, 13+ red full.
  * The row is one card; today is the grey box. Past days link to that day in Timeline.
  */
 export function WeekCalendar({ week, today }: { week: WeekSummary; today: Date }) {
   const todayKey = dayKey(today);
-  const busiest = Math.max(1, ...week.days.map((d) => d.count));
 
   return (
     <ol className="grid grid-cols-7 gap-0.5 rounded-[24px] border border-surface-line bg-surface p-1.5 shadow-card sm:gap-1 sm:p-2 md:gap-2 md:p-3">
@@ -31,7 +37,7 @@ export function WeekCalendar({ week, today }: { week: WeekSummary; today: Date }
               <span className="md:hidden">{weekday[0]}</span>
               <span className="hidden md:inline">{weekday}</span>
             </span>
-            <Ring progress={count / busiest} active={isToday}>
+            <Ring {...ringLevel(count)} active={isToday}>
               {date.getDate()}
             </Ring>
             <span className="text-[10px] text-ink-3">
@@ -75,8 +81,17 @@ export function WeekCalendar({ week, today }: { week: WeekSummary; today: Date }
   );
 }
 
-function Ring({ progress, active, children }: { progress: number; active: boolean; children: ReactNode }) {
-  const filled = Math.min(1, Math.max(0, progress));
+function Ring({
+  fill: filled,
+  color,
+  active,
+  children,
+}: {
+  fill: number;
+  color: string;
+  active: boolean;
+  children: ReactNode;
+}) {
   return (
     <span className="relative flex h-9 w-9 items-center justify-center sm:h-10 sm:w-10 md:h-12 md:w-12">
       <svg viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`} className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
@@ -91,7 +106,7 @@ function Ring({ progress, active, children }: { progress: number; active: boolea
             strokeLinecap="round"
             strokeDasharray={CIRCUMFERENCE}
             strokeDashoffset={CIRCUMFERENCE * (1 - filled)}
-            className="stroke-accent"
+            className={color}
           />
         )}
       </svg>

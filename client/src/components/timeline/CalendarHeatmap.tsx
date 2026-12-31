@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
-import { HEAT_CLASS, heatLevel } from "@/components/ui/heat";
+import { HEAT_CLASS, HEAT_LEVELS, heatLevel } from "@/components/ui/heat";
 import { ScrollToEnd } from "@/components/ui/ScrollToEnd";
 import { addDays, dayKey, startOfWeek } from "@/lib/dates";
 
@@ -89,8 +89,8 @@ export function CalendarHeatmap({ year, counts, today, onSelect, onYearChange }:
 
       <div className="mt-2 hidden items-center justify-end gap-1.5 text-xs text-ink-3 md:flex">
         Less
-        {HEAT_CLASS.map((c) => (
-          <span key={c} className={`h-2.5 w-2.5 rounded-[2px] ${c}`} />
+        {HEAT_LEVELS.map((l) => (
+          <span key={l.bg} title={l.label} className={`h-2.5 w-2.5 rounded-[2px] ${l.bg}`} />
         ))}
         More
       </div>
