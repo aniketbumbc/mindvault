@@ -78,14 +78,13 @@ def _fill_from_input(note: Note, data: NoteCreate | NoteUpdate) -> None:
     """Copy the editable fields; build plain_text on the server."""
     note.workspace = data.workspace
     note.title = data.title
+    note.tags = data.tags  # text notes and drawings both have tags
     if isinstance(data, TextNoteCreate):  # TextNoteUpdate is a subclass
         note.content = data.content
         note.plain_text = plain_text_from_doc(data.content)
-        note.tags = data.tags
     else:
         note.content = data.scene
         note.plain_text = ""
-        note.tags = []
 
 
 def _active(user_id: uuid.UUID) -> Select[tuple[Note]]:

@@ -74,6 +74,7 @@ export interface DrawingNote extends NoteBase {
   kind: "drawing";
   /** Excalidraw scene, serialized with serializeAsJSON(). */
   scene: string;
+  tags: string[]; // e.g. "journal" for a drawn journal entry
 }
 
 export type Note = TextNote | DrawingNote;
@@ -81,7 +82,7 @@ export type Note = TextNote | DrawingNote;
 /** What an editor sends to save. `id` present = update an existing note. */
 export type NoteInput =
   | (Pick<TextNote, "kind" | "workspace" | "title" | "content" | "plainText" | "tags"> & { id?: string })
-  | (Pick<DrawingNote, "kind" | "workspace" | "title" | "scene"> & { id?: string });
+  | (Pick<DrawingNote, "kind" | "workspace" | "title" | "scene" | "tags"> & { id?: string });
 
 /* ---------- Ask (chat with your notes) ---------- */
 

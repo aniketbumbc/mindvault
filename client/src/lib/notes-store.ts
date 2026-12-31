@@ -23,7 +23,7 @@ interface NoteOutBase {
 }
 type NoteOut =
   | (NoteOutBase & { kind: "text"; content: TextNote["content"]; plain_text: string; tags: string[] })
-  | (NoteOutBase & { kind: "drawing"; scene: Record<string, unknown> });
+  | (NoteOutBase & { kind: "drawing"; scene: Record<string, unknown>; tags: string[] });
 
 interface NotePage {
   notes: NoteOut[];
@@ -58,7 +58,7 @@ function toNote(n: NoteOut): Note {
     updatedAt: n.updated_at,
   };
   return n.kind === "drawing"
-    ? { ...base, kind: "drawing", scene: JSON.stringify(n.scene) } // editors use the scene as a JSON string
+    ? { ...base, kind: "drawing", scene: JSON.stringify(n.scene), tags: n.tags } // editors use the scene as a JSON string
     : { ...base, kind: "text", content: n.content, plainText: n.plain_text, tags: n.tags };
 }
 

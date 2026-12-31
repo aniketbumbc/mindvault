@@ -3,26 +3,30 @@
 import { Suspense, use, useState } from "react";
 import { browser } from "react-dom";
 import { JOURNAL_PROMPT, JOURNAL_TAG, journalTitle } from "@/lib/journal";
+import { DrawingNoteEditor } from "./DrawingNoteEditor";
 import { NoteMessage } from "./SavedNoteEditor";
 import { TextNoteEditor } from "./TextNoteEditor";
 
 /**
- * Today's journal entry: a Personal text note titled "Journal · 31 Dec 2026",
- * tagged "journal", with today's prompt as the placeholder.
+ * Today's journal entry, written or drawn: a Personal note titled "Journal · 31 Dec 2026"
+ * and tagged "journal". A written entry shows today's prompt as its placeholder.
  */
-export function JournalEntryEditor() {
+export function JournalEntryEditor({ kind = "text" }: { kind?: "text" | "drawing" }) {
   return (
     <Suspense fallback={<NoteMessage title="Opening journal…" />}>
-      <BrowserJournalEntryEditor />
+      <BrowserJournalEntryEditor kind={kind} />
     </Suspense>
   );
 }
 
 /** Browser-only, so the title uses the reader's own date (not the server's). */
-function BrowserJournalEntryEditor() {
+function BrowserJournalEntryEditor({ kind }: { kind: "text" | "drawing" }) {
   use(browser("The journal title uses today's date from the browser's clock."));
   const [title] = useState(() => journalTitle(new Date()));
 
+  if (kind === "drawing") {
+    return <DrawingNoteEditor workspace="personal" initialTitle={title} initialTags={[JOURNAL_TAG]} />;
+  }
   return (
     <TextNoteEditor
       workspace="personal"

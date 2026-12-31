@@ -66,6 +66,7 @@ class DrawingNoteCreate(ApiModel):
     workspace: Workspace
     title: Title = ""
     scene: Scene
+    tags: Tags = Field(default_factory=list)  # e.g. "journal" for a drawn journal entry
 
 
 NoteCreate = Annotated[TextNoteCreate | DrawingNoteCreate, Field(discriminator="kind")]
@@ -114,6 +115,7 @@ class TextNoteOut(_NoteOutBase):
 class DrawingNoteOut(_NoteOutBase):
     kind: Literal["drawing"] = "drawing"
     scene: dict[str, Any]
+    tags: list[str]
 
 
 NoteOut = Annotated[TextNoteOut | DrawingNoteOut, Field(discriminator="kind")]
@@ -147,7 +149,7 @@ def to_note_out(note: Note) -> TextNoteOut | DrawingNoteOut:
         "deleted_at": note.deleted_at,
     }
     if note.kind == "drawing":
-        return DrawingNoteOut(**common, scene=note.content)
+        return DrawingNoteOut(**common, scene=note.content, tags=note.tags)
     return TextNoteOut(
         **common, content=note.content, plain_text=note.plain_text, tags=note.tags
     )

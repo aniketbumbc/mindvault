@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useRef, useState } from "react";
 import { autoNoteTitle } from "@/lib/note-title";
 import { NoteConflictError, saveNote } from "@/lib/notes-store";
-import type { DrawingNote } from "@/lib/types";
+import type { DrawingNote, Workspace } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
 import { NoteEditorHeader, type SaveStatus } from "./NoteEditorHeader";
 
@@ -16,13 +16,25 @@ const ExcalidrawCanvas = dynamic(() => import("./ExcalidrawCanvas"), {
   ),
 });
 
+interface DrawingNoteEditorProps {
+  /** Edit this saved drawing (opened from /notes/[id]); omit for a new one. */
+  note?: DrawingNote;
+  /** New drawings only: save into this workspace instead of the active one. */
+  workspace?: Workspace;
+  /** New drawings only: starting title and tags (e.g. a journal entry). */
+  initialTitle?: string;
+  initialTags?: string[];
+}
+
 /** New drawing, or edit `note` (opened from /notes/[id]). */
-export function DrawingNoteEditor({ note }: { note?: DrawingNote }) {
+export function DrawingNoteEditor({ note, workspace: workspaceProp, initialTitle, initialTags }: DrawingNoteEditorProps) {
   const { workspace: activeWorkspace } = useWorkspace();
   // An existing note stays in its own workspace, whichever one is active.
-  const workspace = note?.workspace ?? activeWorkspace;
+  const workspace = note?.workspace ?? workspaceProp ?? activeWorkspace;
+  // Drawings have no tag box: keep the tags they were saved with (or start with).
+  const tags = note?.tags ?? initialTags ?? [];
   const [noteId, setNoteId] = useState<string | undefined>(note?.id);
-  const [title, setTitle] = useState(note?.title ?? "");
+  const [title, setTitle] = useState(note?.title ?? initialTitle ?? "");
   const [status, setStatus] = useState<SaveStatus>(note ? "saved" : "idle");
   const getSceneRef = useRef<(() => string) | null>(null);
 
@@ -48,6 +60,7 @@ export function DrawingNoteEditor({ note }: { note?: DrawingNote }) {
         workspace,
         title: finalTitle,
         scene: getScene(),
+        tags,
       });
       setNoteId(note.id);
       setTitle(finalTitle);

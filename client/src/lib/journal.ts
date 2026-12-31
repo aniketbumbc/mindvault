@@ -1,5 +1,5 @@
 /**
- * Journal entries are ordinary Personal text notes with the "journal" tag,
+ * Journal entries are ordinary Personal notes (written or drawn) with the "journal" tag,
  * so they also show in Today, Timeline and search.
  */
 import { listNotesPage } from "./notes-store";
@@ -14,8 +14,8 @@ export function journalTitle(date: Date): string {
   return `Journal · ${date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
-/** The newest journal entry, or null if there are none yet. */
+/** The newest journal entry, written or drawn, or null if there are none yet. */
 export async function latestJournalEntry(): Promise<Note | null> {
-  const { notes } = await listNotesPage({ workspaces: ["personal"], kind: "text", tag: JOURNAL_TAG }, { limit: 1 });
+  const { notes } = await listNotesPage({ workspaces: ["personal"], tag: JOURNAL_TAG }, { limit: 1 });
   return notes[0] ?? null;
 }
