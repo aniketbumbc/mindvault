@@ -1,36 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { SectionLoader } from "@/components/layout/AppLoader";
 import { PlusIcon, TargetIcon } from "@/components/icons";
 import { Breadcrumb } from "@/components/personal/Breadcrumb";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { goalProgress, isGoalDone } from "@/lib/goals-store";
-import type { Goal } from "@/lib/types";
 import { GoalForm } from "./GoalForm";
 import { GoalItem } from "./GoalItem";
 import { useGoals } from "./useGoals";
 
 type Tab = "active" | "done" | "all";
 
-/** Active goals: soonest due first, goals without a due date last. */
-function byDue(a: Goal, b: Goal) {
-  return (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999") || a.title.localeCompare(b.title);
-}
-
 export function GoalsPage() {
   const { goals, loaded, add, change, remove } = useGoals();
   const [tab, setTab] = useState<Tab>("active");
   const [creating, setCreating] = useState(false);
-  const today = useMemo(() => (loaded ? new Date() : null), [loaded]);
 
-  const active = goals.filter((g) => !isGoalDone(g)).sort(byDue);
-  const done = goals.filter(isGoalDone).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  // Active: oldest first (the order they were added). Done: most recently finished first.
+  const active = goals.filter((g) => !g.done);
+  const done = goals.filter((g) => g.done).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const shown = tab === "active" ? active : tab === "done" ? done : [...active, ...done];
-  const overall = active.length
-    ? Math.round((active.reduce((sum, g) => sum + goalProgress(g), 0) / active.length) * 100)
-    : 0;
 
   const tabs: { value: Tab; label: string }[] = [
     { value: "active", label: `Active (${active.length})` },
@@ -47,7 +37,7 @@ export function GoalsPage() {
             <h1 className="text-[32px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
               Goals
             </h1>
-            <p className="mt-2 text-sm text-ink-3">What you&apos;re working towards, and how far you&apos;ve come.</p>
+            <p className="mt-2 text-sm text-ink-3">What you&apos;re working towards. Tick a goal off when it&apos;s done.</p>
           </div>
           {!creating && (
             <Button variant="primary" onClick={() => setCreating(true)}>
@@ -58,10 +48,9 @@ export function GoalsPage() {
         </header>
 
         {/* Summary */}
-        <dl className="mb-6 grid grid-cols-3 gap-3 rounded-[18px] border border-surface-line bg-surface p-4 shadow-card md:p-5">
+        <dl className="mb-6 grid grid-cols-2 gap-3 rounded-[18px] border border-surface-line bg-surface p-4 shadow-card md:p-5">
           <Stat label="Active" value={String(active.length)} />
           <Stat label="Completed" value={String(done.length)} />
-          <Stat label="Overall progress" value={`${overall}%`} />
         </dl>
 
         {creating && (
@@ -69,8 +58,8 @@ export function GoalsPage() {
             <h2 className="mb-3 text-sm font-semibold text-ink">New goal</h2>
             <GoalForm
               submitLabel="Add goal"
-              onSubmit={(values) => {
-                add(values);
+              onSubmit={(title) => {
+                add({ title, done: false });
                 setCreating(false);
                 setTab("active");
               }}
@@ -106,7 +95,7 @@ export function GoalsPage() {
         ) : (
           <ul className="flex flex-col gap-3">
             {shown.map((goal) => (
-              <GoalItem key={goal.id} goal={goal} today={today} onChange={change} onDelete={remove} />
+              <GoalItem key={goal.id} goal={goal} onChange={change} onDelete={remove} />
             ))}
           </ul>
         )}

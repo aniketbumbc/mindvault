@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { autoNoteTitle } from "@/lib/note-title";
 import { NoteConflictError, saveNote } from "@/lib/notes-store";
 import type { TextNote } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
@@ -37,16 +38,20 @@ export function TextNoteEditor({ note }: { note?: TextNote }) {
         .split(",")
         .map((t) => t.trim().replace(/^#/, ""))
         .filter(Boolean);
+      // No name given: date + time + start of the text. Shown in the title box after saving,
+      // so later saves keep the same name.
+      const finalTitle = title.trim() || autoNoteTitle(content.text);
       const note = await saveNote({
         id: noteId,
         kind: "text",
         workspace,
-        title: title.trim() || "Untitled",
+        title: finalTitle,
         content: content.json,
         plainText: content.text,
         tags,
       });
       setNoteId(note.id); // later saves update this note instead of creating a new one
+      setTitle(finalTitle);
       setStatus("saved");
     } catch (err) {
       setStatus(err instanceof NoteConflictError ? "conflict" : "error");

@@ -14,22 +14,13 @@ export interface JournalSummary {
   lastEntry: string; // e.g. "yesterday"
 }
 
-/** A measurable goal: `current` of `target` `unit` (e.g. 21 of 24 books). */
+/** A Personal goal: a name, ticked off when done. */
 export interface Goal {
   id: string;
   title: string;
-  current: number;
-  target: number;
-  unit: string; // "books", "km", "%", …
-  dueDate?: string; // "YYYY-MM-DD"
+  done: boolean;
   createdAt: string; // ISO
   updatedAt: string; // ISO
-}
-
-/** Goals card header on the Personal home. */
-export interface GoalsCheckIn {
-  checkInLabel: string;
-  dueLabel: string;
 }
 
 export interface ListItem {
@@ -60,7 +51,6 @@ export interface Idea {
 export interface PersonalHomeData {
   dateLabel: string;
   journal: JournalSummary;
-  goals: GoalsCheckIn;
 }
 
 /* ---------- Notes ---------- */

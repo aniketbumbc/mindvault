@@ -8,24 +8,17 @@ import { Suspense, use, useEffect, useRef, useState } from "react";
 import { browser } from "react-dom";
 import { ShapesIcon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { autoNoteTitle } from "@/lib/note-title";
 import { saveNote } from "@/lib/notes-store";
 import { tagsFrom } from "@/lib/tags";
 import type { Note } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
 
-const TITLE_LENGTH = 60;
-
-/** First non-empty line, shortened: the note's title. */
-function titleFrom(text: string): string {
-  const line = text.split("\n").find((l) => l.trim())?.trim() ?? "Untitled";
-  return line.length > TITLE_LENGTH ? `${line.slice(0, TITLE_LENGTH)}…` : line;
-}
-
 const PLACEHOLDER = "What's on your mind? Type [ ] for a to-do, #tag to tag it.";
 
 /**
  * "What's on your mind?" box on Home. Saves a text note without opening the editor.
- * "[ ] " starts a to-do, "#word" adds a tag, the first line becomes the title.
+ * "[ ] " starts a to-do, "#word" adds a tag; the title is the date, time and start of the text.
  *
  * Browser-only: Tiptap's useEditor calls Math.random() on its first render, which
  * Next.js won't bake into a prerendered page. An empty-looking box is prerendered instead.
@@ -89,7 +82,7 @@ function BrowserInlineCapture({ onSaved }: { onSaved: (note: Note) => void }) {
       const note = await saveNote({
         kind: "text",
         workspace,
-        title: titleFrom(text),
+        title: autoNoteTitle(text),
         content: editor.getJSON(),
         plainText: text,
         tags: tagsFrom(text),

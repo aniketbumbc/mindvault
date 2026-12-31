@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useRef, useState } from "react";
+import { autoNoteTitle } from "@/lib/note-title";
 import { NoteConflictError, saveNote } from "@/lib/notes-store";
 import type { DrawingNote } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
@@ -38,15 +39,18 @@ export function DrawingNoteEditor({ note }: { note?: DrawingNote }) {
     const getScene = getSceneRef.current;
     if (!getScene) return;
     setStatus("saving");
+    // No name given: date + time + "Drawing", kept in the title box for later saves.
+    const finalTitle = title.trim() || autoNoteTitle("Drawing");
     try {
       const note = await saveNote({
         id: noteId,
         kind: "drawing",
         workspace,
-        title: title.trim() || "Untitled drawing",
+        title: finalTitle,
         scene: getScene(),
       });
       setNoteId(note.id);
+      setTitle(finalTitle);
       setStatus("saved");
     } catch (err) {
       setStatus(err instanceof NoteConflictError ? "conflict" : "error");

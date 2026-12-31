@@ -91,7 +91,7 @@ Possible later: an index on `updated_at` if recently edited moves to the server.
 
 ## Step 6: Lists, Goals, Ideas (done)
 1. Tables (migration `f82a12af5242`), each row belongs to a user:
-   - `goals`: title, current, target (> 0), unit, due_date.
+   - `goals`: title, done (was current, target, unit, due_date; simplified in migration 791bc2316fca).
    - `ideas`: text, tags, status (new/exploring/parked), pinned.
    - `lists`: name. `list_items`: list_id (deleted with its list), text, done.
 2. Schemas: `GoalIn`/`GoalOut`, `IdeaIn`/`IdeaOut`, `ListIn`, `ListItemCreate`, `ListItemUpdate` (text, done or both), `ListOut`.

@@ -36,7 +36,7 @@ async def create_goal(data: GoalIn, user: CurrentUser, session: SessionDep) -> G
 async def update_goal(
     goal_id: uuid.UUID, data: GoalIn, user: CurrentUser, session: SessionDep
 ) -> GoalOut:
-    """Replace the goal (send every field, as from the edit form or a progress change)."""
+    """Replace the goal (send every field, as from the edit form or the done tick)."""
     try:
         goal = await goals_service.update(session, user.id, goal_id, data)
     except goals_service.GoalNotFoundError as exc:

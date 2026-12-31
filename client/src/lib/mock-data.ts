@@ -18,10 +18,6 @@ export const personalHome: PersonalHomeData = {
     prompt: "What gave you energy today, and what drained it?",
     lastEntry: "yesterday",
   },
-  goals: {
-    checkInLabel: "December check-in",
-    dueLabel: "Due Fri 18 Dec",
-  },
 };
 
 export const personalAskSuggestions = [

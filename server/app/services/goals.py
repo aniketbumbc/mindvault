@@ -15,7 +15,7 @@ class GoalNotFoundError(Exception):
 
 
 async def list_goals(session: AsyncSession, user_id: uuid.UUID) -> list[Goal]:
-    """All of the user's goals, oldest first (the client sorts by due date / done)."""
+    """All of the user's goals, oldest first (the client puts done goals last)."""
     rows = await session.scalars(
         select(Goal).where(Goal.user_id == user_id).order_by(Goal.created_at, Goal.id)
     )
