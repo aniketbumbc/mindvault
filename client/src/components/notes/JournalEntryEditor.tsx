@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Suspense, use, useState } from "react";
 import { browser } from "react-dom";
 import { JOURNAL_PROMPT, JOURNAL_TAG, journalTitle } from "@/lib/journal";
@@ -25,13 +24,9 @@ export function JournalEntryEditor({ kind = "text" }: { kind?: "text" | "drawing
 function BrowserJournalEntryEditor({ kind }: { kind: "text" | "drawing" }) {
   use(browser("The journal title uses today's date from the browser's clock."));
   const [title] = useState(() => journalTitle(new Date()));
-  const router = useRouter();
-  const backHome = () => router.push("/");
 
   if (kind === "drawing") {
-    return (
-      <DrawingNoteEditor workspace="personal" initialTitle={title} initialTags={[JOURNAL_TAG]} onSaved={backHome} />
-    );
+    return <DrawingNoteEditor workspace="personal" initialTitle={title} initialTags={[JOURNAL_TAG]} />;
   }
   return (
     <TextNoteEditor
@@ -39,7 +34,6 @@ function BrowserJournalEntryEditor({ kind }: { kind: "text" | "drawing" }) {
       initialTitle={title}
       initialTags={[JOURNAL_TAG]}
       placeholder={JOURNAL_PROMPT}
-      onSaved={backHome}
     />
   );
 }

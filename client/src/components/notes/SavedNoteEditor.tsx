@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api";
-import { JOURNAL_TAG } from "@/lib/journal";
 import { getNote } from "@/lib/notes-store";
 import type { Note } from "@/lib/types";
 import { DrawingNoteEditor } from "./DrawingNoteEditor";
@@ -19,13 +17,6 @@ type State =
 /** Loads a saved note by id and opens it in the matching editor. */
 export function SavedNoteEditor({ id }: { id: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
-  const router = useRouter();
-
-  // Journal entries go back to Personal Home after saving (the Journal card lists them).
-  // Uses the saved note, so removing the "journal" tag keeps you in the editor.
-  const onSaved = (saved: Note) => {
-    if (saved.workspace === "personal" && saved.tags.includes(JOURNAL_TAG)) router.push("/");
-  };
 
   useEffect(() => {
     let active = true;
@@ -51,9 +42,9 @@ export function SavedNoteEditor({ id }: { id: string }) {
 
   // key: a different note gets a fresh editor (its state starts from that note).
   return state.note.kind === "drawing" ? (
-    <DrawingNoteEditor key={state.note.id} note={state.note} onSaved={onSaved} />
+    <DrawingNoteEditor key={state.note.id} note={state.note} />
   ) : (
-    <TextNoteEditor key={state.note.id} note={state.note} onSaved={onSaved} />
+    <TextNoteEditor key={state.note.id} note={state.note} />
   );
 }
 

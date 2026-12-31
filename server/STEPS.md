@@ -178,8 +178,47 @@ Today pages render their data in the browser: the access token lives only in bro
 **11.6 Check**
 - First load shows data without loaders; logging out on one tab logs out the others; an expired token refreshes on the server.
 
+## Step 12: Forgot password
+Users who forget their password get a one-time link by email and set a new one. Nothing sends email yet, so this step adds that first.
+
+Flow: login page → "Forgot password?" → enter email → email with a link (30 min) → `manovabrain.com/reset-password#token=…` → new password → logged out everywhere → log in.
+
+**12.1 Email setup**
+- Email provider (suggested: Resend; or Postmark, Brevo, AWS SES).
+- DNS: today the domain says it sends no email (`v=spf1 -all`, `DMARC p=reject`), so add the provider's SPF and DKIM records, ideally on a subdomain such as `send.manovabrain.com`. Sender: `no-reply@manovabrain.com`.
+- Settings: `EMAIL_API_KEY`, `EMAIL_FROM`, `APP_URL` (builds the link). In development, log the link instead of sending.
+
+**12.2 `password_reset_tokens` table** (migration)
+- id, user_id (cascade delete), token_hash (SHA-256, unique), expires_at, used_at, created_at.
+- Only the hash is stored; the token itself exists only in the email.
+
+**12.3 `POST /auth/forgot-password` `{ email }`**
+- Always 204, whether or not the account exists (no way to test which emails have accounts).
+- If it exists: cancel older links, create a random token (`secrets.token_urlsafe(32)`), store its hash, send the email in the background (same response time either way).
+- Rate limit: at most 3 requests per email per hour.
+
+**12.4 `POST /auth/reset-password` `{ token, new_password }`**
+- Find the hash; it must not be expired or used.
+- Hash the new password (Argon2, 8–15 characters like sign-up), mark the link used, revoke all refresh tokens.
+- 400 "This link is invalid or has expired" otherwise.
+
+**12.5 Email**
+- Short Manova email: "Reset password" button, "expires in 30 minutes", "If you didn't ask for this, ignore this email."
+
+**12.6 Client pages**
+- Login: "Forgot password?" link.
+- `/forgot-password`: email field → always shows "If an account exists for that email, we've sent a link."
+- `/reset-password`: reads the token from the URL `#` part (never reaches server logs; no `searchParams` under Cache Components); new password + confirm with the eye icon; success → `/login` with "Password changed"; bad link → "This link has expired" and a button to request a new one.
+
+**12.7 Deploy and check**
+- Email settings in `server/.env.production` on the VPS; migration runs on deploy.
+- Check: the email arrives (not in spam); reset then log in works; an old or reused link fails; other devices are logged out.
+
 ## Open decisions
 1. AI provider for embeddings and answers. This sets the vector size `N` and is needed before Step 9.
 2. What RAG indexes: notes only, or notes plus ideas and goals?
 3. Save Ask chat history (9.6), or keep each question independent for now?
 4. SSR session (11.1): same-site cookie on `.manovabrain.com`, or Next.js as a middle layer?
+5. Forgot password (12.1): email provider (Resend or other)?
+6. Reset link lifetime: 30 minutes or 1 hour?
+7. After a reset: log out all devices (planned) or only this one?

@@ -1,9 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { goesHomeAfterSave } from "@/lib/note-save";
 import { autoNoteTitle } from "@/lib/note-title";
 import { NoteConflictError, saveNote } from "@/lib/notes-store";
-import type { Note, TextNote, Workspace } from "@/lib/types";
+import type { TextNote, Workspace } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
 import { NoteEditorHeader, type SaveStatus } from "./NoteEditorHeader";
 import { RichTextEditor, type RichTextValue } from "./RichTextEditor";
@@ -20,8 +22,6 @@ interface TextNoteEditorProps {
   initialTags?: string[];
   /** Grey text in the empty writing area. */
   placeholder?: string;
-  /** Runs after each successful save (e.g. the journal goes back to Home). */
-  onSaved?: (note: Note) => void;
 }
 
 /** New text note, or edit `note` (opened from /notes/[id]). */
@@ -31,9 +31,9 @@ export function TextNoteEditor({
   initialTitle,
   initialTags,
   placeholder,
-  onSaved,
 }: TextNoteEditorProps) {
   const { workspace: activeWorkspace } = useWorkspace();
+  const router = useRouter();
   // An existing note stays in its own workspace, whichever one is active.
   const workspace = note?.workspace ?? workspaceProp ?? activeWorkspace;
   const [noteId, setNoteId] = useState<string | undefined>(note?.id);
@@ -74,7 +74,7 @@ export function TextNoteEditor({
       setNoteId(note.id); // later saves update this note instead of creating a new one
       setTitle(finalTitle);
       setStatus("saved");
-      onSaved?.(note);
+      if (goesHomeAfterSave(note)) router.push("/"); // Work notes and journal entries
     } catch (err) {
       setStatus(err instanceof NoteConflictError ? "conflict" : "error");
     }

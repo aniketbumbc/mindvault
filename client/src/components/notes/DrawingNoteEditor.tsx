@@ -1,10 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
+import { goesHomeAfterSave } from "@/lib/note-save";
 import { autoNoteTitle } from "@/lib/note-title";
 import { NoteConflictError, saveNote } from "@/lib/notes-store";
-import type { DrawingNote, Note, Workspace } from "@/lib/types";
+import type { DrawingNote, Workspace } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
 import { NoteEditorHeader, type SaveStatus } from "./NoteEditorHeader";
 
@@ -24,8 +26,6 @@ interface DrawingNoteEditorProps {
   /** New drawings only: starting title and tags (e.g. a journal entry). */
   initialTitle?: string;
   initialTags?: string[];
-  /** Runs after each successful save (e.g. the journal goes back to Home). */
-  onSaved?: (note: Note) => void;
 }
 
 /** New drawing, or edit `note` (opened from /notes/[id]). */
@@ -34,9 +34,9 @@ export function DrawingNoteEditor({
   workspace: workspaceProp,
   initialTitle,
   initialTags,
-  onSaved,
 }: DrawingNoteEditorProps) {
   const { workspace: activeWorkspace } = useWorkspace();
+  const router = useRouter();
   // An existing note stays in its own workspace, whichever one is active.
   const workspace = note?.workspace ?? workspaceProp ?? activeWorkspace;
   // Drawings have no tag box: keep the tags they were saved with (or start with).
@@ -73,7 +73,7 @@ export function DrawingNoteEditor({
       setNoteId(note.id);
       setTitle(finalTitle);
       setStatus("saved");
-      onSaved?.(note);
+      if (goesHomeAfterSave(note)) router.push("/"); // Work notes and journal entries
     } catch (err) {
       setStatus(err instanceof NoteConflictError ? "conflict" : "error");
     }
