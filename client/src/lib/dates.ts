@@ -99,11 +99,17 @@ export function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 
-/** "Good morning" (5–11), "Good afternoon" (12–16), "Good evening" (17–21), "Good night" (22–4), by local time. */
-export function greetingFor(date: Date): string {
+export interface Greeting {
+  emoji: string;
+  /** The words, for screen readers. */
+  label: string;
+}
+
+/** ☀️ morning (5–11), 🌤️ afternoon (12–16), 🌇 evening (17–21), 🌙 night (22–4), by local time. */
+export function greetingFor(date: Date): Greeting {
   const hour = date.getHours();
-  if (hour >= 5 && hour < 12) return "Good morning";
-  if (hour >= 12 && hour < 17) return "Good afternoon";
-  if (hour >= 17 && hour < 22) return "Good evening";
-  return "Good night";
+  if (hour >= 5 && hour < 12) return { emoji: "☀️", label: "Good morning" };
+  if (hour >= 12 && hour < 17) return { emoji: "🌤️", label: "Good afternoon" };
+  if (hour >= 17 && hour < 22) return { emoji: "🌇", label: "Good evening" };
+  return { emoji: "🌙", label: "Good night" };
 }
