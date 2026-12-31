@@ -97,6 +97,15 @@ export const LogOutIcon = makeIcon(
   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
 );
 export const ChevronRightIcon = makeIcon(<path d="m9 6 6 6-6 6" />, { strokeWidth: 1.7 });
+/** Install app: a phone with a down arrow. */
+export const InstallIcon = makeIcon(
+  <>
+    <rect x="6" y="2" width="12" height="20" rx="2.5" />
+    <path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3" />
+  </>,
+);
+/** iOS "Share": a box with an up arrow. */
+export const ShareIcon = makeIcon(<path d="M12 3v12M8 7l4-4 4 4M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1" />);
 export const ChevronLeftIcon = makeIcon(<path d="m15 18-6-6 6-6" />, { strokeWidth: 1.7 });
 export const PinIcon = makeIcon(
   <path d="M12 17v5M9 10.8V4h6v6.8l2.6 2.7a1 1 0 0 1-.7 1.7H7.1a1 1 0 0 1-.7-1.7Z" />,

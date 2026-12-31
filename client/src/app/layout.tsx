@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { ServiceWorker } from "@/components/layout/ServiceWorker";
 import { AuthProvider } from "@/lib/auth-context";
-import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TITLE, BRAND_URL } from "@/lib/brand";
+import { BRAND_APP_BACKGROUND, BRAND_DESCRIPTION, BRAND_NAME, BRAND_TITLE, BRAND_URL } from "@/lib/brand";
 import "./globals.css";
 
 // One font for everything (headings, note text and interface). Variable font: all weights.
@@ -22,6 +23,15 @@ export const metadata: Metadata = {
     description: BRAND_DESCRIPTION,
   },
   twitter: { card: "summary", title: BRAND_TITLE, description: BRAND_DESCRIPTION },
+  // iPhone: "Add to Home Screen" opens full screen, named Manova (icon: app/apple-icon.png).
+  appleWebApp: { capable: true, title: BRAND_NAME, statusBarStyle: "default" },
+};
+
+/** Phone status bar / installed app title bar colour (same navy as the app icon). */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: BRAND_APP_BACKGROUND,
 };
 
 /**
@@ -33,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${jakarta.variable} antialiased`}>
       <body className="font-sans">
         <AuthProvider>{children}</AuthProvider>
+        <ServiceWorker />
       </body>
     </html>
   );

@@ -2,12 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDownIcon, LogOutIcon } from "@/components/icons";
+import { ChevronDownIcon, InstallIcon, LogOutIcon, ShareIcon } from "@/components/icons";
+import { MODAL_PRIMARY_BUTTON, Modal, ModalActions } from "@/components/ui/Modal";
 import { useAuth } from "@/lib/auth-context";
+import { promptInstall, useInstallMode } from "@/lib/install-prompt";
 import { HoverLabel } from "./HoverLabel";
 
 /**
- * Bottom of the sidebar: the signed-in user, with a menu to log out.
+ * Bottom of the sidebar: the signed-in user, with a menu to install the app (when the
+ * browser can) and log out.
  * `compact` (desktop rail): just the avatar, name on hover, menu opens to the right.
  */
 export function UserMenu({ compact = false }: { compact?: boolean }) {
@@ -15,6 +18,8 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [iosHelpOpen, setIosHelpOpen] = useState(false);
+  const installMode = useInstallMode();
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
@@ -34,6 +39,12 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
   }, [open]);
 
   if (!user) return null; // AuthGuard only renders the app when signed in
+
+  function onInstall() {
+    setOpen(false);
+    if (installMode === "prompt") void promptInstall();
+    else setIosHelpOpen(true);
+  }
 
   async function onLogout() {
     setLoggingOut(true);
@@ -55,6 +66,17 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
           <p className="truncate px-3 pt-1.5 pb-2 text-[12px] text-ink-3" title={user.email}>
             {user.email}
           </p>
+          {installMode !== "none" && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={onInstall}
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm text-ink hover:bg-panel"
+            >
+              <InstallIcon size={17} className="text-ink-3" />
+              Install app
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"
@@ -99,6 +121,33 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
           </>
         )}
       </button>
+
+      {/* iPhone / iPad: Safari has no install dialog, so explain the two taps. */}
+      <Modal open={iosHelpOpen} onClose={() => setIosHelpOpen(false)} title="Install Manova" Icon={InstallIcon}>
+        <ol className="mt-3 flex flex-col gap-3 text-sm text-ink-2">
+          <li className="flex items-center gap-3">
+            <span className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-panel text-ink">
+              <ShareIcon size={17} />
+            </span>
+            <span>
+              Tap <strong className="font-semibold text-ink">Share</strong> in Safari&apos;s toolbar.
+            </span>
+          </li>
+          <li className="flex items-center gap-3">
+            <span className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-panel text-ink">
+              <InstallIcon size={17} />
+            </span>
+            <span>
+              Choose <strong className="font-semibold text-ink">Add to Home Screen</strong>, then tap Add.
+            </span>
+          </li>
+        </ol>
+        <ModalActions>
+          <button type="button" onClick={() => setIosHelpOpen(false)} className={MODAL_PRIMARY_BUTTON}>
+            Got it
+          </button>
+        </ModalActions>
+      </Modal>
     </div>
   );
 }
