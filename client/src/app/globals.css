@@ -1,5 +1,33 @@
 @import "tailwindcss";
 
+/* Hand cursor on everything clickable (Tailwind v4 gives buttons the arrow by default).
+   In the base layer, so a cursor-* class on an element still wins. */
+@layer base {
+  button,
+  [role="button"],
+  [role="checkbox"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  a[href],
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="date"],
+  input[type="color"],
+  input[type="file"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: default;
+  }
+}
+
 /*
  * Accent colours follow the active workspace. They are CSS variables so a
  * `data-workspace` attribute can swap them; everything else is fixed.
