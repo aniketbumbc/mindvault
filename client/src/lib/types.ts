@@ -9,11 +9,6 @@ export interface User {
 
 /* ---------- Personal workspace ---------- */
 
-export interface JournalSummary {
-  prompt: string;
-  lastEntry: string; // e.g. "yesterday"
-}
-
 /** A Personal goal: a name, ticked off when done. */
 export interface Goal {
   id: string;
@@ -50,7 +45,6 @@ export interface Idea {
 
 export interface PersonalHomeData {
   dateLabel: string;
-  journal: JournalSummary;
 }
 
 /* ---------- Notes ---------- */

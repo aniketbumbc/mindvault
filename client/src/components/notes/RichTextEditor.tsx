@@ -18,7 +18,11 @@ export interface RichTextValue {
 interface RichTextEditorProps {
   initialContent?: JSONContent;
   onChange: (value: RichTextValue) => void;
+  /** Grey text shown while the note is empty. */
+  placeholder?: string;
 }
+
+const DEFAULT_PLACEHOLDER = "Start writing…";
 
 /**
  * Formatted text editor: toolbar + writing area.
@@ -31,23 +35,23 @@ interface RichTextEditorProps {
  */
 export function RichTextEditor(props: RichTextEditorProps) {
   return (
-    <Suspense fallback={<EditorPlaceholder />}>
+    <Suspense fallback={<EditorPlaceholder placeholder={props.placeholder} />}>
       <BrowserRichTextEditor {...props} />
     </Suspense>
   );
 }
 
 /** Same shape as the editor (toolbar strip + empty writing area) so nothing jumps. */
-function EditorPlaceholder() {
+function EditorPlaceholder({ placeholder = DEFAULT_PLACEHOLDER }: { placeholder?: string }) {
   return (
     <div className="flex flex-1 flex-col" aria-hidden="true">
       <div className="sticky top-14 z-10 h-12 flex-none border-b border-line bg-bg" />
-      <div className="rich-text text-ink-3">Start writing…</div>
+      <div className="rich-text text-ink-3">{placeholder}</div>
     </div>
   );
 }
 
-function BrowserRichTextEditor({ initialContent, onChange }: RichTextEditorProps) {
+function BrowserRichTextEditor({ initialContent, onChange, placeholder = DEFAULT_PLACEHOLDER }: RichTextEditorProps) {
   use(browser("The editor (Tiptap) creates a random id on its first render."));
 
   const editor = useEditor({
@@ -62,7 +66,7 @@ function BrowserRichTextEditor({ initialContent, onChange }: RichTextEditorProps
       }),
       TaskList,
       TaskItem.configure({ nested: true }),
-      Placeholder.configure({ placeholder: "Start writing…" }),
+      Placeholder.configure({ placeholder }),
     ],
     editorProps: {
       attributes: { class: "rich-text", "aria-label": "Note body" },

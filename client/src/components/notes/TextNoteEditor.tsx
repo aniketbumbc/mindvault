@@ -3,24 +3,36 @@
 import { useState, type ReactNode } from "react";
 import { autoNoteTitle } from "@/lib/note-title";
 import { NoteConflictError, saveNote } from "@/lib/notes-store";
-import type { TextNote } from "@/lib/types";
+import type { TextNote, Workspace } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
 import { NoteEditorHeader, type SaveStatus } from "./NoteEditorHeader";
 import { RichTextEditor, type RichTextValue } from "./RichTextEditor";
 
 const EMPTY: RichTextValue = { json: { type: "doc", content: [] }, text: "" };
 
+interface TextNoteEditorProps {
+  /** Edit this saved note (opened from /notes/[id]); omit for a new note. */
+  note?: TextNote;
+  /** New notes only: save into this workspace instead of the active one. */
+  workspace?: Workspace;
+  /** New notes only: starting title and tags. */
+  initialTitle?: string;
+  initialTags?: string[];
+  /** Grey text in the empty writing area. */
+  placeholder?: string;
+}
+
 /** New text note, or edit `note` (opened from /notes/[id]). */
-export function TextNoteEditor({ note }: { note?: TextNote }) {
+export function TextNoteEditor({ note, workspace: workspaceProp, initialTitle, initialTags, placeholder }: TextNoteEditorProps) {
   const { workspace: activeWorkspace } = useWorkspace();
   // An existing note stays in its own workspace, whichever one is active.
-  const workspace = note?.workspace ?? activeWorkspace;
+  const workspace = note?.workspace ?? workspaceProp ?? activeWorkspace;
   const [noteId, setNoteId] = useState<string | undefined>(note?.id);
-  const [title, setTitle] = useState(note?.title ?? "");
+  const [title, setTitle] = useState(note?.title ?? initialTitle ?? "");
   const [content, setContent] = useState<RichTextValue>(
     note ? { json: note.content, text: note.plainText ?? "" } : EMPTY,
   );
-  const [tagsText, setTagsText] = useState(note?.tags.join(", ") ?? "");
+  const [tagsText, setTagsText] = useState((note?.tags ?? initialTags ?? []).join(", "));
   const [status, setStatus] = useState<SaveStatus>(note ? "saved" : "idle");
 
   // Any edit after a save marks the note as unsaved again.
@@ -65,12 +77,13 @@ export function TextNoteEditor({ note }: { note?: TextNote }) {
         onTitleChange={edit(setTitle)}
         status={status}
         onSave={save}
-        canSave={Boolean(title.trim() || content.text.trim())}
+        // A pre-filled title alone (journal) isn't enough to save: write something first.
+        canSave={Boolean(content.text.trim() || (title.trim() && title !== initialTitle))}
         noteId={noteId}
         bookmarked={note?.bookmarked}
       />
       <RichTextEditorLayout>
-        <RichTextEditor initialContent={note?.content} onChange={edit(setContent)} />
+        <RichTextEditor initialContent={note?.content} onChange={edit(setContent)} placeholder={placeholder} />
       </RichTextEditorLayout>
       <div className="mx-auto w-full max-w-[760px] px-4 pb-6 md:px-8">
         <label className="flex items-center gap-3 border-t border-line pt-4 text-sm text-ink-3">

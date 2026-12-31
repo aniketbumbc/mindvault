@@ -14,10 +14,6 @@ export const askSuggestions = [
 
 export const personalHome: PersonalHomeData = {
   dateLabel: "Tuesday 15 December",
-  journal: {
-    prompt: "What gave you energy today, and what drained it?",
-    lastEntry: "yesterday",
-  },
 };
 
 export const personalAskSuggestions = [
