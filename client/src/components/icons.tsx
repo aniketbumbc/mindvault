@@ -97,6 +97,14 @@ export const LogOutIcon = makeIcon(
   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
 );
 export const ChevronRightIcon = makeIcon(<path d="m9 6 6 6-6 6" />, { strokeWidth: 1.7 });
+/** Information: "i" in a circle. */
+export const InfoIcon = makeIcon(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8h.01" />
+  </>,
+  { strokeWidth: 1.8 },
+);
 /** Install app: a phone with a down arrow. */
 export const InstallIcon = makeIcon(
   <>

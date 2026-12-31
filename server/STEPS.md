@@ -181,7 +181,7 @@ Today pages render their data in the browser: the access token lives only in bro
 ## Step 12: Forgot password
 Users who forget their password get a one-time link by email and set a new one. Nothing sends email yet, so this step adds that first.
 
-Flow: login page → "Forgot password?" → enter email → email with a link (30 min) → `manovabrain.com/reset-password#token=…` → new password → logged out everywhere → log in.
+Flow: login page → "Forgot password?" → enter email → email with a link (10 min) → `manovabrain.com/reset-password#token=…` → new password → logged out everywhere → log in.
 
 **12.1 Email setup**
 - Email provider (suggested: Resend; or Postmark, Brevo, AWS SES).
@@ -203,7 +203,7 @@ Flow: login page → "Forgot password?" → enter email → email with a link (3
 - 400 "This link is invalid or has expired" otherwise.
 
 **12.5 Email**
-- Short Manova email: "Reset password" button, "expires in 30 minutes", "If you didn't ask for this, ignore this email."
+- Short Manova email: "Reset password" button, "expires in 10 minutes", "If you didn't ask for this, ignore this email."
 
 **12.6 Client pages**
 - Login: "Forgot password?" link.
@@ -220,5 +220,5 @@ Flow: login page → "Forgot password?" → enter email → email with a link (3
 3. Save Ask chat history (9.6), or keep each question independent for now?
 4. SSR session (11.1): same-site cookie on `.manovabrain.com`, or Next.js as a middle layer?
 5. Forgot password (12.1): email provider (Resend or other)?
-6. Reset link lifetime: 30 minutes or 1 hour?
+6. Reset link lifetime: decided, 10 minutes (`PASSWORD_RESET_EXPIRE_MINUTES`).
 7. After a reset: log out all devices (planned) or only this one?

@@ -25,6 +25,16 @@ class LoginIn(BaseModel):
     password: Annotated[str, StringConstraints(min_length=1, max_length=128)]
 
 
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    # The token from the email link (secrets.token_urlsafe(32) is 43 characters).
+    token: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+    new_password: Password  # same rules as sign-up
+
+
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"

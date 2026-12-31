@@ -65,3 +65,16 @@ def new_refresh_token() -> str:
 def hash_refresh_token(token: str) -> str:
     """SHA-256 hex (64 chars), stored in refresh_tokens.token_hash."""
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+# --- Password reset tokens ----------------------------------------------------
+
+
+def new_reset_token() -> str:
+    """A random token for the reset link in the email (never stored as is)."""
+    return secrets.token_urlsafe(32)
+
+
+def hash_reset_token(token: str) -> str:
+    """SHA-256 hex (64 chars), stored in password_reset_tokens.token_hash."""
+    return hashlib.sha256(token.encode()).hexdigest()

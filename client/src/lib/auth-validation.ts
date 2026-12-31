@@ -1,5 +1,5 @@
 /**
- * Form checks for login and sign-up. They mirror the API's rules
+ * Form checks for login, sign-up and password reset. They mirror the API's rules
  * (server/app/schemas/auth.py), so most mistakes show before a request is sent.
  * The API still validates everything.
  */
@@ -37,5 +37,22 @@ export function validateSignup(values: { name: string; email: string; password: 
   if (values.password.length < PASSWORD_MIN || values.password.length > PASSWORD_MAX) {
     errors.password = `Use ${PASSWORD_MIN}–${PASSWORD_MAX} characters`;
   }
+  return errors;
+}
+
+export function validateForgotPassword(values: { email: string }) {
+  const errors: FieldErrors<"email"> = {};
+  const email = emailError(values.email);
+  if (email) errors.email = email;
+  return errors;
+}
+
+export function validateResetPassword(values: { password: string; confirm: string }) {
+  const errors: FieldErrors<"password" | "confirm"> = {};
+  if (values.password.length < PASSWORD_MIN || values.password.length > PASSWORD_MAX) {
+    errors.password = `Use ${PASSWORD_MIN}–${PASSWORD_MAX} characters`;
+  }
+  if (!values.confirm) errors.confirm = "Enter the new password again";
+  else if (values.confirm !== values.password) errors.confirm = "The passwords don't match";
   return errors;
 }

@@ -1,11 +1,19 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, Cookie, HTTPException, Response, status
 from fastapi.responses import JSONResponse
 
 from app.db import SessionDep
-from app.schemas.auth import LoginIn, RegisterIn, TokenOut, UserOut
+from app.schemas.auth import (
+    ForgotPasswordIn,
+    LoginIn,
+    RegisterIn,
+    ResetPasswordIn,
+    TokenOut,
+    UserOut,
+)
 from app.services import auth as auth_service
+from app.services import password_reset as password_reset_service
 from app.services.cookies import (
     REFRESH_COOKIE_NAME,
     clear_refresh_cookie,
@@ -101,3 +109,44 @@ async def logout(
         await session.commit()
 
     clear_refresh_cookie(response)
+
+
+@router.post("/forgot-password", status_code=status.HTTP_204_NO_CONTENT)
+async def forgot_password(
+    data: ForgotPasswordIn, session: SessionDep, background: BackgroundTasks
+) -> None:
+    """Email a one-time reset link (valid PASSWORD_RESET_EXPIRE_MINUTES).
+
+    Always 204, whether or not the account exists, so it can't be used to find out
+    which emails have accounts. The email is sent after the response.
+    """
+    request = await password_reset_service.request_reset(session, data.email)
+    if request is None:
+        return
+
+    await session.commit()  # the link must exist before the email goes out
+    background.add_task(password_reset_service.send_reset_email, request)
+
+
+@router.post(
+    "/reset-password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={400: {"description": "The link is invalid, already used or expired"}},
+)
+async def reset_password(data: ResetPasswordIn, session: SessionDep) -> None:
+    """Set a new password with the token from the reset email.
+
+    The link works once. Every device is logged out; the user logs in again with
+    the new password (POST /auth/login).
+    """
+    try:
+        await password_reset_service.reset_password(
+            session, data.token, data.new_password
+        )
+    except password_reset_service.InvalidResetTokenError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This link is invalid or has expired",
+        ) from exc
+
+    await session.commit()

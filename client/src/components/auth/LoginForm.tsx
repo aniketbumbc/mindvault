@@ -13,11 +13,13 @@ import { AuthField, AuthMessage } from "./AuthField";
 interface LoginFormProps {
   /** Came here right after creating an account. */
   registered?: boolean;
+  /** Came here right after resetting the password. */
+  passwordReset?: boolean;
   /** Same-site path to return to after logging in (checked by the page). */
   next?: string;
 }
 
-export function LoginForm({ registered = false, next }: LoginFormProps) {
+export function LoginForm({ registered = false, passwordReset = false, next }: LoginFormProps) {
   const router = useRouter();
   const { login } = useAuth();
   const [email, setEmail] = useState("");
@@ -57,6 +59,9 @@ export function LoginForm({ registered = false, next }: LoginFormProps) {
       {registered && !formError && (
         <AuthMessage kind="notice">Account created. Log in to continue.</AuthMessage>
       )}
+      {passwordReset && !formError && (
+        <AuthMessage kind="notice">Password changed. Log in with your new password.</AuthMessage>
+      )}
       {formError && <AuthMessage kind="error">{formError}</AuthMessage>}
 
       <AuthField
@@ -74,6 +79,11 @@ export function LoginForm({ registered = false, next }: LoginFormProps) {
         name="password"
         type="password"
         autoComplete="current-password"
+        labelAside={
+          <Link href="/forgot-password" className="text-[12px] font-medium text-accent hover:underline">
+            Forgot password?
+          </Link>
+        }
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         error={errors.password}

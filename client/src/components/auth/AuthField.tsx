@@ -1,19 +1,21 @@
 "use client";
 
 import { useState, type ComponentProps, type ReactNode } from "react";
-import { EyeIcon, EyeOffIcon } from "@/components/icons";
+import { EyeIcon, EyeOffIcon, InfoIcon } from "@/components/icons";
 
 interface AuthFieldProps extends ComponentProps<"input"> {
   label: string;
   error?: string;
   hint?: string;
+  /** Shown at the right end of the label row (e.g. "Forgot password?"). */
+  labelAside?: ReactNode;
 }
 
 /**
  * Labelled input for the login and sign-up forms, with an error or hint below.
  * Password fields get an eye button to show or hide what was typed.
  */
-export function AuthField({ label, error, hint, id, type, ...props }: AuthFieldProps) {
+export function AuthField({ label, error, hint, labelAside, id, type, ...props }: AuthFieldProps) {
   const [showPassword, setShowPassword] = useState(false);
   const inputId = id ?? props.name;
   const noteId = `${inputId}-note`;
@@ -22,9 +24,12 @@ export function AuthField({ label, error, hint, id, type, ...props }: AuthFieldP
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="text-[12px] font-medium text-ink-2">
-        {label}
-      </label>
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={inputId} className="text-[12px] font-medium text-ink-2">
+          {label}
+        </label>
+        {labelAside}
+      </div>
       <div className="relative">
         <input
           id={inputId}
@@ -58,16 +63,22 @@ export function AuthField({ label, error, hint, id, type, ...props }: AuthFieldP
   );
 }
 
-/** A message above the form: an error from the server, or a notice. */
+/** A message above the form: an error from the server, or a notice (dark purple, with an info icon). */
 export function AuthMessage({ kind, children }: { kind: "error" | "notice"; children: ReactNode }) {
+  if (kind === "error") {
+    return (
+      <p role="alert" className="rounded-[10px] bg-star/10 px-3.5 py-2.5 text-[12px] text-star">
+        {children}
+      </p>
+    );
+  }
   return (
-    <p
-      role={kind === "error" ? "alert" : "status"}
-      className={`rounded-[10px] px-3.5 py-2.5 text-[12px] ${
-        kind === "error" ? "bg-star/10 text-star" : "bg-accent/10 text-accent-strong"
-      }`}
+    <div
+      role="status"
+      className="flex items-start gap-3 rounded-[14px] border border-[#7b5cff]/20 bg-[#7b5cff]/[0.07] px-4 py-3.5 text-sm leading-relaxed text-[#2e1f6b]"
     >
-      {children}
-    </p>
+      <InfoIcon size={18} className="mt-[3px] flex-none text-[#5b3fd6]" />
+      <p className="min-w-0">{children}</p>
+    </div>
   );
 }

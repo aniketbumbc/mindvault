@@ -63,5 +63,23 @@ class Settings(BaseSettings):
             origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
         ]
 
+    # Web app address: builds links in emails (e.g. the password reset link)
+    app_url: str = "http://localhost:3000"
+
+    # Email (Resend). Without an API key, emails are written to the server log instead
+    # of being sent (local development).
+    email_api_key: str = ""
+    email_from: str = "Manova <no-reply@manovabrain.com>"
+    # Public site that hosts images used in emails (the logo). Mail apps can't load
+    # localhost, so emails sent from a local server still use the live site's logo.
+    email_assets_url: str = "https://manovabrain.com"
+
+    # Password reset links stop working after this long
+    password_reset_expire_minutes: int = 10
+
+    @property
+    def email_enabled(self) -> bool:
+        return bool(self.email_api_key)
+
 
 settings = Settings()

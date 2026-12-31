@@ -88,3 +88,23 @@ export async function logout(): Promise<void> {
     setAccessToken(null);
   }
 }
+
+/** How long a reset link works. Keep in step with PASSWORD_RESET_EXPIRE_MINUTES on the server. */
+export const RESET_LINK_MINUTES = 10;
+
+/**
+ * Forgot password: ask for a reset link by email. The server answers the same way
+ * whether or not the account exists, so this always "succeeds".
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  await apiFetch("/auth/forgot-password", { method: "POST", body: { email }, auth: false });
+}
+
+/** Set a new password with the token from the reset link. 400 = invalid, used or expired link. */
+export async function resetPassword(token: string, newPassword: string): Promise<void> {
+  await apiFetch("/auth/reset-password", {
+    method: "POST",
+    body: { token, new_password: newPassword },
+    auth: false,
+  });
+}
