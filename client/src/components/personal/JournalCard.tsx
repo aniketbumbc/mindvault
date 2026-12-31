@@ -5,21 +5,21 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDownIcon, FileIcon, MoonIcon, PencilIcon, ShapesIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { dayHeading } from "@/lib/dates";
-import { JOURNAL_PROMPT, listJournalEntries } from "@/lib/journal";
+import { listJournalEntries } from "@/lib/journal";
 import { notePreview } from "@/components/notes/NoteListItem";
 import { SectionLoader } from "@/components/layout/AppLoader";
 import type { Note } from "@/lib/types";
 import { DashboardCard } from "./DashboardCard";
 
-/** Entries shown in the card (about 4 fit; the rest scroll). */
-const SHOWN = 5;
+/** Entries loaded into the card: 4 are visible (52px rows → 208px), the rest scroll (scrollbar hidden). */
+const LOADED = 20;
 
 const ENTRY_OPTIONS = [
   { href: "/notes/new/journal", title: "Write", description: "Answer the prompt in words", Icon: FileIcon },
   { href: "/notes/new/journal/drawing", title: "Draw", description: "Sketch today on a canvas", Icon: ShapesIcon },
 ];
 
-/** Today's prompt, a Write/Draw button, and the latest journal entries. */
+/** The latest journal entries and a Write/Draw button. */
 export function JournalCard() {
   // null until loaded; then the newest entries (maybe none).
   const [entries, setEntries] = useState<Note[] | null>(null);
@@ -27,7 +27,7 @@ export function JournalCard() {
 
   useEffect(() => {
     let cancelled = false;
-    listJournalEntries(SHOWN)
+    listJournalEntries(LOADED)
       .then((notes) => {
         if (cancelled) return;
         setToday(new Date());
@@ -44,16 +44,13 @@ export function JournalCard() {
 
   return (
     <DashboardCard title="Journal" Icon={MoonIcon} footer={<EntryMenu />}>
-      <p className="text-[12px] text-ink-2">Today&apos;s prompt</p>
-      <p className="mt-1.5 font-serif text-[20px] leading-snug text-ink italic md:text-2xl">{JOURNAL_PROMPT}</p>
-
-      <h3 className="mt-5 mb-2 text-[12px] text-ink-2">Recent entries</h3>
+      <h3 className="mb-2 text-[12px] text-ink-2">Recent entries</h3>
       {entries === null ? (
         <SectionLoader label="Loading journal" />
       ) : entries.length === 0 ? (
         <p className="text-sm text-ink-3">No entries yet. Write or draw your first one.</p>
       ) : (
-        <ul className="-mx-2 max-h-[176px] overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ul className="-mx-2 max-h-[208px] overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {entries.map((note) => (
             <li key={note.id}>
               <JournalEntryRow note={note} today={today} />
@@ -78,8 +75,8 @@ function JournalEntryRow({ note, today }: { note: Note; today: Date | null }) {
         <Icon size={16} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-medium text-ink">{renamed ? note.title : day}</span>
-        <span className="block truncate text-xs text-ink-3">
+        <span className="block truncate text-[13px] leading-5 font-medium text-ink">{renamed ? note.title : day}</span>
+        <span className="block truncate text-xs leading-4 text-ink-3">
           {renamed && day ? `${day} · ${preview}` : preview}
         </span>
       </span>
