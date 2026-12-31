@@ -50,7 +50,7 @@ export function LoginForm({ registered = false, next }: LoginFormProps) {
       {/* Stays up until Home replaces this page */}
       {submitting && <FullPageLoader label="Logging in…" />}
       <div>
-        <h1 className="text-[24px] font-bold tracking-[-0.02em] text-ink">Welcome To Manova App</h1>
+        <h1 className="text-[24px] font-bold tracking-[-0.02em] text-ink">Welcome Back</h1>
         <p className="mt-1 text-sm text-ink-3">Log in to continue to your universe.</p>
       </div>
 
