@@ -11,6 +11,7 @@ import { useWorkspace } from "@/lib/workspace-context";
 import { AskComposer } from "./AskComposer";
 import { AskEmptyState } from "./AskEmptyState";
 import { ChatMessage } from "./ChatMessage";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const WORKSPACE_LABEL = { work: "Work", personal: "Personal" } as const;
 
@@ -73,7 +74,7 @@ export function AskChat({ initialQuestion }: { initialQuestion?: string }) {
       <header className="flex-none border-b border-line px-4 pt-5 pb-4 md:px-10 md:pt-7">
         <Breadcrumb items={[WORKSPACE_LABEL[workspace], "Ask"]} />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-[27px] leading-none font-semibold tracking-[-0.02em] text-ink md:text-[32px]">Ask</h1>
+          <PageTitle emoji="💬">Ask</PageTitle>
           <div className="flex items-center gap-2">
             <SegmentedControl options={SCOPES} value={scope} onChange={setScope} />
             {messages.length > 0 && (

@@ -9,6 +9,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { GoalForm } from "./GoalForm";
 import { GoalItem } from "./GoalItem";
 import { useGoals } from "./useGoals";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 type Tab = "active" | "done" | "all";
 
@@ -34,9 +35,7 @@ export function GoalsPage() {
       <div className="mx-auto mt-6 max-w-[760px] md:mt-10">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-7">
           <div>
-            <h1 className="text-[32px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
-              Goals
-            </h1>
+            <PageTitle emoji="🎯">Goals</PageTitle>
             <p className="mt-2 text-sm text-ink-3">What you&apos;re working towards. Tick a goal off when it&apos;s done.</p>
           </div>
           {!creating && (

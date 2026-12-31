@@ -7,6 +7,7 @@ import { Breadcrumb } from "@/components/personal/Breadcrumb";
 import { listBookmarks, setNoteBookmark } from "@/lib/notes-store";
 import type { Note } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const WORKSPACE_LABEL = { work: "Work", personal: "Personal" } as const;
 
@@ -44,9 +45,7 @@ export function BookmarkList() {
       <Breadcrumb items={[WORKSPACE_LABEL[workspace], "Bookmarks"]} />
       <div className="mx-auto mt-6 max-w-[1100px] md:mt-10">
         <header className="mb-6 flex items-end justify-between gap-4 md:mb-7">
-          <h1 className="text-[32px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
-            Bookmarks
-          </h1>
+          <PageTitle emoji="🔖">Bookmarks</PageTitle>
           {notes && notes.length > 0 && (
             <p className="pb-1.5 text-sm text-ink-3">
               {notes.length} {notes.length === 1 ? "note" : "notes"}

@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { BIN_RETENTION_DAYS, deleteNoteForever, listBin, restoreNote } from "@/lib/notes-store";
 import type { Note } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const WORKSPACE_LABEL = { work: "Work", personal: "Personal" } as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -76,7 +77,7 @@ export function BinList() {
       <Breadcrumb items={[WORKSPACE_LABEL[workspace], "Bin"]} />
       <div className="mx-auto mt-6 max-w-[800px] md:mt-10">
         <header className="mb-2 flex items-end justify-between gap-4">
-          <h1 className="text-[32px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">Bin</h1>
+          <PageTitle emoji="🗑️">Bin</PageTitle>
           {notes && notes.length > 0 && (
             <button
               type="button"

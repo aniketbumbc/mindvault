@@ -13,6 +13,7 @@ import { DayView } from "./DayView";
 import { MonthView } from "./MonthView";
 import { DEFAULT_FILTERS, TimelineFilters, type TimelineFilterState } from "./TimelineFilters";
 import { WeekView } from "./WeekView";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const WORKSPACE_LABEL = { work: "Work", personal: "Personal" } as const;
 
@@ -88,9 +89,7 @@ export function Timeline() {
       <Breadcrumb items={[WORKSPACE_LABEL[workspace], "Timeline"]} />
       <div className="mx-auto mt-6 max-w-[860px] md:mt-10">
         <header className="mb-6 md:mb-7">
-          <h1 className="text-[32px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
-            Timeline
-          </h1>
+          <PageTitle emoji="🗓️">Timeline</PageTitle>
           <p className="mt-2 text-sm text-ink-3">Everything you&apos;ve captured, day by day.</p>
         </header>
 

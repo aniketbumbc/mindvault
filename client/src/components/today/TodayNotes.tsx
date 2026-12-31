@@ -8,6 +8,7 @@ import { Breadcrumb } from "@/components/personal/Breadcrumb";
 import { listNotesOn, setNoteBookmark } from "@/lib/notes-store";
 import type { Note } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 const WORKSPACE_LABEL = { work: "Work", personal: "Personal" } as const;
 
@@ -44,9 +45,7 @@ export function TodayNotes() {
             <p className="h-4 text-[12px] text-ink-3">
               {data?.day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
             </p>
-            <h1 className="mt-1.5 text-[32px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
-              Today
-            </h1>
+            <PageTitle emoji="📅" className="mt-1.5">Today</PageTitle>
           </div>
           {data && data.notes.length > 0 && (
             <p className="pb-1.5 text-sm text-ink-3">
