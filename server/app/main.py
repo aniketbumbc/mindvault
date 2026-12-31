@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.db import engine
-from app.routers import auth, goals, health, ideas, lists, me, notes, stats
+from app.routers import auth, goals, health, ideas, lists, me, notes, search, stats
 from app.services.trash_cleanup import run_trash_cleanup
 
 
@@ -50,3 +50,4 @@ app.include_router(stats.router)
 app.include_router(goals.router)
 app.include_router(ideas.router)
 app.include_router(lists.router)
+app.include_router(search.router)

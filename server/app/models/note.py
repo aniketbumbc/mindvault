@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Computed,
     DateTime,
     ForeignKey,
     Index,
@@ -13,13 +14,21 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
 
 WORKSPACES = ("work", "personal")
 NOTE_KINDS = ("text", "drawing")
+
+# Full-text search: title counts most (A), then tags (B), then the note's text (C).
+# notes_tags_text() is an IMMUTABLE array_to_string, created in the migration.
+SEARCH_VECTOR_SQL = (
+    "setweight(to_tsvector('english', title), 'A') || "
+    "setweight(to_tsvector('english', notes_tags_text(tags::text[])), 'B') || "
+    "setweight(to_tsvector('english', plain_text), 'C')"
+)
 
 
 class Note(Base):
@@ -51,6 +60,13 @@ class Note(Base):
         ),
         # Tag filter: tags @> ARRAY['x']
         Index("ix_notes_tags", "tags", postgresql_using="gin"),
+        # Search (active notes only)
+        Index(
+            "ix_notes_search",
+            "search",
+            postgresql_using="gin",
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -77,3 +93,7 @@ class Note(Base):
     )
     # Empty = active; set = in the trash (emptied automatically after 30 days)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Filled by Postgres (never written by the app); deferred so normal reads skip it
+    search: Mapped[str] = mapped_column(
+        TSVECTOR, Computed(SEARCH_VECTOR_SQL, persisted=True), deferred=True
+    )

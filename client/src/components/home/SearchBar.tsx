@@ -1,16 +1,248 @@
-import { SearchIcon } from "@/components/icons";
+"use client";
 
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { FileIcon, SearchIcon, ShapesIcon } from "@/components/icons";
+import { relativeTime } from "@/lib/dates";
+import { searchNotes, snippetParts, type SearchHit } from "@/lib/notes-store";
+import { useWorkspace } from "@/lib/workspace-context";
+
+const DEBOUNCE_MS = 250;
+const MAX_RESULTS = 8;
+
+type Status = "idle" | "loading" | "done" | "error";
+
+/**
+ * Type to search the active space's notes (title, tags and text). Results drop down under the box:
+ * ↑/↓ to move, Enter to open, Esc to close. ⌘K / Ctrl+K focuses the box from anywhere.
+ */
 export function SearchBar() {
+  const router = useRouter();
+  const { workspace } = useWorkspace();
+  const listId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SearchHit[]>([]);
+  const [status, setStatus] = useState<Status>("idle");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  // When the results arrived: "5 min ago" labels are worked out from this, not during render.
+  const [now, setNow] = useState<Date | null>(null);
+
+  const trimmed = query.trim();
+
+  // Search after a short pause; a newer query cancels the older request.
+  useEffect(() => {
+    if (!trimmed) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      setStatus("loading");
+      searchNotes(trimmed, { workspace, limit: MAX_RESULTS, signal: controller.signal }).then(
+        (hits) => {
+          setResults(hits);
+          setActive(0);
+          setNow(new Date());
+          setStatus("done");
+        },
+        () => {
+          if (!controller.signal.aborted) setStatus("error");
+        },
+      );
+    }, DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [trimmed, workspace]);
+
+  // ⌘K / Ctrl+K: focus this box if it's the one on screen (desktop top bar or mobile Home header).
+  useEffect(() => {
+    function onKey(e: globalThis.KeyboardEvent) {
+      if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey)) return;
+      const input = inputRef.current;
+      if (!input || input.offsetParent === null) return; // hidden at this screen size
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Close when clicking anywhere outside the box.
+  useEffect(() => {
+    if (!open) return;
+    function onPointer(e: PointerEvent) {
+      if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointer);
+    return () => document.removeEventListener("pointerdown", onPointer);
+  }, [open]);
+
+  function change(value: string) {
+    setQuery(value);
+    setOpen(true);
+    if (!value.trim()) {
+      setResults([]);
+      setStatus("idle");
+    }
+  }
+
+  function openNote(hit: SearchHit) {
+    setOpen(false);
+    setQuery("");
+    setResults([]);
+    setStatus("idle");
+    inputRef.current?.blur();
+    router.push(`/notes/${hit.id}`);
+  }
+
+  function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Escape") {
+      if (open && trimmed) setOpen(false);
+      else inputRef.current?.blur();
+      return;
+    }
+    if (!results.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      setOpen(true);
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setActive((i) => (i + step + results.length) % results.length);
+    } else if (e.key === "Enter" && open) {
+      e.preventDefault();
+      openNote(results[active] ?? results[0]);
+    }
+  }
+
+  const showList = open && trimmed !== "" && status !== "idle";
+  const showResults = showList && results.length > 0 && status !== "error";
+  const optionId = (i: number) => `${listId}-${i}`;
+
   return (
-    <label className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full border border-line bg-card px-4 shadow-card text-sm text-ink-3 md:w-[340px] md:flex-none">
-      <SearchIcon size={18} strokeWidth={1.7} />
-      <input
-        type="search"
-        placeholder="Search notes, projects…"
-        aria-label="Search notes and projects"
-        className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3 md:text-sm"
-      />
-      <kbd className="hidden rounded-full bg-panel px-2.5 py-1 font-sans text-xs text-ink-2 md:inline">⌘ K</kbd>
-    </label>
+    <div ref={boxRef} className="relative min-w-0 flex-1 md:w-[340px] md:flex-none">
+      <label className="flex h-12 items-center gap-3 rounded-full border border-line bg-card px-4 text-sm text-ink-3 shadow-card focus-within:border-accent/50">
+        <SearchIcon size={18} strokeWidth={1.7} />
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onChange={(e) => change(e.target.value)}
+          onFocus={() => setOpen(true)}
+          onKeyDown={onKeyDown}
+          placeholder="Search notes…"
+          aria-label="Search notes"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={showList}
+          aria-controls={listId}
+          aria-activedescendant={showResults ? optionId(active) : undefined}
+          autoComplete="off"
+          spellCheck={false}
+          className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3 md:text-sm [&::-webkit-search-cancel-button]:cursor-pointer"
+        />
+        {status === "loading" ? (
+          <span
+            aria-hidden="true"
+            className="h-4 w-4 flex-none animate-spin rounded-full border-2 border-accent/25 border-t-accent"
+          />
+        ) : (
+          !query && (
+            <kbd className="hidden rounded-full bg-panel px-2.5 py-1 font-sans text-xs text-ink-2 md:inline">⌘ K</kbd>
+          )
+        )}
+      </label>
+
+      {showList && (
+        <div className="absolute top-full right-0 left-0 z-30 mt-2 overflow-hidden rounded-[20px] border border-line bg-card shadow-raised md:left-auto md:w-[420px]">
+          {status === "error" ? (
+            <p className="px-4 py-5 text-center text-sm text-ink-3">Couldn&apos;t search. Check your connection.</p>
+          ) : status === "done" && results.length === 0 ? (
+            <p className="px-4 py-5 text-center text-sm text-ink-3">
+              No notes match &ldquo;<span className="font-medium text-ink-2">{trimmed}</span>&rdquo;
+            </p>
+          ) : null}
+
+          <ul id={listId} role="listbox" aria-label="Search results" className="max-h-[420px] overflow-y-auto p-1.5">
+            {showResults &&
+              results.map((hit, i) => (
+                <ResultRow
+                  key={hit.id}
+                  id={optionId(i)}
+                  hit={hit}
+                  now={now}
+                  active={i === active}
+                  onHover={() => setActive(i)}
+                  onPick={() => openNote(hit)}
+                />
+              ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Screen readers: say how many results came back. */}
+      <span className="sr-only" role="status" aria-live="polite">
+        {showList && status === "done" ? `${results.length} ${results.length === 1 ? "result" : "results"}` : ""}
+      </span>
+    </div>
+  );
+}
+
+function ResultRow({
+  id,
+  hit,
+  now,
+  active,
+  onHover,
+  onPick,
+}: {
+  id: string;
+  hit: SearchHit;
+  now: Date | null;
+  active: boolean;
+  onHover: () => void;
+  onPick: () => void;
+}) {
+  const Icon = hit.kind === "drawing" ? ShapesIcon : FileIcon;
+  return (
+    <li
+      id={id}
+      role="option"
+      aria-selected={active}
+      onPointerMove={onHover}
+      // pointerdown, not click: picks before the input loses focus.
+      onPointerDown={(e) => {
+        e.preventDefault();
+        onPick();
+      }}
+      className={`flex cursor-pointer items-start gap-3 rounded-[14px] px-3 py-2.5 ${active ? "bg-accent/10" : ""}`}
+    >
+      <span className="mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-accent/12 text-accent">
+        <Icon size={16} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline gap-2">
+          <span className="truncate text-sm font-semibold text-ink">{hit.title || "Untitled"}</span>
+          {now && <span className="ml-auto flex-none text-[11px] text-ink-3">{relativeTime(hit.createdAt, now)}</span>}
+        </span>
+        {hit.snippet ? (
+          <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink-3">
+            {snippetParts(hit.snippet).map((part, i) =>
+              part.match ? (
+                <mark key={i} className="rounded-[3px] bg-accent/15 px-0.5 font-semibold text-ink">
+                  {part.text}
+                </mark>
+              ) : (
+                <span key={i}>{part.text}</span>
+              ),
+            )}
+          </span>
+        ) : (
+          hit.tags.length > 0 && <span className="mt-0.5 block truncate text-[12px] text-ink-3">#{hit.tags.join(" #")}</span>
+        )}
+      </span>
+    </li>
   );
 }

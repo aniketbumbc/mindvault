@@ -109,6 +109,8 @@ export interface ApiOptions {
   query?: Record<string, QueryValue | QueryValue[]>;
   /** Add the access token and refresh on 401 (default true). */
   auth?: boolean;
+  /** Cancel the request (e.g. an older search while the user keeps typing). Rejects with an AbortError. */
+  signal?: AbortSignal;
 }
 
 function buildUrl(path: string, query?: ApiOptions["query"]): string {
@@ -132,8 +134,11 @@ async function send(path: string, options: ApiOptions): Promise<Response> {
       headers,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
       credentials: "include", // the refresh cookie (the browser only sends it to /auth/*)
+      signal: options.signal,
     });
-  } catch {
+  } catch (err) {
+    // A cancelled request is not a network problem: let the caller ignore it.
+    if (options.signal?.aborted) throw err;
     throw new ApiError(0, messageFrom(null, 0));
   }
 }

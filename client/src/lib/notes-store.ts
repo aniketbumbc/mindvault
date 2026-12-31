@@ -8,7 +8,7 @@
  */
 import { ApiError, apiFetch } from "./api";
 import { addDays, browserTimeZone, dayKey, parseDayKey, startOfDay } from "./dates";
-import type { Note, NoteFilter, NoteInput, TextNote, Workspace } from "./types";
+import type { Note, NoteFilter, NoteInput, NoteKind, TextNote, Workspace } from "./types";
 
 /* ---------- API shapes (snake_case, as the server sends them) ---------- */
 
@@ -159,6 +159,85 @@ export async function deleteNote(id: string): Promise<void> {
 }
 
 /** Notes in the bin, most recently deleted first (up to 100). */
+/* ---------- Search ---------- */
+
+/** A matching note, without its content (open /notes/{id} for that). */
+export interface SearchHit {
+  id: string;
+  kind: NoteKind;
+  workspace: Workspace;
+  title: string;
+  tags: string[];
+  bookmarked: boolean;
+  createdAt: string;
+  updatedAt: string;
+  /** Piece of the note's text with matches wrapped in ⟪ ⟫ (use snippetParts). Empty when only the title or tags matched. */
+  snippet?: string;
+}
+
+interface SearchHitOut {
+  id: string;
+  kind: NoteKind;
+  workspace: Workspace;
+  title: string;
+  tags: string[];
+  bookmarked: boolean;
+  created_at: string;
+  updated_at: string;
+  snippet: string | null;
+}
+
+// Must match HIGHLIGHT_START / HIGHLIGHT_END in server/app/services/search.py.
+const HIGHLIGHT_START = "⟪";
+const HIGHLIGHT_END = "⟫";
+
+/**
+ * Notes whose title, tags or text match `q`, best first. Notes in the bin are skipped.
+ * Leave `workspace` out to search both spaces. Pass `signal` to cancel an older search.
+ */
+export async function searchNotes(
+  q: string,
+  { workspace, limit, signal }: { workspace?: Workspace; limit?: number; signal?: AbortSignal } = {},
+): Promise<SearchHit[]> {
+  const query = q.trim();
+  if (!query) return [];
+  const data = await apiFetch<{ results: SearchHitOut[] }>("/search", {
+    query: { q: query.slice(0, 200), workspace, limit },
+    signal,
+  });
+  return data.results.map((r) => ({
+    id: r.id,
+    kind: r.kind,
+    workspace: r.workspace,
+    title: r.title,
+    tags: r.tags,
+    bookmarked: r.bookmarked,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+    ...(r.snippet && { snippet: r.snippet }),
+  }));
+}
+
+/** "buy ⟪milk⟫ today" → [{ text: "buy " }, { text: "milk", match: true }, { text: " today" }]. Render as text, not HTML. */
+export function snippetParts(snippet: string): { text: string; match?: true }[] {
+  const parts: { text: string; match?: true }[] = [];
+  for (const [i, piece] of snippet.split(HIGHLIGHT_START).entries()) {
+    if (i === 0) {
+      if (piece) parts.push({ text: piece });
+      continue;
+    }
+    const end = piece.indexOf(HIGHLIGHT_END);
+    if (end === -1) {
+      parts.push({ text: piece });
+      continue;
+    }
+    if (end > 0) parts.push({ text: piece.slice(0, end), match: true });
+    const rest = piece.slice(end + HIGHLIGHT_END.length);
+    if (rest) parts.push({ text: rest });
+  }
+  return parts;
+}
+
 export async function listBin(): Promise<Note[]> {
   return (await apiFetch<NoteOut[]>("/notes/trash")).map(toNote);
 }
