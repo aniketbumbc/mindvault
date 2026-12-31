@@ -59,8 +59,8 @@ export function DrawingNoteEditor({
     const getScene = getSceneRef.current;
     if (!getScene) return;
     setStatus("saving");
-    // No name given: date + time + "Drawing", kept in the title box for later saves.
-    const finalTitle = title.trim() || autoNoteTitle("Drawing");
+    // No name given: "Draw · 31.12.26, 14.10", kept in the title box for later saves.
+    const finalTitle = title.trim() || autoNoteTitle("drawing");
     try {
       const note = await saveNote({
         id: noteId,

@@ -59,9 +59,9 @@ export function TextNoteEditor({
         .split(",")
         .map((t) => t.trim().replace(/^#/, ""))
         .filter(Boolean);
-      // No name given: date + time + start of the text. Shown in the title box after saving,
+      // No name given: "Note · 31.12.26, 14.10" (see autoNoteTitle). Shown in the title box after saving,
       // so later saves keep the same name.
-      const finalTitle = title.trim() || autoNoteTitle(content.text);
+      const finalTitle = title.trim() || autoNoteTitle("text");
       const note = await saveNote({
         id: noteId,
         kind: "text",

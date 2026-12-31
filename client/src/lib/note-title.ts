@@ -1,16 +1,13 @@
-const SNIPPET_LENGTH = 10;
+import type { NoteKind } from "./types";
+
+const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Name for a note saved without one: date, time and the start of its text,
- * e.g. "31 Dec 2026, 2:05 pm · Buy milk a…". With no text: "31 Dec 2026, 2:05 pm".
+ * Name for a note saved without one, the same in Work and Personal:
+ * "Note · 31.12.26, 14.10" or "Draw · 31.12.26, 14.10" (day.month.year, 24-hour time).
  */
-export function autoNoteTitle(text: string, now: Date = new Date()): string {
-  const date = now.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  const time = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  const stamp = `${date}, ${time}`;
-
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (!clean) return stamp;
-  const snippet = clean.length > SNIPPET_LENGTH ? `${clean.slice(0, SNIPPET_LENGTH).trimEnd()}…` : clean;
-  return `${stamp} · ${snippet}`;
+export function autoNoteTitle(kind: NoteKind, now: Date = new Date()): string {
+  const date = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${pad(now.getFullYear() % 100)}`;
+  const time = `${pad(now.getHours())}.${pad(now.getMinutes())}`;
+  return `${kind === "drawing" ? "Draw" : "Note"} · ${date}, ${time}`;
 }

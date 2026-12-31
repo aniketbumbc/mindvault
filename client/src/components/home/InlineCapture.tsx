@@ -18,7 +18,7 @@ const PLACEHOLDER = "What's on your mind? Type [ ] for a to-do, #tag to tag it."
 
 /**
  * "What's on your mind?" box on Home. Saves a text note without opening the editor.
- * "[ ] " starts a to-do, "#word" adds a tag; the title is the date, time and start of the text.
+ * "[ ] " starts a to-do, "#word" adds a tag; the title is "Note · 31.12.26, 14.10".
  *
  * Browser-only: Tiptap's useEditor calls Math.random() on its first render, which
  * Next.js won't bake into a prerendered page. An empty-looking box is prerendered instead.
@@ -82,7 +82,7 @@ function BrowserInlineCapture({ onSaved }: { onSaved: (note: Note) => void }) {
       const note = await saveNote({
         kind: "text",
         workspace,
-        title: autoNoteTitle(text),
+        title: autoNoteTitle("text"),
         content: editor.getJSON(),
         plainText: text,
         tags: tagsFrom(text),
