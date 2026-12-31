@@ -14,8 +14,8 @@ export function journalTitle(date: Date): string {
   return `Journal · ${date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
-/** The newest journal entry, written or drawn, or null if there are none yet. */
-export async function latestJournalEntry(): Promise<Note | null> {
-  const { notes } = await listNotesPage({ workspaces: ["personal"], tag: JOURNAL_TAG }, { limit: 1 });
-  return notes[0] ?? null;
+/** The newest journal entries, written or drawn, newest first. */
+export async function listJournalEntries(limit = 5): Promise<Note[]> {
+  const { notes } = await listNotesPage({ workspaces: ["personal"], tag: JOURNAL_TAG }, { limit });
+  return notes;
 }

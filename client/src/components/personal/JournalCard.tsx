@@ -5,28 +5,37 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDownIcon, FileIcon, MoonIcon, PencilIcon, ShapesIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { dayHeading } from "@/lib/dates";
-import { JOURNAL_PROMPT, latestJournalEntry } from "@/lib/journal";
+import { JOURNAL_PROMPT, listJournalEntries } from "@/lib/journal";
+import { notePreview } from "@/components/notes/NoteListItem";
+import { SectionLoader } from "@/components/layout/AppLoader";
+import type { Note } from "@/lib/types";
 import { DashboardCard } from "./DashboardCard";
+
+/** Entries shown in the card (about 4 fit; the rest scroll). */
+const SHOWN = 5;
 
 const ENTRY_OPTIONS = [
   { href: "/notes/new/journal", title: "Write", description: "Answer the prompt in words", Icon: FileIcon },
   { href: "/notes/new/journal/drawing", title: "Draw", description: "Sketch today on a canvas", Icon: ShapesIcon },
 ];
 
-/** Today's prompt, a button to write or draw today's entry, and when the last entry was. */
+/** Today's prompt, a Write/Draw button, and the latest journal entries. */
 export function JournalCard() {
-  // undefined: loading; null: no entries yet; string: "Today", "Yesterday", "Monday 21 December".
-  const [lastEntry, setLastEntry] = useState<string | null | undefined>(undefined);
+  // null until loaded; then the newest entries (maybe none).
+  const [entries, setEntries] = useState<Note[] | null>(null);
+  const [today, setToday] = useState<Date | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    latestJournalEntry()
-      .then((note) => {
-        if (!cancelled) setLastEntry(note ? dayHeading(new Date(note.createdAt), new Date()) : null);
+    listJournalEntries(SHOWN)
+      .then((notes) => {
+        if (cancelled) return;
+        setToday(new Date());
+        setEntries(notes);
       })
       .catch((err) => {
-        console.error("Could not load the last journal entry", err);
-        if (!cancelled) setLastEntry(null);
+        console.error("Could not load journal entries", err);
+        if (!cancelled) setEntries([]);
       });
     return () => {
       cancelled = true;
@@ -34,23 +43,47 @@ export function JournalCard() {
   }, []);
 
   return (
-    <DashboardCard
-      title="Journal"
-      Icon={MoonIcon}
-      footer={
-        <>
-          <EntryMenu />
-          {lastEntry !== undefined && (
-            <span className="text-[12px] text-ink-2">
-              {lastEntry ? `Last entry: ${lastEntry}` : "No entries yet"}
-            </span>
-          )}
-        </>
-      }
-    >
+    <DashboardCard title="Journal" Icon={MoonIcon} footer={<EntryMenu />}>
       <p className="text-[12px] text-ink-2">Today&apos;s prompt</p>
       <p className="mt-1.5 font-serif text-[20px] leading-snug text-ink italic md:text-2xl">{JOURNAL_PROMPT}</p>
+
+      <h3 className="mt-5 mb-2 text-[12px] text-ink-2">Recent entries</h3>
+      {entries === null ? (
+        <SectionLoader label="Loading journal" />
+      ) : entries.length === 0 ? (
+        <p className="text-sm text-ink-3">No entries yet. Write or draw your first one.</p>
+      ) : (
+        <ul className="-mx-2 max-h-[176px] overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {entries.map((note) => (
+            <li key={note.id}>
+              <JournalEntryRow note={note} today={today} />
+            </li>
+          ))}
+        </ul>
+      )}
     </DashboardCard>
+  );
+}
+
+/** One entry: written/drawn icon, its day (or its own title if renamed), and a preview. */
+function JournalEntryRow({ note, today }: { note: Note; today: Date | null }) {
+  const Icon = note.kind === "drawing" ? ShapesIcon : FileIcon;
+  const day = today ? dayHeading(new Date(note.createdAt), today) : "";
+  const renamed = !note.title.startsWith("Journal · ");
+  const preview = notePreview(note, 60);
+
+  return (
+    <Link href={`/notes/${note.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-ink/5">
+      <span className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-accent/12 text-accent">
+        <Icon size={16} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[13px] font-medium text-ink">{renamed ? note.title : day}</span>
+        <span className="block truncate text-xs text-ink-3">
+          {renamed && day ? `${day} · ${preview}` : preview}
+        </span>
+      </span>
+    </Link>
   );
 }
 

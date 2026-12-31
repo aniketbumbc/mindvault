@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useRef, useState } from "react";
 import { autoNoteTitle } from "@/lib/note-title";
 import { NoteConflictError, saveNote } from "@/lib/notes-store";
-import type { DrawingNote, Workspace } from "@/lib/types";
+import type { DrawingNote, Note, Workspace } from "@/lib/types";
 import { useWorkspace } from "@/lib/workspace-context";
 import { NoteEditorHeader, type SaveStatus } from "./NoteEditorHeader";
 
@@ -24,10 +24,18 @@ interface DrawingNoteEditorProps {
   /** New drawings only: starting title and tags (e.g. a journal entry). */
   initialTitle?: string;
   initialTags?: string[];
+  /** Runs after each successful save (e.g. the journal goes back to Home). */
+  onSaved?: (note: Note) => void;
 }
 
 /** New drawing, or edit `note` (opened from /notes/[id]). */
-export function DrawingNoteEditor({ note, workspace: workspaceProp, initialTitle, initialTags }: DrawingNoteEditorProps) {
+export function DrawingNoteEditor({
+  note,
+  workspace: workspaceProp,
+  initialTitle,
+  initialTags,
+  onSaved,
+}: DrawingNoteEditorProps) {
   const { workspace: activeWorkspace } = useWorkspace();
   // An existing note stays in its own workspace, whichever one is active.
   const workspace = note?.workspace ?? workspaceProp ?? activeWorkspace;
@@ -65,6 +73,7 @@ export function DrawingNoteEditor({ note, workspace: workspaceProp, initialTitle
       setNoteId(note.id);
       setTitle(finalTitle);
       setStatus("saved");
+      onSaved?.(note);
     } catch (err) {
       setStatus(err instanceof NoteConflictError ? "conflict" : "error");
     }
