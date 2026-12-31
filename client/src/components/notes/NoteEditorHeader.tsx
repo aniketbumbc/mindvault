@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { NoteBookmarkButton } from "./NoteBookmarkButton";
+import { NoteDeleteButton } from "./NoteDeleteButton";
 
 /** "conflict": the note was saved elsewhere (e.g. another tab); saving again overwrites it. */
 export type SaveStatus = "idle" | "saving" | "saved" | "error" | "conflict";
@@ -33,7 +34,7 @@ interface NoteEditorHeaderProps {
   bookmarked?: boolean;
 }
 
-/** Top bar shared by the text and drawing editors: back, title, status, bookmark, Save. */
+/** Top bar shared by the text and drawing editors: back, title, status, bookmark, bin, Save. */
 export function NoteEditorHeader({
   title,
   onTitleChange,
@@ -66,6 +67,7 @@ export function NoteEditorHeader({
         {STATUS_TEXT[status]}
       </span>
       <NoteBookmarkButton noteId={noteId} initial={bookmarked} />
+      <NoteDeleteButton noteId={noteId} />
       <Button variant="primary" onClick={onSave} disabled={!canSave || status === "saving"} className="disabled:opacity-50">
         {/* Phones have no room for the status text, so the button carries it. */}
         <span className="sm:hidden">{MOBILE_BUTTON_TEXT[status]}</span>

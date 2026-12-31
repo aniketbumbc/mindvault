@@ -56,6 +56,7 @@ function toNote(n: NoteOut): Note {
     bookmarked: n.bookmarked,
     createdAt: n.created_at,
     updatedAt: n.updated_at,
+    ...(n.deleted_at && { deletedAt: n.deleted_at }),
   };
   return n.kind === "drawing"
     ? { ...base, kind: "drawing", scene: JSON.stringify(n.scene), tags: n.tags } // editors use the scene as a JSON string
@@ -145,6 +146,36 @@ export async function getNote(id: string): Promise<Note | null> {
     if (err instanceof ApiError && (err.status === 404 || err.status === 422)) return null;
     throw err;
   }
+}
+
+/* ---------- Bin (soft delete; the server deletes for good after 30 days) ---------- */
+
+/** Days a note stays in the bin before the server deletes it for good (TRASH_RETENTION_DAYS). */
+export const BIN_RETENTION_DAYS = 30;
+
+/** Move a note to the bin. It can be restored for BIN_RETENTION_DAYS. */
+export async function deleteNote(id: string): Promise<void> {
+  await apiFetch(`/notes/${id}`, { method: "DELETE" });
+}
+
+/** Notes in the bin, most recently deleted first (up to 100). */
+export async function listBin(): Promise<Note[]> {
+  return (await apiFetch<NoteOut[]>("/notes/trash")).map(toNote);
+}
+
+/** Take a note out of the bin; it goes back to its place in the timeline. */
+export async function restoreNote(id: string): Promise<Note> {
+  return toNote(await apiFetch<NoteOut>(`/notes/${id}/restore`, { method: "POST" }));
+}
+
+/** Delete one note in the bin for good. */
+export async function deleteNoteForever(id: string): Promise<void> {
+  await apiFetch(`/notes/${id}/forever`, { method: "DELETE" });
+}
+
+/** Delete every note in the bin for good. Returns how many. */
+export async function emptyBin(): Promise<number> {
+  return (await apiFetch<{ deleted: number }>("/notes/trash", { method: "DELETE" })).deleted;
 }
 
 /** Bookmark or unbookmark a note (doesn't change updatedAt). */

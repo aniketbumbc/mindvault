@@ -59,6 +59,8 @@ interface NoteBase {
   updatedAt: string; // ISO
   /** Bookmarked by the user. Missing = false. */
   bookmarked?: boolean;
+  /** When it was moved to the bin (ISO); set only for notes in the bin. */
+  deletedAt?: string;
 }
 
 export interface TextNote extends NoteBase {

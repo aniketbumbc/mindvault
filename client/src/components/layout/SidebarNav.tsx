@@ -13,6 +13,7 @@ import {
   // MoonIcon, // Journal (hidden)
   SunIcon,
   TargetIcon,
+  TrashIcon,
 } from "@/components/icons";
 import { useWorkspace } from "@/lib/workspace-context";
 import { HoverLabel } from "./HoverLabel";
@@ -31,6 +32,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/timeline", label: "Timeline", Icon: ListIcon },
   { href: "/bookmarks", label: "Bookmarks", Icon: BookmarkIcon },
   { href: "/ask", label: "Ask", Icon: ChatIcon },
+  { href: "/trash", label: "Bin", Icon: TrashIcon },
 ];
 
 const PERSONAL_COLLECTIONS: NavItem[] = [
