@@ -59,7 +59,7 @@ const SECONDARY =
  * Public home page for logged-out visitors (/welcome). The same blocks on every screen size:
  * lg and up: headline + AI chips left, chat window with the brain right, then workspaces,
  * how-it-works, flowing feature cards and the footer bar.
- * Below lg: the same blocks stacked in one column, with Get started / Log in under the chat window.
+ * Below lg: a short page: headline, AI chips, chat window, Get started / Log in.
  */
 export function Landing() {
   return (
@@ -293,9 +293,9 @@ function MobileHero() {
         </OpenAuthButton>
       </header>
 
-      <main className="relative mt-8 flex flex-col">
+      <main className="relative mt-8 flex flex-col pb-8">
         <Badge className="self-start px-3 py-1.5 text-xs" />
-        <Headline className="mt-4 text-[36px] leading-[1.15] font-extrabold tracking-[-0.025em]" />
+        <Headline className="mt-4 text-[30px] leading-[1.15] font-extrabold tracking-[-0.025em]" />
         <p className="mt-3 text-[15px] leading-[1.55] text-[#545172]">{SUBTITLE}</p>
         <AiChips className="mt-5" />
 
@@ -312,15 +312,7 @@ function MobileHero() {
             Log in
           </OpenAuthButton>
         </div>
-
-        <div className="mt-8 flex flex-col gap-8">
-          <Workspaces />
-          <HowItWorks />
-          <FeatureCards className="-mx-5" />
-        </div>
       </main>
-
-      <SiteFooter className="mt-6" />
     </div>
   );
 }
