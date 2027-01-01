@@ -227,6 +227,9 @@ function DesktopHero() {
       <header className="mx-auto flex w-full max-w-[1296px] items-center px-10 py-4 xl:px-[72px]">
         <Brand />
         <nav className="ml-auto flex items-center gap-3.5" aria-label="Account">
+          <OpenAuthButton mode="login" className={`${SECONDARY} h-11 px-5 text-[15px]`}>
+            Log in
+          </OpenAuthButton>
           <OpenAuthButton mode="signup" className={`${PRIMARY} h-11 px-[22px] text-[15px]`}>
             Get started
           </OpenAuthButton>
