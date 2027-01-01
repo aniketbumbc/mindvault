@@ -352,7 +352,7 @@ body {
 /* Login / sign-up app preview: mock cards drift up and down slowly, each on its own delay (--delay). */
 @keyframes app-preview-drift {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  50% { transform: translateY(calc(var(--drift, 8px) * -1)); }
 }
 
 .app-preview-card {
@@ -362,4 +362,28 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .app-preview-card { animation: none; }
+}
+
+/* Landing page (/welcome): gradient "Manova.", breathing brain, dot circling the orbit ring. */
+.landing-gradient-text {
+  background: linear-gradient(90deg, #0b93b8, #3d63e6 45%, #6a45f0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes landing-brain-pulse {
+  0%, 100% { opacity: 0.88; }
+  50% { opacity: 1; }
+}
+
+@keyframes landing-orbit {
+  to { transform: rotate(360deg); }
+}
+
+.landing-brain { animation: landing-brain-pulse 4s ease-in-out infinite; }
+.landing-orbit-dot { transform-origin: 330px 300px; animation: landing-orbit 14s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-brain, .landing-orbit-dot { animation: none; }
 }

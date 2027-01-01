@@ -39,13 +39,87 @@ export function AppPreview({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function Card({ className, delay, children }: { className: string; delay: number; children: ReactNode }) {
+/**
+ * The four cards in one straight row (no tilt), for the top of the login page.
+ * Centred on large screens; below that the row scrolls sideways (no scrollbar shown)
+ * and runs edge to edge, starting in line with the page padding. Swipeable, so touch stays on
+ * below lg; the cards themselves do nothing when tapped.
+ */
+export function AppPreviewRow() {
+  return (
+    <div
+      aria-hidden="true"
+      className="-mx-5 w-screen overflow-x-auto overscroll-x-contain px-5 select-none [scrollbar-width:none] lg:pointer-events-none lg:mx-0 lg:w-auto lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+    >
+      {/* py gives the drift and shadows room inside the scroll box */}
+      <div className="mx-auto flex w-max items-stretch gap-4 py-3">
+        <Card className="w-[200px] flex-none" delay={0} stretch subtle>
+          <GreetingCard />
+        </Card>
+        <Card className="w-[260px] flex-none" delay={1.5} stretch subtle>
+          <WeekCard />
+        </Card>
+        <Card className="w-[250px] flex-none" delay={0.8} stretch subtle>
+          <NoteCard />
+        </Card>
+        <Card className="w-[200px] flex-none" delay={2.2} stretch subtle>
+          <GoalCard />
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+// Form card is 420px wide: cards sit this far from the page centre, clear of it.
+const SIDE_GAP = "calc(50% + 250px)";
+
+/**
+ * Four cards around the centred login form: greeting and note on the left, week and goals
+ * on the right. Only on xl screens and up (no room beside the form below that).
+ * Place inside the `relative` box that holds the form.
+ */
+export function AppPreviewScattered() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden select-none xl:block">
+      <Card className="absolute top-[6%] w-[210px] -rotate-[5deg]" style={{ right: SIDE_GAP }} delay={0}>
+        <GreetingCard />
+      </Card>
+      <Card className="absolute bottom-[10%] w-[250px] rotate-[3deg]" style={{ right: SIDE_GAP }} delay={0.8}>
+        <NoteCard />
+      </Card>
+      <Card className="absolute top-[12%] w-[268px] rotate-[4deg]" style={{ left: SIDE_GAP }} delay={1.5}>
+        <WeekCard />
+      </Card>
+      <Card className="absolute bottom-[8%] w-[200px] -rotate-[3deg]" style={{ left: SIDE_GAP }} delay={2.2}>
+        <GoalCard />
+      </Card>
+    </div>
+  );
+}
+
+function Card({
+  className,
+  style,
+  delay,
+  stretch = false,
+  subtle = false,
+  children,
+}: {
+  className: string;
+  style?: CSSProperties;
+  delay: number;
+  /** Fill the row's height, so cards in a row line up. */
+  stretch?: boolean;
+  /** Smaller drift (4px instead of 8px), for the tidy row. */
+  subtle?: boolean;
+  children: ReactNode;
+}) {
   return (
     // Outer element keeps the tilt; the inner one drifts, so the two transforms don't clash.
-    <div className={className}>
+    <div className={className} style={style}>
       <div
-        className="app-preview-card rounded-[18px] bg-white/95 p-3.5 text-brand-navy shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-white/20"
-        style={{ "--delay": `${delay}s` } as CSSProperties}
+        className={`app-preview-card rounded-[18px] bg-white/95 p-3.5 text-brand-navy shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] ring-1 ring-white/20 ${stretch ? "h-full" : ""}`}
+        style={{ "--delay": `${delay}s`, ...(subtle && { "--drift": "4px" }) } as CSSProperties}
       >
         {children}
       </div>

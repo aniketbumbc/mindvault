@@ -3,10 +3,10 @@ import { AppPreview } from "./AppPreview";
 import { BRAND_DOMAIN, BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 
 /** "Your AI brain" (the tagline, capitalised to start a line). */
-const TAGLINE = BRAND_TAGLINE.charAt(0).toUpperCase() + BRAND_TAGLINE.slice(1);
+export const TAGLINE = BRAND_TAGLINE.charAt(0).toUpperCase() + BRAND_TAGLINE.slice(1);
 
 /** Soft cyan and violet light behind the brand content. */
-function Glows() {
+export function Glows() {
   return (
     <>
       <span aria-hidden="true" className="absolute -top-32 -left-24 h-96 w-96 rounded-full bg-brand-cyan/25 blur-3xl" />

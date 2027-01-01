@@ -8,7 +8,8 @@ import { useAuth } from "@/lib/auth-context";
 /**
  * Shows its children only to a signed-in user.
  * - While the session is being restored: a small splash (no sample data flashes).
- * - Logged out (never, or the session ended): redirect to /login?next=<this page>.
+ * - Logged out (never, or the session ended): the home page goes to the landing page (/welcome);
+ *   any other page to /login?next=<this page>.
  */
 export function AuthGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -17,7 +18,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status !== "logged-out") return;
     const here = window.location.pathname + window.location.search;
-    const target = here === "/" ? "/login" : `/login?next=${encodeURIComponent(here)}`;
+    const target = here === "/" ? "/welcome" : `/login?next=${encodeURIComponent(here)}`;
     router.replace(target);
   }, [status, router]);
 
