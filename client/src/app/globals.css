@@ -348,3 +348,18 @@ body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* Login / sign-up app preview: mock cards drift up and down slowly, each on its own delay (--delay). */
+@keyframes app-preview-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.app-preview-card {
+  animation: app-preview-drift 7s ease-in-out infinite;
+  animation-delay: calc(var(--delay, 0s) * -1); /* negative: each card starts mid-drift, no wait */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-preview-card { animation: none; }
+}
