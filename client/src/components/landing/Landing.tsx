@@ -238,7 +238,7 @@ function DesktopHero() {
         <div className="grid grid-cols-[minmax(0,1fr)_440px] items-center gap-12 xl:grid-cols-[minmax(0,1fr)_460px]">
           <div className="flex flex-col items-start">
             <Badge className="px-4 py-2 text-sm" />
-            <Headline className="mt-5 text-[32px] leading-[1.15] font-extrabold tracking-[-0.025em]" />
+            <Headline className="mt-5 text-[36px] leading-[1.15] font-extrabold tracking-[-0.025em]" />
             <p className="mt-4 max-w-[520px] text-lg leading-[1.55] text-[#545172] xl:text-xl">{SUBTITLE}</p>
             <AiChips className="mt-6" />
           </div>
@@ -295,7 +295,7 @@ function MobileHero() {
 
       <main className="relative mt-8 flex flex-col">
         <Badge className="self-start px-3 py-1.5 text-xs" />
-        <Headline className="mt-4 text-[32px] leading-[1.15] font-extrabold tracking-[-0.025em]" />
+        <Headline className="mt-4 text-[36px] leading-[1.15] font-extrabold tracking-[-0.025em]" />
         <p className="mt-3 text-[15px] leading-[1.55] text-[#545172]">{SUBTITLE}</p>
         <AiChips className="mt-5" />
 
