@@ -17,9 +17,11 @@ interface LoginFormProps {
   passwordReset?: boolean;
   /** Same-site path to return to after logging in (checked by the page). */
   next?: string;
+  /** In the landing popup: "Create an account" switches the popup to sign-up instead of opening /signup. */
+  onSignup?: () => void;
 }
 
-export function LoginForm({ registered = false, passwordReset = false, next }: LoginFormProps) {
+export function LoginForm({ registered = false, passwordReset = false, next, onSignup }: LoginFormProps) {
   const router = useRouter();
   const { login } = useAuth();
   const [email, setEmail] = useState("");
@@ -100,9 +102,15 @@ export function LoginForm({ registered = false, passwordReset = false, next }: L
 
       <p className="text-center text-sm text-ink-3">
         New here?{" "}
-        <Link href="/signup" className="font-medium text-accent hover:underline">
-          Create an account
-        </Link>
+        {onSignup ? (
+          <button type="button" onClick={onSignup} className="cursor-pointer font-medium text-accent hover:underline">
+            Create an account
+          </button>
+        ) : (
+          <Link href="/signup" className="font-medium text-accent hover:underline">
+            Create an account
+          </Link>
+        )}
       </p>
     </form>
   );

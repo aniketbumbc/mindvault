@@ -1,50 +1,43 @@
-import { AppPreviewRow } from "@/components/auth/AppPreview";
-import { Glows, TAGLINE } from "@/components/auth/BrandPanel";
+import Link from "next/link";
 import { LogoMark } from "@/components/layout/LogoMark";
 import { BRAND_DOMAIN, BRAND_NAME } from "@/lib/brand";
 
 /**
- * Login, sign-up, forgot and reset password: one full-screen navy page. Logo on top, a row of
- * app preview cards, the form card, then the headline. No app sidebar.
+ * Login, sign-up, forgot and reset password: the landing page's light lavender look, kept simple.
+ * Logo on top (back to /welcome), one white form card in the middle. No app sidebar.
  * `data-brand="manova"` switches the accent to the brand blue/indigo (globals.css).
  */
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <main
       data-brand="manova"
-      className="relative flex min-h-screen flex-col items-center overflow-hidden bg-brand-navy px-5 pt-8 pb-6 text-white md:pt-12"
+      className="relative flex min-h-svh flex-col overflow-hidden bg-[linear-gradient(160deg,#f4f1ff_0%,#eef3ff_55%,#f2f0ff_100%)] px-5 pt-5 pb-6 text-[#0d0a2c] md:px-10 md:pt-6"
     >
-      <Glows />
+      <span
+        aria-hidden="true"
+        className="absolute top-1/2 left-1/2 h-[760px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(123,92,255,0.18),rgba(75,141,255,0.07)_55%,transparent)]"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute -bottom-[260px] -left-[200px] h-[620px] w-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(31,224,245,0.10),transparent)]"
+      />
 
-      <header className="relative flex items-center gap-3">
-        <LogoMark size="lg" preload />
-        <div>
-          <p className="text-[18px] leading-none font-bold tracking-[0.28em] md:text-[20px]">MANOVA</p>
-          <p className="mt-1.5 text-[12px] leading-none text-white/55">{TAGLINE}</p>
-        </div>
+      <header className="relative mx-auto w-full max-w-[1296px]">
+        <Link href="/welcome" className="inline-flex items-center gap-3">
+          <LogoMark size="ml" preload />
+          <span className="text-lg font-extrabold tracking-[0.24em] md:text-xl">MANOVA</span>
+        </Link>
       </header>
 
-      {/* What the app looks like: the four preview cards in a row (swipe on phones) */}
-      <div className="relative mt-6 w-full md:mt-8">
-        <AppPreviewRow />
-      </div>
-
-      <div className="relative flex w-full flex-1 items-start justify-center pt-4 pb-8 md:pt-6 md:pb-10">
-        {/* The form card stays light, so the forms read exactly as before. */}
-        <div className="relative w-full max-w-[420px] rounded-card bg-card p-7 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] ring-1 ring-white/10 md:p-9">
+      <div className="relative flex w-full flex-1 items-center justify-center py-8">
+        <div className="w-full max-w-[420px] rounded-[22px] border border-[#e6e3f5] bg-white/90 p-7 text-ink shadow-[0_30px_60px_-28px_rgba(40,30,120,0.45)] backdrop-blur md:p-9">
           {children}
         </div>
       </div>
 
-      <div className="relative text-center">
-        <p className="text-[20px] leading-tight font-bold tracking-[-0.02em] md:text-[26px]">
-          A new universe <span className="brand-gradient-text">for your mind.</span>
-        </p>
-        <p className="mt-2 text-[13px] text-white/55">Your thoughts. Your knowledge. Your goals. One intelligent space.</p>
-        <p className="mt-6 text-[11px] text-white/40">
-          © {BRAND_NAME} · {BRAND_DOMAIN}
-        </p>
-      </div>
+      <p className="relative text-center text-[11px] text-[#6b6890]">
+        © {BRAND_NAME} · {BRAND_DOMAIN}
+      </p>
     </main>
   );
 }

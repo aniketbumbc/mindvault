@@ -349,21 +349,6 @@ body {
   to { opacity: 1; }
 }
 
-/* Login / sign-up app preview: mock cards drift up and down slowly, each on its own delay (--delay). */
-@keyframes app-preview-drift {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(calc(var(--drift, 8px) * -1)); }
-}
-
-.app-preview-card {
-  animation: app-preview-drift 7s ease-in-out infinite;
-  animation-delay: calc(var(--delay, 0s) * -1); /* negative: each card starts mid-drift, no wait */
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .app-preview-card { animation: none; }
-}
-
 /* Landing page (/welcome): gradient "Manova." in the headline. */
 .landing-gradient-text {
   background: linear-gradient(90deg, #0b93b8, #3d63e6 45%, #6a45f0);

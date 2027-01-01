@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LogoMark } from "@/components/layout/LogoMark";
+import { AuthModalProvider, OpenAuthButton } from "./AuthModal";
 import { ChatPreview } from "./ChatPreview";
 import { RedirectIfSignedIn } from "./RedirectIfSignedIn";
 
@@ -68,8 +69,11 @@ export function Landing() {
     <div className="relative min-h-svh overflow-hidden bg-[linear-gradient(160deg,#f4f1ff_0%,#eef3ff_55%,#f2f0ff_100%)] text-[#0d0a2c]">
       <RedirectIfSignedIn />
       <Glows />
-      <DesktopHero />
-      <MobileHero />
+      {/* Get started / Log in open the login or sign-up popup on this page */}
+      <AuthModalProvider>
+        <DesktopHero />
+        <MobileHero />
+      </AuthModalProvider>
     </div>
   );
 }
@@ -122,8 +126,8 @@ function DesktopHero() {
       <header className="mx-auto flex w-full max-w-[1296px] items-center px-10 py-6 xl:px-[72px]">
         <Brand />
         <nav className="ml-auto flex items-center gap-3.5" aria-label="Account">
-          <Link
-            href="/signup"
+          <OpenAuthButton
+            mode="signup"
             className={`${PRIMARY} h-11 px-[22px] text-[15px]`}
           >
             Get started
@@ -140,7 +144,7 @@ function DesktopHero() {
             >
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
-          </Link>
+          </OpenAuthButton>
         </nav>
       </header>
 
@@ -295,12 +299,12 @@ function MobileHero() {
       />
       <header className="relative flex h-11 items-center justify-between">
         <Brand small />
-        <Link
-          href="/login"
+        <OpenAuthButton
+          mode="login"
           className="inline-flex h-10 items-center px-1 text-sm font-semibold text-[#0d0a2c]"
         >
           Log in
-        </Link>
+        </OpenAuthButton>
       </header>
 
       <main className="relative mt-12 flex flex-1 flex-col">
@@ -330,18 +334,18 @@ function MobileHero() {
         </ul>
 
         <div className="mt-auto flex flex-col gap-2.5 pt-6">
-          <Link
-            href="/signup"
+          <OpenAuthButton
+            mode="signup"
             className={`${PRIMARY} h-[42px] rounded-xl text-[13px]`}
           >
             Get started
-          </Link>
-          <Link
-            href="/login"
+          </OpenAuthButton>
+          <OpenAuthButton
+            mode="login"
             className={`${SECONDARY} h-[42px] rounded-xl text-[13px]`}
           >
             Log in
-          </Link>
+          </OpenAuthButton>
         </div>
       </main>
     </div>

@@ -16,7 +16,14 @@ import {
 } from "@/lib/auth-validation";
 import { AuthField, AuthMessage } from "./AuthField";
 
-export function SignupForm() {
+interface SignupFormProps {
+  /** In the landing popup: "Log in" switches the popup to login instead of opening /login. */
+  onLogin?: () => void;
+  /** In the landing popup: called after the account is created (instead of going to /login). */
+  onRegistered?: () => void;
+}
+
+export function SignupForm({ onLogin, onRegistered }: SignupFormProps = {}) {
   const router = useRouter();
   const { register } = useAuth();
   const [name, setName] = useState("");
@@ -37,6 +44,10 @@ export function SignupForm() {
     setSubmitting(true);
     try {
       await register({ name: name.trim(), email: email.trim(), password });
+      if (onRegistered) {
+        onRegistered();
+        return;
+      }
       // replace: Back should not return to the filled-in form.
       router.replace("/login?registered=1");
     } catch (err) {
@@ -51,8 +62,8 @@ export function SignupForm() {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
-      {/* Stays up until the login page replaces this one */}
-      {submitting && <FullPageLoader label="Creating your account…" />}
+      {/* Stays up until the login page replaces this one (the popup switches to login instead) */}
+      {submitting && !onRegistered && <FullPageLoader label="Creating your account…" />}
       <div>
         <h1 className="text-[24px] font-bold tracking-[-0.02em] text-ink">Create your account</h1>
         <p className="mt-1 text-sm text-ink-3">One intelligent space for your thoughts, knowledge and goals.</p>
@@ -102,9 +113,15 @@ export function SignupForm() {
 
       <p className="text-center text-sm text-ink-3">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-accent hover:underline">
-          Log in
-        </Link>
+        {onLogin ? (
+          <button type="button" onClick={onLogin} className="cursor-pointer font-medium text-accent hover:underline">
+            Log in
+          </button>
+        ) : (
+          <Link href="/login" className="font-medium text-accent hover:underline">
+            Log in
+          </Link>
+        )}
       </p>
     </form>
   );
