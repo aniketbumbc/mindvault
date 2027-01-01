@@ -115,7 +115,11 @@ function Badge({ className = "" }: { className?: string }) {
 function Headline({ className }: { className: string }) {
   return (
     <h1 className={`text-[#4f46b8] ${className}`}>
-      Capture. Ask. Act.
+      <span className="whitespace-nowrap">Your memory, upgraded.</span>
+      <br />
+      Save it once.
+      <br />
+      Recall anything
       <br />
       with <span className="landing-gradient-text">Manova.</span>
     </h1>
@@ -195,18 +199,18 @@ function FeatureCards({ className = "" }: { className?: string }) {
 function SiteFooter({ className = "" }: { className?: string }) {
   return (
     <footer
-      className={`flex flex-col-reverse gap-3 border-t border-[#e3def7] py-4 text-xs text-[#6b6890] lg:flex-row lg:items-center lg:gap-6 ${className}`}
+      className={`flex flex-col-reverse gap-3 border-t border-[#d9d3f3] py-4 text-[13px] font-semibold text-[#3d3a5c] lg:flex-row lg:items-center lg:gap-6 ${className}`}
     >
       <p className="leading-relaxed">
         © {BRAND_NAME} · {TAGLINE} · {BRAND_DOMAIN} · Developed by{" "}
-        <a href={DEVELOPER_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#4a35c9] hover:underline">
+        <a href={DEVELOPER_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-[#4a35c9] hover:underline">
           {DEVELOPER_NAME}
         </a>
       </p>
       <ul aria-label="Why Manova" className="flex flex-wrap gap-x-5 gap-y-2 lg:ml-auto lg:gap-6">
         {TRUST.map((t) => (
           <li key={t.label} className="flex items-center gap-1.5">
-            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#3558d4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#3558d4" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d={t.icon} />
             </svg>
             {t.label}
@@ -230,11 +234,11 @@ function DesktopHero() {
       </header>
 
       {/* One block right under the header; spare height stays at the bottom */}
-      <main className="mx-auto flex w-full max-w-[1296px] flex-col gap-9 px-10 pt-12 pb-4 xl:px-[72px]">
+      <main className="mx-auto flex w-full max-w-[1296px] flex-col gap-9 px-10 pt-16 pb-4 xl:px-[72px]">
         <div className="grid grid-cols-[minmax(0,1fr)_440px] items-center gap-12 xl:grid-cols-[minmax(0,1fr)_460px]">
           <div className="flex flex-col items-start">
             <Badge className="px-4 py-2 text-sm" />
-            <Headline className="mt-5 text-[60px] leading-[1.02] font-extrabold tracking-[-0.035em] xl:text-[76px]" />
+            <Headline className="mt-5 text-[32px] leading-[1.15] font-extrabold tracking-[-0.025em]" />
             <p className="mt-4 max-w-[520px] text-lg leading-[1.55] text-[#545172] xl:text-xl">{SUBTITLE}</p>
             <AiChips className="mt-6" />
           </div>
@@ -259,7 +263,7 @@ function ChatWithBrain() {
       {/* Phones: a smaller brain kept inside the screen edge; lg: full size, half outside the window */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-16 -right-2 z-10 h-[190px] w-[190px] origin-top-right scale-[0.7] lg:-top-24 lg:-right-14 lg:scale-100"
+        className="pointer-events-none absolute -top-16 -right-2 z-10 h-[190px] w-[190px] origin-top-right scale-[0.7] lg:-top-14 lg:-right-14 lg:scale-100"
       >
         <svg viewBox="0 0 190 190" width="190" height="190" className="absolute inset-0">
           <ellipse cx="95" cy="95" rx="90" ry="30" fill="none" stroke="rgba(98,64,230,0.3)" strokeWidth="1.5" transform="rotate(-14 95 95)" />
@@ -291,7 +295,7 @@ function MobileHero() {
 
       <main className="relative mt-8 flex flex-col">
         <Badge className="self-start px-3 py-1.5 text-xs" />
-        <Headline className="mt-4 text-[38px] leading-[1.06] font-extrabold tracking-[-0.03em]" />
+        <Headline className="mt-4 text-[32px] leading-[1.15] font-extrabold tracking-[-0.025em]" />
         <p className="mt-3 text-[15px] leading-[1.55] text-[#545172]">{SUBTITLE}</p>
         <AiChips className="mt-5" />
 
