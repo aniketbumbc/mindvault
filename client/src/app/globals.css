@@ -364,7 +364,7 @@ body {
   .app-preview-card { animation: none; }
 }
 
-/* Landing page (/welcome): gradient "Manova.", breathing brain, dot circling the orbit ring. */
+/* Landing page (/welcome): gradient "Manova." in the headline. */
 .landing-gradient-text {
   background: linear-gradient(90deg, #0b93b8, #3d63e6 45%, #6a45f0);
   -webkit-background-clip: text;
@@ -372,18 +372,84 @@ body {
   color: transparent;
 }
 
-@keyframes landing-brain-pulse {
-  0%, 100% { opacity: 0.88; }
-  50% { opacity: 1; }
+/* Landing feature cards: endless right-to-left flow. The list is doubled, so moving by half its width loops seamlessly. */
+@keyframes landing-marquee {
+  to { transform: translateX(-50%); }
 }
 
-@keyframes landing-orbit {
-  to { transform: rotate(360deg); }
+.landing-marquee-box {
+  mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
 }
 
-.landing-brain { animation: landing-brain-pulse 4s ease-in-out infinite; }
-.landing-orbit-dot { transform-origin: 330px 300px; animation: landing-orbit 14s linear infinite; }
+.landing-marquee { animation: landing-marquee 40s linear infinite; }
+.landing-marquee:hover { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
+  .landing-marquee { animation: none; }
+  .landing-marquee [data-copy] { display: none; }
+  .landing-marquee-box { overflow-x: auto; scrollbar-width: none; }
+  .landing-marquee-box::-webkit-scrollbar { display: none; }
+}
+
+/* Landing chat preview: question, typing, answer, question, typing, answer, on a 14 s loop.
+   Each part is fully visible in its own style, so with Reduce motion the finished chat shows
+   (typing dots hidden). Hidden parts keep their space, so the box never jumps in height. */
+/* Landing brain on the chat window: a slow glow pulse, and a dot circling its orbit ring. */
+@keyframes landing-brain {
+  0%, 100% { opacity: 0.85; filter: drop-shadow(0 0 12px rgba(75,141,255,0.5)) drop-shadow(0 0 24px rgba(123,92,255,0.25)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 16px rgba(75,141,255,0.6)) drop-shadow(0 0 34px rgba(123,92,255,0.4)); }
+}
+@keyframes landing-orbit { to { transform: rotate(360deg); } }
+.landing-brain { animation: landing-brain 4s ease-in-out infinite; }
+.landing-orbit-dot { transform-origin: 95px 95px; animation: landing-orbit 14s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
   .landing-brain, .landing-orbit-dot { animation: none; }
+}
+
+@keyframes landing-chat-q1 {
+  0%, 3% { opacity: 0; transform: translateY(6px); }
+  6%, 92% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; }
+}
+@keyframes landing-chat-t1 {
+  0%, 9% { opacity: 0; }
+  11%, 21% { opacity: 1; }
+  23%, 100% { opacity: 0; }
+}
+@keyframes landing-chat-a1 {
+  0%, 22% { opacity: 0; transform: translateY(6px); }
+  25%, 92% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; }
+}
+@keyframes landing-chat-q2 {
+  0%, 36% { opacity: 0; transform: translateY(6px); }
+  39%, 92% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; }
+}
+@keyframes landing-chat-t2 {
+  0%, 42% { opacity: 0; }
+  44%, 54% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+@keyframes landing-chat-a2 {
+  0%, 55% { opacity: 0; transform: translateY(6px); }
+  58%, 92% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; }
+}
+@keyframes landing-chat-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+
+.landing-chat-q1 { animation: landing-chat-q1 14s ease-in-out infinite; }
+.landing-chat-t1 { animation: landing-chat-t1 14s linear infinite; }
+.landing-chat-a1 { animation: landing-chat-a1 14s ease-in-out infinite; }
+.landing-chat-q2 { animation: landing-chat-q2 14s ease-in-out infinite; }
+.landing-chat-t2 { animation: landing-chat-t2 14s linear infinite; }
+.landing-chat-a2 { animation: landing-chat-a2 14s ease-in-out infinite; }
+.landing-chat-dot { animation: landing-chat-dot 0.9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-chat-q1, .landing-chat-a1, .landing-chat-q2, .landing-chat-a2, .landing-chat-dot { animation: none; }
+  .landing-chat-t1, .landing-chat-t2 { display: none; }
 }
