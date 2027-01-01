@@ -7,5 +7,8 @@ export const BRAND_DOMAIN = "manovabrain.com";
 export const BRAND_URL = `https://${BRAND_DOMAIN}`;
 export const BRAND_DESCRIPTION =
   "Manova is your AI brain: capture notes, sketches, ideas and goals in one place, and find them again when you need them.";
+/** Who built Manova: shown in the landing page footer. */
+export const DEVELOPER_NAME = "Aniket Bhavsar";
+export const DEVELOPER_URL = "https://www.aniketbdev.com/";
 /** Navy behind the logo in the app icons: the installed app's splash screen and title bar. */
 export const BRAND_APP_BACKGROUND = "#080226";

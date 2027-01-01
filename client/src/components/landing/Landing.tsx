@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LogoMark } from "@/components/layout/LogoMark";
+import { BRAND_DOMAIN, BRAND_NAME, BRAND_TAGLINE, DEVELOPER_NAME, DEVELOPER_URL } from "@/lib/brand";
 import { AuthModalProvider, OpenAuthButton } from "./AuthModal";
 import { ChatPreview } from "./ChatPreview";
+import { HowItWorks } from "./HowItWorks";
 import { RedirectIfSignedIn } from "./RedirectIfSignedIn";
 
 const FEATURES = [
@@ -47,8 +49,26 @@ const TRUST = [
 
 const AI_TERMS = [
   { emoji: "💬", label: "Chat with your notes" },
-  { emoji: "✨", label: "Smart summaries" },
-  { emoji: "🔎", label: "Semantic search" },
+  { emoji: "✨", label: "Smart timeline" },
+  { emoji: "🔎", label: "Agentic search" },
+];
+
+/** "Your AI brain" */
+const TAGLINE = BRAND_TAGLINE.charAt(0).toUpperCase() + BRAND_TAGLINE.slice(1);
+
+const WORKSPACES = [
+  {
+    emoji: "🏡",
+    title: "Personal workspace",
+    text: "Your journal, goals, ideas and lists: a calm space for your own life.",
+    tint: "bg-[#f4eeff] border-[#e4d8fd]",
+  },
+  {
+    emoji: "💼",
+    title: "Work workspace",
+    text: "Notes, drawings and a timeline for your projects, kept apart from personal.",
+    tint: "bg-[#e9f0ff] border-[#d6e2ff]",
+  },
 ];
 
 const SUBTITLE =
@@ -61,7 +81,8 @@ const SECONDARY =
 
 /**
  * Public home page for logged-out visitors (/welcome).
- * lg and up: headline + AI chips left, chat window with the brain right, flowing cards, trust row.
+ * lg and up: headline + AI chips left, chat window with the brain right, how-it-works steps,
+ * flowing feature cards, footer bar.
  * Below lg: a simple page (headline, emoji feature list, two buttons).
  */
 export function Landing() {
@@ -122,8 +143,8 @@ function Headline({ className }: { className: string }) {
 
 function DesktopHero() {
   return (
-    <div className="relative hidden h-svh flex-col lg:flex">
-      <header className="mx-auto flex w-full max-w-[1296px] items-center px-10 py-6 xl:px-[72px]">
+    <div className="relative hidden min-h-svh flex-col lg:flex">
+      <header className="mx-auto flex w-full max-w-[1296px] items-center px-10 py-4 xl:px-[72px]">
         <Brand />
         <nav className="ml-auto flex items-center gap-3.5" aria-label="Account">
           <OpenAuthButton
@@ -131,26 +152,13 @@ function DesktopHero() {
             className={`${PRIMARY} h-11 px-[22px] text-[15px]`}
           >
             Get started
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
           </OpenAuthButton>
         </nav>
       </header>
 
-      {/* The hero row, centred in the space between the header and the cards */}
-      <main className="mx-auto flex min-h-0 w-full max-w-[1296px] flex-1 flex-col justify-center px-10 pb-6 xl:px-[72px]">
-        <div className="grid grid-cols-[minmax(0,1fr)_440px] items-center gap-16 xl:grid-cols-[minmax(0,1fr)_460px]">
+      {/* One block (hero row, cards, trust row) right under the header; spare height stays at the bottom */}
+      <main className="mx-auto flex w-full max-w-[1296px] flex-col gap-9 px-10 pt-12 pb-4 xl:px-[72px]">
+        <div className="grid grid-cols-[minmax(0,1fr)_440px] items-center gap-12 xl:grid-cols-[minmax(0,1fr)_460px]">
           <div className="flex flex-col items-start">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#dcd3ff] bg-[#f0ecff] px-4 py-2 text-sm font-semibold text-[#4a35c9]">
               <svg
@@ -168,11 +176,11 @@ function DesktopHero() {
               </svg>
               Your AI-powered second memory
             </span>
-            <Headline className="mt-7 text-[60px] leading-[1.02] font-extrabold tracking-[-0.035em] xl:text-[76px]" />
-            <p className="mt-6 max-w-[520px] text-lg leading-[1.55] text-[#545172] xl:text-xl">
+            <Headline className="mt-5 text-[60px] leading-[1.02] font-extrabold tracking-[-0.035em] xl:text-[76px]" />
+            <p className="mt-4 max-w-[520px] text-lg leading-[1.55] text-[#545172] xl:text-xl">
               {SUBTITLE}
             </p>
-            <ul aria-label="AI in Manova" className="mt-8 flex flex-wrap gap-3">
+            <ul aria-label="AI in Manova" className="mt-6 flex flex-wrap gap-3">
               {AI_TERMS.map((t) => (
                 <li
                   key={t.label}
@@ -188,16 +196,28 @@ function DesktopHero() {
           </div>
           <ChatWithBrain />
         </div>
-      </main>
 
-      {/* Cards flow right to left within the content width in an endless loop (the list is drawn
-          twice, the copy hidden from screen readers). Hover pauses it; with Reduce motion it stays
-          still and scrolls by hand. */}
-      <div className="mx-auto w-full max-w-[1296px] px-10 xl:px-[72px]">
-        <section
-          aria-label="What Manova does"
-          className="landing-marquee-box relative overflow-hidden"
-        >
+        {/* Two spaces, one app: switch between them from the sidebar */}
+        <section aria-label="Two workspaces" className="grid grid-cols-2 gap-4">
+          {WORKSPACES.map((w) => (
+            <div key={w.title} className={`flex items-center gap-4 rounded-[18px] border px-5 py-4 ${w.tint}`}>
+              <span aria-hidden="true" className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-white text-[22px] shadow-[0_8px_18px_-12px_rgba(40,30,120,0.5)]">
+                {w.emoji}
+              </span>
+              <p className="text-[13px] leading-snug text-[#545172]">
+                <span className="block text-[15px] font-bold text-[#2a2370]">{w.title}</span>
+                {w.text}
+              </p>
+            </div>
+          ))}
+        </section>
+
+        <HowItWorks />
+
+        {/* Step 1: cards flow right to left in an endless loop (the list is drawn twice, the copy
+            hidden from screen readers). Hover pauses it; with Reduce motion it stays still and
+            scrolls by hand. */}
+        <section aria-label="What Manova does" className="landing-marquee-box relative -mt-2 overflow-hidden">
           <ul className="landing-marquee flex w-max pt-2.5 pb-3.5">
             {[...FEATURES, ...FEATURES].map((f, i) => {
               const copy = i >= FEATURES.length;
@@ -211,35 +231,37 @@ function DesktopHero() {
                   <span aria-hidden="true" className="text-[26px] leading-none">
                     {f.emoji}
                   </span>
-                  <span className="text-[12.5px] leading-tight font-bold">
-                    {f.title}
-                  </span>
+                  <span className="text-[12.5px] leading-tight font-bold">{f.title}</span>
                 </li>
               );
             })}
           </ul>
         </section>
-      </div>
+      </main>
 
-      <footer className="mx-auto flex w-full max-w-[1296px] gap-9 px-10 pt-2 pb-8 text-sm text-[#545172] xl:px-[72px]">
-        {TRUST.map((t) => (
-          <span key={t.label} className="flex items-center gap-2">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="#3558d4"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d={t.icon} />
-            </svg>
-            {t.label}
-          </span>
-        ))}
+      {/* Step 2: footer bar at the bottom of the page */}
+      <footer className="mx-auto mt-auto flex w-full max-w-[1296px] items-center gap-6 border-t border-[#e3def7] px-10 py-4 text-xs text-[#6b6890] xl:px-[72px]">
+        <p>
+          © {BRAND_NAME} · {TAGLINE} · {BRAND_DOMAIN} · Developed by{" "}
+          <a
+            href={DEVELOPER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[#4a35c9] hover:underline"
+          >
+            {DEVELOPER_NAME}
+          </a>
+        </p>
+        <ul aria-label="Why Manova" className="ml-auto flex gap-6">
+          {TRUST.map((t) => (
+            <li key={t.label} className="flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#3558d4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d={t.icon} />
+              </svg>
+              {t.label}
+            </li>
+          ))}
+        </ul>
       </footer>
     </div>
   );

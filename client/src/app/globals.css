@@ -361,19 +361,35 @@ body {
 @keyframes landing-marquee {
   to { transform: translateX(-50%); }
 }
-
 .landing-marquee-box {
   mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
 }
-
 .landing-marquee { animation: landing-marquee 40s linear infinite; }
 .landing-marquee:hover { animation-play-state: paused; }
-
 @media (prefers-reduced-motion: reduce) {
   .landing-marquee { animation: none; }
   .landing-marquee [data-copy] { display: none; }
   .landing-marquee-box { overflow-x: auto; scrollbar-width: none; }
   .landing-marquee-box::-webkit-scrollbar { display: none; }
+}
+
+/* Landing "how it works": a dot runs along the line in 6 s, pauses, and repeats every 8 s; each step
+   lights up for a moment as the dot reaches it (steps start 2 s apart via animation-delay). */
+@keyframes landing-how-dot {
+  0% { left: 0; opacity: 0; }
+  4% { opacity: 1; }
+  75% { left: 100%; opacity: 1; }
+  85%, 100% { left: 100%; opacity: 0; }
+}
+@keyframes landing-how-step {
+  0%, 16%, 100% { transform: none; border-color: #e3def7; box-shadow: 0 10px 24px -16px rgba(40,30,120,0.5); }
+  4%, 10% { transform: translateY(-3px) scale(1.08); border-color: #9d8cff; box-shadow: 0 0 0 5px rgba(98,64,230,0.12), 0 14px 28px -14px rgba(74,53,201,0.6); }
+}
+.landing-how-dot { animation: landing-how-dot 8s linear infinite; }
+.landing-how-step { animation: landing-how-step 8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-how-dot { display: none; }
+  .landing-how-step { animation: none; }
 }
 
 /* Landing chat preview: question, typing, answer, question, typing, answer, on a 14 s loop.
