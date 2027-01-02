@@ -125,14 +125,13 @@ export function BinList() {
 
       <ConfirmDialog
         open={confirm !== null}
-        title={confirm?.kind === "all" ? "Empty the bin?" : "Delete this note forever?"}
-        confirmLabel={confirm?.kind === "all" ? "Empty bin" : "Delete forever"}
+        confirmLabel={confirm?.kind === "all" ? "Yes, Empty bin" : "Yes, Delete"}
         onConfirm={confirmDelete}
         onCancel={() => setConfirm(null)}
       >
         {confirm?.kind === "all"
-          ? `All ${notes?.length ?? 0} notes in the ${WORKSPACE_LABEL[workspace]} bin will be deleted. This can't be undone.`
-          : "This note will be deleted. This can't be undone."}
+          ? `You want to delete all ${notes?.length ?? 0} notes in the ${WORKSPACE_LABEL[workspace]} bin forever`
+          : "You want to delete this note forever"}
       </ConfirmDialog>
     </div>
   );

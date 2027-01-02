@@ -11,6 +11,8 @@ interface AuthContextValue {
   status: AuthStatus;
   /** Set when status is "logged-in". */
   user: AuthUser | null;
+  /** True after the user chose "Log out" (false when the session just expired). */
+  choseLogout: boolean;
   /** Throws ApiError (e.g. 401 wrong email or password). */
   login: (input: { email: string; password: string }) => Promise<void>;
   /** Creates the account only; the user logs in next. Throws ApiError (e.g. 409). */
@@ -28,6 +30,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
+  const [choseLogout, setChoseLogout] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -49,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (input: { email: string; password: string }) => {
     const signedIn = await authApi.login(input);
     setUser(signedIn);
+    setChoseLogout(false);
     setStatus("logged-in");
   }, []);
 
@@ -58,13 +62,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await authApi.logout();
+    setChoseLogout(true);
     setUser(null);
     setStatus("logged-out");
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, login, register, logout }),
-    [status, user, login, register, logout],
+    () => ({ status, user, choseLogout, login, register, logout }),
+    [status, user, choseLogout, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

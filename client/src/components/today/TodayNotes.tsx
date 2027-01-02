@@ -55,7 +55,7 @@ export function TodayNotes() {
         </header>
 
         {!data ? (
-          <NoteGridSkeleton />
+          <NoteGridSkeleton compact />
         ) : data.notes.length === 0 ? (
           <section className="rounded-[24px] border border-surface-line bg-surface px-4 shadow-card md:px-5">
             <EmptyToday />
@@ -64,7 +64,7 @@ export function TodayNotes() {
           <ul className={NOTE_GRID_CLASS}>
             {data.notes.map((note) => (
               <li key={note.id}>
-                <NoteGridCard note={note} onToggleBookmark={toggleBookmark} meta="time" />
+                <NoteGridCard note={note} onToggleBookmark={toggleBookmark} meta="time" compact />
               </li>
             ))}
           </ul>

@@ -6,7 +6,7 @@ import { WorkspaceShell } from "@/lib/workspace-context";
 
 /**
  * The app shell (sidebar, top bar, mobile nav, workspace accent) for every signed-in page.
- * AuthGuard sends logged-out visitors to /login.
+ * AuthGuard sends logged-out visitors to /welcome or /login.
  */
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (

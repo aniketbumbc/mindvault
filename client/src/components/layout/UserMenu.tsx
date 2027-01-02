@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDownIcon, InstallIcon, LogOutIcon, ShareIcon } from "@/components/icons";
 import { MODAL_PRIMARY_BUTTON, Modal, ModalActions } from "@/components/ui/Modal";
@@ -14,7 +13,6 @@ import { HoverLabel } from "./HoverLabel";
  * `compact` (desktop rail): just the avatar, name on hover, menu opens to the right.
  */
 export function UserMenu({ compact = false }: { compact?: boolean }) {
-  const router = useRouter();
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -48,8 +46,7 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
 
   async function onLogout() {
     setLoggingOut(true);
-    await logout();
-    router.replace("/login");
+    await logout(); // AuthGuard then goes to /welcome
   }
 
   return (

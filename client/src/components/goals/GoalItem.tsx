@@ -67,15 +67,15 @@ export function GoalItem({ goal, onChange, onDelete }: GoalItemProps) {
 
       <ConfirmDialog
         open={confirmingDelete}
-        title={`Delete “${goal.title}”?`}
-        confirmLabel="Delete goal"
         onConfirm={() => {
           setConfirmingDelete(false);
           onDelete(goal);
         }}
         onCancel={() => setConfirmingDelete(false)}
       >
-        This goal will be deleted. You can&apos;t undo this.
+        <p className="line-clamp-3">
+          You want to delete this goal <q className="font-medium text-ink">{goal.title}</q>
+        </p>
       </ConfirmDialog>
     </li>
   );

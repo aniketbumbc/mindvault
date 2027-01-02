@@ -282,14 +282,12 @@ export function ListsCard() {
 
       <ConfirmDialog
         open={confirmingDelete && Boolean(active)}
-        title={`Delete “${active?.name ?? ""}”?`}
-        confirmLabel="Delete list"
         onConfirm={deleteList}
         onCancel={() => setConfirmingDelete(false)}
       >
-        {active && active.items.length > 0
-          ? `This list and its ${active.items.length} ${active.items.length === 1 ? "item" : "items"} will be deleted. You can't undo this.`
-          : "This empty list will be deleted. You can't undo this."}
+        You want to delete this list <q className="font-medium text-ink">{active?.name}</q>
+        {active && active.items.length > 0 &&
+          ` and its ${active.items.length} ${active.items.length === 1 ? "item" : "items"}`}
       </ConfirmDialog>
     </DashboardCard>
   );

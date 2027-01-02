@@ -157,16 +157,15 @@ export function IdeaItem({ idea, now, onChange, onDelete }: IdeaItemProps) {
 
       <ConfirmDialog
         open={confirmingDelete}
-        title="Delete this idea?"
-        confirmLabel="Delete idea"
         onConfirm={() => {
           setConfirmingDelete(false);
           onDelete(idea);
         }}
         onCancel={() => setConfirmingDelete(false)}
       >
-        <q className="line-clamp-2 font-medium text-ink">{idea.text}</q>
-        <p className="mt-1.5">This idea will be deleted. You can&apos;t undo this.</p>
+        <p className="line-clamp-3">
+          You want to delete this idea <q className="font-medium text-ink">{idea.text}</q>
+        </p>
       </ConfirmDialog>
     </li>
   );

@@ -45,15 +45,14 @@ export function NoteDeleteButton({ noteId }: { noteId?: string }) {
       </button>
       <ConfirmDialog
         open={confirming}
-        title="Move this note to the bin?"
-        confirmLabel={deleting ? "Moving…" : "Move to bin"}
+        confirmLabel={deleting ? "Moving…" : "Yes, Move to bin"}
         onConfirm={onConfirm}
         onCancel={() => {
           setConfirming(false);
           setError(null);
         }}
       >
-        You can restore it from the Bin for {BIN_RETENTION_DAYS} days. After that it&apos;s deleted for good.
+        You want to move this note to the bin. You can restore it for {BIN_RETENTION_DAYS} days.
         {error && <p className="mt-2 font-medium text-star">{error}</p>}
       </ConfirmDialog>
     </>
