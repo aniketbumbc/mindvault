@@ -8,7 +8,7 @@ interface SwitchProps {
 
 export function Switch({ label, checked, onChange }: SwitchProps) {
   return (
-    <label className="inline-flex h-9 cursor-pointer items-center gap-2.5 rounded-full border border-line-2 bg-card px-3.5 text-[12px] font-medium text-ink-2">
+    <label className="inline-flex h-9 cursor-pointer items-center gap-2.5 rounded-full border border-accent/25 bg-card px-3.5 text-[12px] font-medium text-ink-2">
       {label}
       <button
         type="button"
@@ -16,7 +16,7 @@ export function Switch({ label, checked, onChange }: SwitchProps) {
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={`relative inline-block h-[22px] w-[38px] cursor-pointer rounded-full transition-colors ${
-          checked ? "bg-accent-strong" : "bg-line-2"
+          checked ? "bg-accent-strong" : "bg-accent/35"
         }`}
       >
         <span

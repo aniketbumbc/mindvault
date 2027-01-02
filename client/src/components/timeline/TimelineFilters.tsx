@@ -32,7 +32,7 @@ const SCOPES: { value: AskScope; label: string }[] = [
   { value: "both", label: "Both" },
 ];
 
-const pill = "h-9 rounded-full border border-line-2 bg-card text-[12px] font-medium text-ink-2";
+const pill = "h-9 rounded-full border border-accent/25 bg-card text-[12px] font-medium text-ink-2";
 
 interface TimelineFiltersProps {
   view: TimelineView;
@@ -63,7 +63,7 @@ export function TimelineFilters({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedControl options={VIEWS} value={view} onChange={onViewChange} />
         <label className={`${pill} relative inline-flex cursor-pointer items-center gap-2 pr-3 pl-3.5`}>
-          <CalendarIcon size={15} className="text-ink-3" />
+          <CalendarIcon size={15} className="text-accent-strong" />
           Jump to date
           {/* Invisible native picker over the pill: opens the OS date picker on tap. */}
           <input
@@ -97,7 +97,7 @@ export function TimelineFilters({
               </option>
             ))}
           </select>
-          <ChevronDownIcon size={14} className="pointer-events-none absolute right-3.5 text-ink-3" />
+          <ChevronDownIcon size={14} className="pointer-events-none absolute right-3.5 text-accent-strong" />
         </label>
         <Switch
           label="Bookmarked only"

@@ -61,7 +61,7 @@ export function IdeasPage({ focusCapture = false }: { focusCapture?: boolean }) 
           <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
             <SegmentedControl options={tabs} value={tab} onChange={setTab} />
           </div>
-          <label className="flex h-9 items-center gap-2 rounded-full border border-line-2 bg-card px-3.5 text-ink-3 md:w-56">
+          <label className="flex h-9 items-center gap-2 rounded-full border border-accent/25 bg-card px-3.5 text-ink-2 md:w-56">
             <SearchIcon size={15} />
             <input
               type="search"
